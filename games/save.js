@@ -74,7 +74,7 @@
     var name = me(); if (!name) return Promise.resolve(false);
     return load('best').then(function (d) {
       if (d.error || me() !== name) return false;
-      var owner = meta().owner, mineLocal = !owner || owner === name;
+      var owner = meta().bestOwner, mineLocal = !owner || owner === name;
       var here = mineLocal ? localBest() : {}, cloud = parse(d.data) || {}, all = {}, changed = false;
       Object.keys(BEST).forEach(function (k) {
         var a = here[k], b = cloud[k], v = a && b ? BEST[k](a, b) : a || b;
@@ -87,7 +87,7 @@
         return r.error === 'conflict' && (tries || 0) < 3 ? syncBest((tries || 0) + 1) : false;
       });
     });
-    function done(changed) { return { changed: changed }; }
+    function done(changed) { patch({ bestOwner: name }); return { changed: changed }; }
   }
 
   /* ---------- 광고 보고 온 영주 ---------- */
@@ -174,7 +174,7 @@
       if (d.error) { ready = d.error === 'net' && mine; status('계정 연결 안 됨. 이 기기에는 저장됨'); return; }
       // 로그인이 풀린 채 남은 다른 아이디의 진행은 내 계정에 올리지 않는다
       if (l && mt.owner && !mine) { set(LORD + '_archive', l.raw); del(LORD); del(LORD + '_previous'); l = null; if (game && game.started) { game.block(); if (!cloud) { location.reload(); return; } } }
-      if (!mine) patch({ lordTag: null, lordAt: null, lordTime: null, lordRank: null, 'snow-lordSent': [] }), mt = meta();
+      if (!mine) patch({ lordTag: null, lordAt: null, lordTime: null, lordRank: null, 'snow-lordSent': [], owner: name }), mt = meta();
       if (!cloud || !cloud.V) { ready = true; status(); return l ? upload() : null; }
       if (!l) return void takeCloud(d);
       var fromHere = d.tag === mt.lordTag || (mt['snow-lordSent'] || []).indexOf(d.tag) >= 0;
@@ -188,12 +188,7 @@
   }
 
   function syncAll() {
-    // 두 저장을 다 맞춘 뒤에 이 기기 진행의 주인을 적는다
-    var name = me();
-    return Promise.all([syncBest(), syncLord()]).then(function (r) {
-      if (r[0] && me() === name) patch({ owner: name });
-      return r[0];
-    });
+    return Promise.all([syncBest(), syncLord()]).then(function (r) { return r[0]; });
   }
 
   window.NDSave = {
@@ -226,9 +221,9 @@
     if (mt.owner !== me()) return Promise.resolve({ error: 'off' });
     return upload();
   }
-  function refresh(b) { if (b && b.changed && document.querySelector('.kbg-bar') && !game && !R.played()) location.reload(); }
+  function refresh(b) { if (b && b.changed && document.querySelector('.kbg-bar') && !game && !R.played() && !(ui.dialog() && ui.dialog().open)) location.reload(); }
 
   setInterval(function () { if (game && ready && !document.hidden) upload(); }, EVERY);
   document.addEventListener('visibilitychange', function () { if (document.hidden && game && ready) { game.flush(); upload(true); } });
-  if (document.querySelector('.kbg-bar') && !document.querySelector('[data-cloud-note]') && R.who()) syncBest().then(function (b) { if (b) patch({ owner: me() }); refresh(b); });
+  if (document.querySelector('.kbg-bar') && !document.querySelector('[data-cloud-note]') && R.who()) syncBest().then(refresh);
 })();

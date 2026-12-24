@@ -401,7 +401,7 @@ function setupLobby(s){
   }
   $('langKO').onclick=()=>language(false);$('langEN').onclick=()=>language(true);
   language(st.get('language')==='en');
-  $('start').disabled=false;$('start').onclick=()=>begin(initial||newV(),selected);
+  $('start').disabled=false;$('start').onclick=()=>{if(localStorage.getItem(MAIN)!==bootRaw)initial=readInitial();begin(initial||newV(),selected)};
   $('wipe').hidden=!s;$('wipe').onclick=()=>{
     if(!resetArmed){resetArmed=true;$('wipe').textContent=msg(418);return}
     if(archive()||confirm(msg(419)))begin(newV(),selected)
@@ -3532,7 +3532,7 @@ function begin(input,avatar){
     S.g.on=0;S.g.s='';S.nt=0;S.news='';
     if(C)for(const l of C.L){const idx=words[+!EN].indexOf(l.n);if(l.me)l.n=msg(189);else if(idx>=104&&idx<=115)l.n=msg(idx)}
   }
-  window.NDRank?.play();
+  window.NDRank?.play();try{localStorage.setItem('lord_tab',Date.now())}catch{}
   overview=false;$('panorama').hidden=true;growthTime=0;arrangeTrees();
   paused=false;$('hud').hidden=false;hud();save()
 }
@@ -3592,7 +3592,10 @@ const keys=new Set(),KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'
 function key(e,on){if(mode==='menu'||paused){keys.clear();return;}if(e.code==='Space'&&!paused){e.preventDefault();if(F)F.hold=on;else if(on&&!e.repeat)mode==='camp'?setBoost(!S.boost):rally();return}const k=KM[e.code];if(!k)return;e.preventDefault();on?keys.add(k):keys.delete(k);if(paused)return;const x=keys.has('r')-keys.has('l'),z=keys.has('d')-keys.has('u'),d=hyp(x,z)||1;inp.x=x/d;inp.z=z/d}
 addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));addEventListener('blur',()=>{keys.clear();if(F)F.hold=false;joyEnd()});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();joyEnd();if(F)F.hold=false;save()}});
 let lt=0,ht=0;function frame(ms){const t=ms/1000,dt=Math.min(.05,Math.max(0,t-lt));lt=t;if(mode!=='menu'){if(!paused&&!document.hidden&&dt>0){const held=Math.min(dt,freeze);freeze-=held;if(dt>held)step(dt-held)};if((ht+=dt)>.07){ht=0;hud()}}draw(t,dt);requestAnimationFrame(frame)}
-function boot(d){initial=readInitial(d);const s=initial?.V||initial;
+// 탭 두 개: 나중에 시작한 탭만 플레이하고, 먼저 하던 탭은 시작 화면으로 돌아간다
+let bootRaw=null;
+addEventListener('storage',e=>{if(e.key==='lord_tab'&&mode!=='menu'){cloud.off=true;location.reload()}});
+function boot(d){initial=readInitial(d);bootRaw=localStorage.getItem(MAIN);const s=initial?.V||initial;
   try{if(!T)throw Error('no three');vp=new T.Vector3();V=newV();enterCamp(true);mode='menu';init();P.l=6;P.m=12;V.up.axe=2;setupLobby(s);requestAnimationFrame(frame)}
   catch(e){console.error(e);$('start').textContent=msg(420)}}
 (window.NDSave?NDSave.ready(cloud):Promise.resolve()).then(()=>{cloud.started=true;boot()});
