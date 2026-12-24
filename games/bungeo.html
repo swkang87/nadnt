@@ -75,7 +75,7 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 #town{position:absolute;inset:auto 0 0;width:100%;height:78%}
 .sn{position:absolute;top:-8px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:sn linear infinite}
 @keyframes sn{to{transform:translate(30px,60vh)}}
-#line{position:relative;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
+#line{position:relative;height:100%;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
 .cu{position:relative;height:100%;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;animation:up .35s ease-out}
 @keyframes up{from{transform:translateY(60%);opacity:0}}
 .cu>svg{width:100%;aspect-ratio:12/13;flex:0 1 auto;min-height:60px;max-height:190px;display:block}
@@ -136,6 +136,8 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 #pan.fire{background:#a83a14}
 #ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .m{position:relative;height:clamp(56px,10vh,98px);border-radius:14px;background:#171315;box-shadow:inset 0 5px #0b090a,inset 0 -3px #4d4548;overflow:hidden}
+/* 불이 센 자리일수록 바닥이 붉다(SPOT 과 짝) */
+.m:nth-child(even){background:radial-gradient(ellipse at 50% 110%,#59230f,#171315 72%)}.m:nth-child(5){background:radial-gradient(ellipse at 50% 110%,#b8400f,#3a1a10 85%)}
 .m>svg{position:absolute;inset:4px 8px 10px;width:calc(100% - 16px);height:calc(100% - 16px);color:#352e31;transition:transform .18s}
 .m.fl>svg{transform:scaleY(-1)}
 .m u{position:absolute;left:8px;top:4px;font-size:15px;color:#8d8185;text-decoration:none}
@@ -193,6 +195,8 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 <script>{
 // ───── 밸런스: 여기 숫자만 바꿔도 난이도가 달라집니다 ─────
 const DAY=75, PRICE=700, COST=100, BEAN=50; // 붕어빵 한 개 값 / 재료비: 반죽 한 번, 팥 한 번
+// 자리마다 익고 타는 데 걸리는 시간의 배율. 가운데가 가장 빠르고 네 귀퉁이가 가장 느리다
+const SPOT=[1.2,1,1.2, 1,.8,1, 1.2,1,1.2];
 const COOK=3.2, SAFE=3.6;            // 한 면 익는 시간 / 익은 뒤 타기까지 여유(초)
 const MAX=20;                        // 쌓아 둘 수 있는 붕어빵 개수
 const GLOW=1, GLOW_LEN=.7;            // 다 익고 몇 초 뒤부터 / 몇 초 동안 빛나는지(이때 꺼내면 황금)
@@ -250,7 +254,7 @@ const pop=(el,txt,y=.3)=>{const r=el.getBoundingClientRect(),p=document.createEl
 const say=(el,txt,bad)=>{const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='say'+(bad?' bad':'');p.textContent=txt;p.style.maxWidth=Math.min(190,r.width)+'px';document.body.append(p);const w=p.offsetWidth/2+6;p.style.left=Math.max(w,Math.min(innerWidth-w,r.left+r.width/2))+'px';p.style.top=r.bottom-p.offsetHeight-6+'px';setTimeout(()=>p.remove(),1900)};
 const shake=el=>{el.classList.remove('no');void el.offsetWidth;el.classList.add('no')};
 // s: 0 빈 틀, 1 반죽, 2 앞면, 3 뒷면, 4 탐
-const need=m=>m.s===3?cook()*.8:cook();
+const need=m=>cook()*(m.s===3?.8:1)*m.r, safe=m=>SAFE*m.r;
 const tap=i=>{if(!run)return;const m=G.m[i],v=mel[i];if(!m)return;
  if(m.s===5){shake(v.e);beep(120,.08,'square',.05);return}
  if(m.d){m.d=0;beep(900,.06,'sine',.1);drawMold(i);return}
@@ -267,10 +271,10 @@ const tap=i=>{if(!run)return;const m=G.m[i],v=mel[i];if(!m)return;
  drawMold(i)};
 const glow=m=>{const o=m.t-need(m);return m.s===3&&o>=GLOW&&o<GLOW+GLOW_LEN};
 const drawMold=i=>{const m=G.m[i],v=mel[i],k=need(m),c=v.e.classList;
- const rd=(m.s===2||m.s===3)&&m.t>=k, gl=glow(m), hot=rd&&m.t>k+(m.s===3?GLOW+GLOW_LEN:SAFE*.55);
+ const rd=(m.s===2||m.s===3)&&m.t>=k, gl=glow(m), hot=rd&&m.t>k+(m.s===3?GLOW+GLOW_LEN:safe(m)*.55);
  let col='#352e31',bar=0,tx='';
- if(m.s===1)col=mix(RAW,GOLD,(m.t-5)/4);
- if(m.s===2||m.s===3){const a=m.s===2?RAW:GOLD,b=m.s===2?GOLD:DEEP;col=m.t<k?mix(a,b,m.t/k):mix(b,COAL,(m.t-k)/SAFE*.6);bar=rd?1-(m.t-k)/SAFE:m.t/k;tx=m.s===2?'뒤집기':gl?'황금!':'꺼내기';if(gl)col='#ffb700'}
+ if(m.s===1)col=mix(RAW,GOLD,(m.t/m.r-5)/4);
+ if(m.s===2||m.s===3){const a=m.s===2?RAW:GOLD,b=m.s===2?GOLD:DEEP;col=m.t<k?mix(a,b,m.t/k):mix(b,COAL,(m.t-k)/safe(m)*.6);bar=rd?1-(m.t-k)/safe(m):m.t/k;tx=m.s===2?'뒤집기':gl?'황금!':'꺼내기';if(gl)col='#ffb700'}
  if(m.s===4){col=mix(COAL,COAL,0);tx='탔다! 꺼내기'}
  if(m.s===5){col='#1c1719';bar=m.t/FIX;tx='고장 '+Math.ceil(FIX-m.t)}
  if(m.d)tx='먼지 닦기';
@@ -344,13 +348,8 @@ const CAST=[
   blush(39,81,87,'#ff6a5a')+mood(eyes(48,72,77,5.4)+`<path d="M49 90h22q-1 11-11 11T49 90z" fill="#8c2424" stroke="${INK}" stroke-width="2"/><path d="M52 91h6v4h-6zM64 91h5v4h-5z" fill="#fff"/>`,
    line('M43 78q5-5 10 0M67 78q5-5 10 0',3.2)+`<path d="M42 81q-5 12 1 16q6-4 1-16zM78 81q5 12-1 16q-6-4-1-16z" fill="#6cc7f2"/><path d="M50 99q10-14 20 0q-10 5-20 0z" fill="#8c2424" stroke="${INK}" stroke-width="2"/>`)+`<path d="M57 84q3-2 6 0" fill="none" stroke="#c9825f" stroke-width="2" stroke-linecap="round"/><path d="M62 85q4 1 2.5 5q-3 .5-3-2z" fill="#cdeefb" stroke="#6fb4d6" stroke-width="1"/>`,
   `<path d="M22 130c-3-12 2-18 9-17 3-4 9-1 8 5l-1 12zM98 130c3-12-2-18-9-17-3-4-9-1-8 5l1 12z" fill="#e8483a"/>`),
- // 멋쟁이: 빨간 베레모, 긴 웨이브 머리, 트렌치코트, 귀걸이
- art(`<path d="M30 40C14 56 26 70 18 84c-6 12 4 24 14 26l56 0c10-2 20-14 14-26-8-14 4-28-12-44z" fill="#b5602c"/><path d="M27 72q-5 12 2 24M93 72q5 12-2 24" stroke="#e0935a" fill="none"/>
-  <path d="M14 130c0-28 14-42 36-45h20c22 3 36 17 36 45z" fill="#dcb98a"/><path d="M50 72h20v14l-10 14-10-14z" fill="#f6cdaa"/><path d="M48 83l12 24-14 8-12-24zM72 83l-12 24 14 8 12-24z" fill="#c79c66"/>${dots([[52,122],[68,122]],2.6,'#6b4423')}
-  <path d="M34 50h52v8c0 17-13 28-26 28S34 75 34 58z" fill="#fde0c8"/><path d="M32 60C30 38 44 32 58 32c-4 12-14 18-20 20-3 2-4 5-6 8zM88 60c2-22-12-28-30-28 6 12 18 14 24 20 3 2 4 5 6 8z" fill="#b5602c"/>
-  <path d="M26 36C20 18 42 8 64 9c24 1 36 14 29 27-14-7-50-8-67 0z" fill="#d8293a"/><path d="M66 9l3-7" stroke-width="4"/>${dots([[32,72],[88,72]],3.6,'#ffd447')}`,
-  blush(42,78,68,'#ff7f8a')+mood(eyes(48,72,59,4)+line('M42 56l-5-4M44 53l-3-5M78 56l5-4M76 53l3-5',2.2)+line('M43 47q6-4 11-1M66 46q5-3 11 1',2)+`<path d="M53 71q3.5-3 7 0q3.5-3 7 0q-7 9-14 0z" fill="#c9183a"/>`,
-   line('M42 60h12M66 60h12',3.4)+line('M42 60l-5-4M78 60l5-4',2.2)+line('M41 51l13 3M79 51l-13 3')+`<path d="M53 77q7-9 14 0q-7-3-14 0z" fill="#c9183a"/>`+vein(86,40))),
+ // 미녀 아가씨: 승우 님이 준 그림(bungeo-lady.webp). 한 장뿐이라 화나면 핏줄 표시만 얹는다
+ art('<image href="bungeo-lady.webp" x="0" y="-1" width="120" height="131"/>',mood('',vein(92,38))),
  // 뚱뚱한 손님: 화면을 꽉 채운 몸, 작은 모자, 겹턱, 침, 어묵 꼬치
  art(`<path d="M-4 132C-6 98 14 78 60 78s66 20 64 54z" fill="#ffb52e"/><path d="M-1 108q61-24 122 0M-4 125q64-24 128 0" stroke="#e8483a" stroke-width="8" fill="none"/>
   <path d="M60 18c32 0 50 16 51 40 1 26-20 37-51 37S8 84 9 58c1-24 19-40 51-40z" fill="#f9cda3"/><path d="M26 82q34 20 68 0" fill="none"/>
@@ -486,13 +485,13 @@ const give=k=>{if(!run)return;const i=G.sel,c=G.c[i];
 // 매출은 판 돈에서 재료비를 뺀 금액이다. 하루 목표, 총매출, 랭킹이 모두 이 값을 쓴다
 const net=()=>G.sale-G.cost;
 const hud=()=>{$('day').textContent=sv.day+'일째';$('sale').textContent=won(net());$('tgt').textContent='/ '+won(target(sv.day)).slice(0,-1);$('gb').style.transform=`scaleX(${Math.max(0,Math.min(1,net()/target(sv.day)))})`;$('time').textContent=Math.ceil(G.t);$('cash').textContent='가진 돈 '+won(sv.money+net())};
-const setup=()=>{heat(false);buildPan();G={t:DAY,sale:0,ok:0,lost:0,burn:0,cost:0,nx:1,combo:sv.streak,pile:[],sel:-1,c:[null,null,null],m:mel.map(()=>({s:0,t:0}))};
+const setup=()=>{heat(false);buildPan();G={t:DAY,sale:0,ok:0,lost:0,burn:0,cost:0,nx:1,combo:sv.streak,pile:[],sel:-1,c:[null,null,null],m:SPOT.map(r=>({s:0,t:0,r}))};
  slots.forEach(s=>s.replaceChildren());mel.forEach((_,i)=>drawMold(i));drawPile();hud()};
 let last=0;
 // 화력은 익는 속도와 타는 속도를 함께 올린다. 다 익은 뒤 빛이 끝날 때까지는 화력과 상관없이 실제 초로 잰다.
 const pace=m=>{const o=m.t-need(m);return fire&&!(m.s===3&&o>=0&&o<GLOW+GLOW_LEN)?FIRE:1};
 const step=dt=>{if(Math.ceil(G.t)!==Math.ceil(G.t-dt))saveMid();G.t-=dt;G.nx-=dt;if(G.nx<=0){arrive();G.nx=every(sv.day)*(.75+Math.random()*.5)}
- G.m.forEach((m,i)=>{if(m.s===5){m.t+=dt;if(m.t>=FIX){m.s=0;m.t=0;beep(520,.1)}drawMold(i)}else if(m.s&&m.s<4){m.t+=dt*pace(m);if(m.s===1?m.t>9:m.t>need(m)+SAFE){m.s=4;beep(110,.3,'sawtooth',.08)}drawMold(i)}});
+ G.m.forEach((m,i)=>{if(m.s===5){m.t+=dt;if(m.t>=FIX){m.s=0;m.t=0;beep(520,.1)}drawMold(i)}else if(m.s&&m.s<4){m.t+=dt*pace(m);if(m.s===1?m.t>9*m.r:m.t>need(m)+safe(m)){m.s=4;beep(110,.3,'sawtooth',.08)}drawMold(i)}});
  G.c.forEach((c,i)=>{if(!c)return;const love=calm(c);if(!love)c.t-=dt;const r=c.t/c.max;c.bar.style.transform=`scaleX(${Math.max(0,r)})`;
   c.e.classList.toggle('love',love);c.e.classList.toggle('mad',!love&&r<.35);
   if(c.id===1&&(c.whim-=dt)<=0){c.whim=WHIM[0]+Math.random()*(WHIM[1]-WHIM[0]);const was=c.n-c.g,top=Math.max(3,maxOrder(sv.day));let n;do n=rnd(1,top);while(n===was);c.was=was;c.n=c.g+n;showOrder(c);shake(c.od);say(c.e,'아니다, '+n+'개!');beep(700,.08,'square',.05)}
@@ -512,7 +511,7 @@ const guideRow=(w,k)=>`<div class="gu">${person(k)}<div><strong>${w.n} <em>${w.d
 const guide=()=>`<details><summary>손님 안내 (${WHO.length}명)</summary>${WHO.map((w,k)=>[w,k]).sort((a,b)=>a[0].day-b[0].day).map(a=>guideRow(...a)).join('')}</details>`;
 const label=()=>sv.mid?sv.day+'일째 이어서 하기':sv.day>1?sv.day+'일째 장사 시작':'장사 시작';
 const intro=()=>{setup();card(`<h1>붕어빵타이쿤</h1>${fish('#d98a35')}
-<ol><li>빈 틀을 누르면 <b>반죽</b>, 또 누르면 <b>팥</b>. 노란 테두리가 뜨면 <b>뒤집고</b>, 다시 뜨면 <b>꺼내요</b>.</li><li>다 익고 1초 뒤 <b>빛날 때</b> 꺼내면 <b>황금붕어빵</b>, 2개로 쳐요.</li><li><b>화력</b>을 누르고 있으면 빨리 익고, 타는 것도 빨라요.</li><li>꺼낸 붕어빵은 차례로 쌓여요. <b>손님</b>을 고르고 <b>몇 개</b> 줄지 누르면 먼저 꺼낸 것부터 나가요.</li><li>주문보다 <b>더 주면</b> 보너스, 연속이면 콤보!</li><li><b>재료비</b>는 반죽 ${won(COST)}, 팥 ${won(BEAN)}. 남은 붕어빵은 다음 날 못 팔아요.</li><li>매출은 재료비를 뺀 금액. 하루 <b>목표 매출</b>을 못 채우면 게임오버예요.</li></ol>
+<ol><li>빈 틀을 누르면 <b>반죽</b>, 또 누르면 <b>팥</b>. 노란 테두리가 뜨면 <b>뒤집고</b>, 다시 뜨면 <b>꺼내요</b>.</li><li>다 익고 1초 뒤 <b>빛날 때</b> 꺼내면 <b>황금붕어빵</b>, 2개로 쳐요.</li><li>불은 <b>가운데 틀</b>이 가장 세고, <b>네 귀퉁이</b>가 가장 약해요. 센 자리는 빨리 익고 빨리 타요.</li><li><b>화력</b>을 누르고 있으면 빨리 익고, 타는 것도 빨라요.</li><li>꺼낸 붕어빵은 차례로 쌓여요. <b>손님</b>을 고르고 <b>몇 개</b> 줄지 누르면 먼저 꺼낸 것부터 나가요.</li><li>주문보다 <b>더 주면</b> 보너스, 연속이면 콤보!</li><li><b>재료비</b>는 반죽 ${won(COST)}, 팥 ${won(BEAN)}. 남은 붕어빵은 다음 날 못 팔아요.</li><li>매출은 재료비를 뺀 금액. 하루 <b>목표 매출</b>을 못 채우면 게임오버예요.</li></ol>
 <p style="font-size:14px">덜 익거나 탄 것은 뚱띵만 개수로 쳐요. 손님마다 까다로운 점이 달라요.</p>${guide()}
 <p style="font-size:14px">키보드: 숫자 키패드 틀, 스페이스 화력, Q·W·E 손님, 윗줄 숫자 1~9와 0(10개)으로 개수</p>
 <button class="go d" id="st">${label()}</button><p id="note" data-cloud-note></p>${sv.day>1||sv.mid?'<button class="lk" id="rs">처음부터 다시 하기</button>':''}${board()}`);
