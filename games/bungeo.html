@@ -439,5 +439,5 @@ addEventListener('bungeo:over',e=>{const{sale,combo,day}=e.detail,r=[[0,sale],[1
  queueMicrotask(()=>{if(r.length)NDRank.result($('res')||$('card'),{...r[0],more:r.slice(1),done:ranking})})});
 addEventListener('storage',e=>{if(e.key==='bungeo_tab'){blocked=true;run=false;location.reload()}});
 $('back').onclick=pause;
-NDSave.readyBungeo(cloud).then(boot);
+$('card').innerHTML='<p>불러오는 중</p>';NDSave.readyBungeo(cloud).then(boot,boot);
 }</script></body></html>
