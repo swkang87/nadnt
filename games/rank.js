@@ -1,5 +1,5 @@
 /* games/rank.js: 아이디(선택), 내 기록, 랭킹
-   게임은 로그인 없이도 그대로 된다. 서버 함수와 표는 db/games.sql 에 있다.
+   게임은 로그인 없이도 그대로 되고, 랭킹에는 noname 으로 오른다. 서버 함수와 표는 db/games.sql 에 있다.
    아래 KEY 는 브라우저에 공개해도 되는 키(publishable)다. */
 (function () {
   'use strict';
@@ -112,6 +112,38 @@
     });
   }
 
+  /* 비회원 기록: 로그인하지 않아도 랭킹에 noname 으로 오른다. 브라우저마다 한 줄이고, 아래 GUEST 가 그 브라우저의 표시다.
+     로그인하면 noname 기록은 로그인한 닉네임으로 옮긴다. */
+  var GUEST = 'nd-game-guest', NONAME = 'noname';
+  function guest() { try { return localStorage.getItem(GUEST); } catch (e) { return null; } }
+  // 로그인이 풀린 채 남은 회원의 진행은 noname 으로 올리지 않는다(META 의 주인이 남아 있다)
+  function canGuest() {
+    if (who) return false;
+    try { var m = JSON.parse(localStorage.getItem('nd-game-sync') || '{}'); return !(m.owner || m.bestOwner || m.bunOwner); } catch (e) { return false; }
+  }
+  var queue = Promise.resolve();   // 첫 기록이 겹쳐 noname 이 두 줄 생기지 않게 하나씩 보낸다
+  // 기록 한 개를 회원이면 닉네임으로, 아니면 noname 으로 보낸다
+  function submit(game, r) {
+    if (who) return rpc('game_submit', { p_token: who.token, p_game: game, p_stage: r.stage, p_a: r.a, p_b: r.b || 0 });
+    return queue = queue.then(function () {
+      if (!canGuest()) return { error: 'no_guest' };
+      return rpc('game_guest_submit', { p_guest: guest(), p_game: game, p_stage: r.stage, p_a: r.a, p_b: r.b || 0 }).then(function (d) {
+        if (d.token) try { localStorage.setItem(GUEST, d.token); } catch (e) {}
+        return d;
+      });
+    });
+  }
+  // 이 브라우저의 noname 기록을 token 의 닉네임으로 옮긴다. 실패하면 다음에 열 때 다시 한다
+  function claim(token, game) {
+    return queue = queue.then(function () {
+      var g = guest();
+      if (!g || !token) return;
+      return rpc('game_claim', { p_token: token, p_guest: g, p_game: game || null }).then(function (d) {
+        if (d.ok && !game) try { localStorage.removeItem(GUEST); } catch (e) {}
+      });
+    });
+  }
+
   // 화면 만들기. 닉네임 같은 값은 항상 글자로만 넣는다.
   function el(tag, props) {
     var n = document.createElement(tag), k;
@@ -157,7 +189,7 @@
     var go = el('button', { type: 'submit', class: 'ndr-btn ndr-main', textContent: signup ? T('만들기', 'Create') : T('로그인', 'Log in') });
     var form = el('form', { class: 'ndr-form', noValidate: true },
       signup ? el('p', { class: 'ndr-lead', textContent: T('인증 없이 바로 만들기. 이메일, 전화번호 필요 없음', 'No verification. No email or phone number') }) : null,
-      el('p', { class: 'ndr-note', textContent: T('로그인하고 플레이하면 기록과 진행 저장. 로그인 없이도 플레이 가능', 'Log in to save records and progress. Login optional') }),
+      el('p', { class: 'ndr-note', textContent: T('로그인하면 내 닉네임으로 랭킹 등록, 다른 기기에서 이어하기. 로그인 없이 플레이하면 noname', 'Log in to rank with your nickname and continue on other devices. Without login you rank as noname') }),
       id.row, pw.row, nick && nick.row,
       signup ? el('p', { class: 'ndr-note', textContent: T('비밀번호 찾기 없음. 다른 사이트 비밀번호 사용 금지', 'No password recovery. Do not reuse a password from another site') }) : null,
       msg, go,
@@ -185,7 +217,8 @@
     setWho({ token: d.token, nickname: d.nickname, nicks: d.nicks });
     asked();
     if (pending) { dlg.close(); pending(); } else mine();
-    if (window.NDSave) NDSave.login();
+    // 진행을 맞추면서 새 닉네임을 만들 수도 있어, noname 기록은 그 뒤에 옮긴다
+    (window.NDSave ? NDSave.login() : Promise.resolve()).catch(function () {}).then(function () { return claim(who && who.token); }).then(function () { if (window.NDLive) NDLive.refresh(); });
   }
 
   /* 닉네임: 아이디 하나에 5개까지. 기록과 진행은 닉네임마다 따로다. 바꾸면 화면을 다시 연다. */
@@ -363,7 +396,7 @@
     ss.addEventListener('change', function () { ranking(game, +ss.value); });
     var out = el('div', { 'aria-live': 'polite' }, el('p', { class: 'ndr-empty', textContent: T('불러오는 중', 'Loading') }));
     body.append(el('div', { class: 'ndr-pick' }, gs, ss), out);
-    rpc('game_ranking', { p_game: game, p_stage: stage, p_token: who ? who.token : null }).then(function (d) {
+    rpc('game_ranking', { p_game: game, p_stage: stage, p_token: who ? who.token : guest() }).then(function (d) {
       if (v !== view) return;
       if (d.error) return out.replaceChildren(el('p', { class: 'ndr-empty', textContent: ERR.net }));
       var row = function (r) {
@@ -371,8 +404,8 @@
           el('span', { class: 'ndr-rec', textContent: GAMES[game].show(r.a, r.b, stage) }));
       };
       out.replaceChildren(d.top.length ? el('ol', { class: 'ndr-list ndr-rank' }, ...d.top.map(row)) : el('p', { class: 'ndr-empty', textContent: T('아직 기록 없음. 첫 1위 도전', 'No records yet. Be the first') }));
-      if (d.me && d.me.rank > d.top.length) out.append(el('ol', { class: 'ndr-list ndr-rank' }, row({ rank: d.me.rank, nickname: who.nickname, a: d.me.a, b: d.me.b, me: true })));
-      if (!who) out.append(el('div', { class: 'ndr-foot' }, btn(T('아이디 만들고 기록 남기기', 'Create ID and save records'), function () { auth(true); }, 'ndr-main')));
+      if (d.me && d.me.rank > d.top.length) out.append(el('ol', { class: 'ndr-list ndr-rank' }, row({ rank: d.me.rank, nickname: who ? who.nickname : NONAME, a: d.me.a, b: d.me.b, me: true })));
+      if (!who) out.append(el('div', { class: 'ndr-foot' }, btn(T('내 닉네임으로 올리기', 'Use my nickname'), function () { auth(true); }, 'ndr-main')));
     });
   }
 
@@ -410,6 +443,8 @@
     // save.js 가 쓰는 것
     games: GAMES, rpc: rpc, T: T, bungeo: bungeo,
     who: function () { return who; },
+    token: function () { return who ? who.token : guest(); },   // 랭킹에서 내 줄을 찾는 표시
+    canGuest: canGuest, submit: submit, claim: claim,
     entry: function () { return entry; },
     nickForm: nickForm,
     setNicks: function (n) { if (who) setWho(Object.assign({}, who, { nicks: n })); },
@@ -430,25 +465,30 @@
       var old = box.querySelector('.ndr-result');
       if (old) old.remove();
       box.append(line);
-      var rankBtn = function () { return btn('랭킹 보기', function () { ranking(HERE, rec.stage); }); };
+      var rankBtn = function () { return btn(T('랭킹 보기', 'Ranking'), function () { ranking(HERE, rec.stage); }); };
       if (note) return line.replaceChildren(el('span', { textContent: note }), rankBtn());
+      // 로그인하면 이 기록을 닉네임으로 다시 올린다
+      function loginBtn(text) { return btn(text, function () { pending = save; auth(true); }, 'ndr-main'); }
+      function ask() { line.replaceChildren(loginBtn(T('기록 남기기', 'Save record')), rankBtn()); }
       function save() {
         pending = null;
-        if (!who) {
-          line.replaceChildren(btn('기록 남기기', function () { pending = save; auth(true); }, 'ndr-main'), rankBtn());
-          return;
-        }
-        line.replaceChildren(el('span', { textContent: '기록 저장 중' }));
-        var token = who.token;
-        Promise.all([rec].concat(rec.more || []).map(function (r) {
-          return rpc('game_submit', { p_token: token, p_game: HERE, p_stage: r.stage, p_a: r.a, p_b: r.b || 0 }).then(function (d) { d.stage = r.stage; return d; });
-        })).then(function (all) {
+        if (!who && !canGuest()) return ask();
+        line.replaceChildren(el('span', { textContent: T('기록 저장 중', 'Saving') }));
+        var member = !!who;
+        // 방금 로그인했으면 noname 줄부터 옮겨야 내 기록끼리 순위를 다투지 않는다
+        (member ? claim(who.token, HERE) : Promise.resolve()).then(function () {
+          return Promise.all([rec].concat(rec.more || []).map(function (r) {
+            return submit(HERE, r).then(function (d) { d.stage = r.stage; return d; });
+          }));
+        }).then(function (all) {
           var d = all.filter(function (x) { return x.error; })[0] || all[0];
           if (d.error === 'no_session') return save();
-          if (d.error) return line.replaceChildren(el('span', { textContent: ERR[d.error] || ERR.net }), d.error === 'net' ? btn('다시 저장', save) : '');
+          if (d.error === 'no_guest' || (!member && d.error === 'too_many')) return ask();
+          if (d.error) return line.replaceChildren(el('span', { textContent: ERR[d.error] || ERR.net }), d.error === 'net' ? btn(T('다시 저장', 'Save again'), save) : '');
           if (rec.done) rec.done();
-          if (all.length > 1) return line.replaceChildren(el('span', { textContent: all.map(function (x) { return GAMES[HERE].stages[x.stage] + ' ' + x.rank + '위' + (x.is_best ? ' (내 최고)' : ''); }).join(' · ') }), rankBtn());
-          line.replaceChildren(el('span', { textContent: (d.is_best ? '최고 기록 저장' : '내 최고 ' + GAMES[HERE].show(d.a, d.b, last)) + ' · ' + d.rank + '위' }), rankBtn());
+          var text = all.length > 1 ? all.map(function (x) { return GAMES[HERE].stages[x.stage] + ' ' + x.rank + T('위', '') + (x.is_best ? T(' (내 최고)', ' (my best)') : ''); }).join(' · ')
+            : (d.is_best ? T('최고 기록 저장', 'New best saved') : T('내 최고 ', 'My best ') + GAMES[HERE].show(d.a, d.b, last)) + ' · ' + d.rank + T('위', '');
+          line.replaceChildren(el('span', { textContent: (member ? '' : NONAME + ' · ') + text }), member ? '' : loginBtn(T('내 닉네임으로 올리기', 'Use my nickname')), rankBtn());
         });
       }
       save();
@@ -457,4 +497,6 @@
   mount();
   popular();
   askEntry();
+  // 로그인할 때 옮기지 못한 noname 기록이 남아 있으면 다시 옮긴다
+  if (who && guest()) claim(who.token);
 })();
