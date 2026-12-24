@@ -1,5 +1,5 @@
 /* games/games.css — 게임 페이지 공통 (상단 바 · 공유 버튼 · 설명글) */
-.kbg-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+.kbg-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
   height:44px;padding:0 16px;background:#1F5B4C;color:#fff;
   font:500 14px/1 'Pretendard','Noto Sans KR',system-ui,sans-serif}
 .kbg-bar a{color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
@@ -7,6 +7,7 @@
 .kbg-bar .kbg-home span{font-weight:700;letter-spacing:-.01em;white-space:nowrap}
 .kbg-bar .kbg-back{padding:14px 0}
 .kbg-bar .kbg-back:hover{text-decoration:underline}
+.kbg-bar .kbg-back::before{content:'';width:8px;height:8px;border:solid;border-width:0 0 2px 2px;transform:rotate(45deg);margin-right:-3px}
 
 button.kbg-share.kbg-share{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;
   padding:10px 18px;background:#fee500;color:#191919;margin:4px}

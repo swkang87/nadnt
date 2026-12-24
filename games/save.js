@@ -222,6 +222,8 @@
       if (ready) submit(V, g !== gift);
       level = lv; gift = g;
     },
+    // 게임 화면을 떠나기 전에 남은 진행을 계정에 올린다
+    push: function () { return ready ? upload() : Promise.resolve(); },
     // 건설 게임 한 판이 끝났을 때
     best: function () { if (R.who()) syncBest(); },
     login: function () {
