@@ -314,7 +314,7 @@ const vein=(x,y)=>line(`M${x} ${y+5}q5 0 5-5M${x+9} ${y}q0 5 5 5M${x+14} ${y+9}q
 const mood=(ok,mad)=>`<g class="f0">${ok}</g><g class="f1">${mad}</g>`;
 const art=(shapes,face,over='')=>`<svg viewBox="0 0 120 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${shapes}</g>${face}${over?`<g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${over}</g>`:''}</svg>`;
 const ring=(cx,cy,R,n,r,c,from=0,to=360)=>Array.from({length:n},(_,i)=>{const a=(from+(to-from)*i/(n-(to-from<360)))*Math.PI/180;return `<circle cx="${(cx+R*Math.cos(a)).toFixed(1)}" cy="${(cy+R*Math.sin(a)).toFixed(1)}" r="${r}" fill="${c}"/>`}).join('');
-const LADY=['bungeo-lady.webp','bungeo-lady-wait.webp','bungeo-lady-angry.webp'].map(src=>Object.assign(new Image,{src})); // 표정이 바뀔 때 늦게 뜨지 않게 미리 받는다
+const LADY=['bungeo-lady.webp','bungeo-lady-wait.webp','bungeo-lady-angry.webp','bungeo-lady-heart.webp'].map(src=>Object.assign(new Image,{src})); // 표정이 바뀔 때 늦게 뜨지 않게 미리 받는다
 const lady=k=>`<image href="${LADY[k].getAttribute('src')}" x="0" y="-1" width="120" height="131"/>`;
 const CAST=[
  // 여고생: 단발머리, 교복, 빨간 리본
@@ -351,8 +351,8 @@ const CAST=[
   blush(39,81,87,'#ff6a5a')+mood(eyes(48,72,77,5.4)+`<path d="M49 90h22q-1 11-11 11T49 90z" fill="#8c2424" stroke="${INK}" stroke-width="2"/><path d="M52 91h6v4h-6zM64 91h5v4h-5z" fill="#fff"/>`,
    line('M43 78q5-5 10 0M67 78q5-5 10 0',3.2)+`<path d="M42 81q-5 12 1 16q6-4 1-16zM78 81q5 12-1 16q-6-4-1-16z" fill="#6cc7f2"/><path d="M50 99q10-14 20 0q-10 5-20 0z" fill="#8c2424" stroke="${INK}" stroke-width="2"/>`)+`<path d="M57 84q3-2 6 0" fill="none" stroke="#c9825f" stroke-width="2" stroke-linecap="round"/><path d="M62 85q4 1 2.5 5q-3 .5-3-2z" fill="#cdeefb" stroke="#6fb4d6" stroke-width="1"/>`,
   `<path d="M22 130c-3-12 2-18 9-17 3-4 9-1 8 5l-1 12zM98 130c3-12-2-18-9-17-3-4-9-1-8 5l1 12z" fill="#e8483a"/>`),
- // 미녀 아가씨: 승우 님이 준 그림 세 장. 평소와 만족, 오래 기다릴 때(.wa), 화나서 갈 때(.an)
- art('',mood(lady(0),`<g class="wa">${lady(1)}</g><g class="an">${lady(2)}</g>`)),
+ // 미녀 아가씨: 승우 님이 준 그림 네 장. 기다리는 동안(.wa) 평소와 오래 기다릴 때, 떠날 때(.an) 만족하면 하트와 화난 얼굴
+ art('',mood(`<g class="wa">${lady(0)}</g><g class="an">${lady(3)}</g>`,`<g class="wa">${lady(1)}</g><g class="an">${lady(2)}</g>`)),
  // 뚱뚱한 손님: 화면을 꽉 채운 몸, 작은 모자, 겹턱, 침, 어묵 꼬치
  art(`<path d="M-4 132C-6 98 14 78 60 78s66 20 64 54z" fill="#ffb52e"/><path d="M-1 108q61-24 122 0M-4 125q64-24 128 0" stroke="#e8483a" stroke-width="8" fill="none"/>
   <path d="M60 18c32 0 50 16 51 40 1 26-20 37-51 37S8 84 9 58c1-24 19-40 51-40z" fill="#f9cda3"/><path d="M26 82q34 20 68 0" fill="none"/>
