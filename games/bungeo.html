@@ -114,6 +114,17 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 .cu.bye .or{background:#fff;font-size:14px;line-height:1.25;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
 .cu.bye small{font-size:12px;letter-spacing:-.4px;white-space:nowrap}
 @media (max-width:400px){.cu.bye .or{font-size:13px;padding-inline:4px}}
+.cu.bye .sad{background:#cfe6f7;color:#23405c}.cu.bye .sad small{color:#23405c}
+.cu.love .bar i{background:#ff7fa8!important}.cu.love::before{content:"\2665\fe0e";position:absolute;right:2px;top:calc(100% - 74px);z-index:2;color:#ff5f93;font-size:26px;line-height:1;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
+.or s{opacity:.5;font-weight:400}
+.or .oo{flex-wrap:wrap;align-items:baseline;gap:1px 2px;line-height:1;white-space:normal;padding:2px 0}
+.or .oo b{font:900 23px/1 Arial,sans-serif}.or .oo em{font:normal 700 12px/1 Arial,sans-serif;opacity:.75}
+.m.brk{background:repeating-linear-gradient(52deg,transparent 0 17px,#6d6468 17px 19px),repeating-linear-gradient(-38deg,transparent 0 27px,#6d6468 27px 29px),#0c0a0b}
+.m.dst::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 22% 35%,#b9a583 0 17%,transparent 18%),radial-gradient(circle at 52% 24%,#a8946f 0 20%,transparent 21%),radial-gradient(circle at 80% 42%,#b9a583 0 19%,transparent 20%),radial-gradient(circle at 36% 74%,#a8946f 0 20%,transparent 21%),radial-gradient(circle at 68% 78%,#b9a583 0 21%,transparent 22%),#cbb894cc}
+.m.dst b{z-index:1}
+.gu{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:2px solid #ead3a6;font-size:14px;line-height:1.35}
+.gu svg{width:52px;height:56px;flex:none}.gu .f1{display:none}.gu strong{display:block;font-size:16px}.gu strong em{font:400 13px/1 inherit;font-style:normal;color:#8a5a3a}
+#card details{margin:10px 0}#card summary{min-height:44px;line-height:44px;padding:0 12px;border-radius:11px;background:#ead3a6;font-weight:700;cursor:pointer}
 .cu.bye .no2{background:var(--red);color:#fff}.cu.bye .no2 small{color:#ffe3a0}
 @keyframes bye{0%,80%{transform:none;opacity:1}to{transform:translateY(30%);opacity:0}}
 .cu.sel .or{box-shadow:0 0 0 4px var(--gold)}
@@ -187,7 +198,10 @@ const MAX=20;                        // 쌓아 둘 수 있는 붕어빵 개수
 const GLOW=1, GLOW_LEN=.7;            // 다 익고 몇 초 뒤부터 / 몇 초 동안 빛나는지(이때 꺼내면 황금)
 const FIRE=2;                        // 화력 버튼을 누르는 동안 익는 속도 배수
 const BONUS=200, COMBO_MAX=5;        // 덤 보너스 = BONUS × 콤보(최대 COMBO_MAX배)
-const KINDS=[.55,.15,.15,.15];       // 보통, 뚱뚱한 손님, 할아버지, 진상손님이 올 확률
+const BREAK=3, FIX=8;                // 깡패가 부수는 틀 수 / 고쳐질 때까지(초)
+const DUST=5;                        // 거지의 재채기에 먼지가 앉는 틀 수(한 번 눌러 닦는다)
+const AGAIN=.35;                     // 뚱띵이 다 받고 더 달라고 할 확률
+const WHIM=[4,7];                    // 변덕쟁이 청년이 주문을 바꾸는 간격(초)
 const target=d=>9500+3000*d;          // 하루 목표 매출(재료비를 뺀 금액)
 const every=d=>Math.max(2.6,5-.3*d); // 손님 간격(초)
 const maxOrder=d=>Math.min(9,Math.max(3,d)); // 3일째까지 3개, 4일째 4개, … 9일째부터 9개
@@ -238,6 +252,8 @@ const shake=el=>{el.classList.remove('no');void el.offsetWidth;el.classList.add(
 // s: 0 빈 틀, 1 반죽, 2 앞면, 3 뒷면, 4 탐
 const need=m=>m.s===3?cook()*.8:cook();
 const tap=i=>{if(!run)return;const m=G.m[i],v=mel[i];if(!m)return;
+ if(m.s===5){shake(v.e);beep(120,.08,'square',.05);return}
+ if(m.d){m.d=0;beep(900,.06,'sine',.1);drawMold(i);return}
  if(m.s===0){m.s=1;m.t=0;G.cost+=COST;hud();beep(240,.12,'sine',.18,150)}
  else if(m.s===1){m.s=2;m.t=0;G.cost+=BEAN;hud();beep(330,.08)}
  else if(m.s===2&&m.t<need(m)){shake(v.e);pop(v.e,'아직!');beep(160,.08,'square',.05)}
@@ -256,17 +272,33 @@ const drawMold=i=>{const m=G.m[i],v=mel[i],k=need(m),c=v.e.classList;
  if(m.s===1)col=mix(RAW,GOLD,(m.t-5)/4);
  if(m.s===2||m.s===3){const a=m.s===2?RAW:GOLD,b=m.s===2?GOLD:DEEP;col=m.t<k?mix(a,b,m.t/k):mix(b,COAL,(m.t-k)/SAFE*.6);bar=rd?1-(m.t-k)/SAFE:m.t/k;tx=m.s===2?'뒤집기':gl?'황금!':'꺼내기';if(gl)col='#ffb700'}
  if(m.s===4){col=mix(COAL,COAL,0);tx='탔다! 꺼내기'}
+ if(m.s===5){col='#1c1719';bar=m.t/FIX;tx='고장 '+Math.ceil(FIX-m.t)}
+ if(m.d)tx='먼지 닦기';
  v.svg.style.color=col;v.i.style.transform=`scaleX(${Math.max(0,bar)})`;
  v.s.style.opacity=m.s===2?Math.max(0,1-m.t/k):0;v.s.style.background='#6b1f24';
  if(v.b.textContent!==tx)v.b.textContent=tx;
- c.toggle('rd',rd&&!gl);c.toggle('gl',gl);c.toggle('hot',hot);c.toggle('bt',m.s===4);c.toggle('fl',m.s===3)};
+ c.toggle('rd',rd&&!gl);c.toggle('gl',gl);c.toggle('hot',hot);c.toggle('bt',m.s===4||m.s===5||!!m.d);c.toggle('brk',m.s===5);c.toggle('dst',!!m.d);c.toggle('fl',m.s===3)};
 const drawPile=()=>{const n=G.pile.length;$('pile').innerHTML=G.pile.map(icon).join('');$('pile').setAttribute('aria-label',`쌓인 붕어빵 ${n}개`);
  [...$('num').children].forEach((e,k)=>e.disabled=k>=n);
  $('cap').innerHTML=(G.combo?`<b class="d">${G.combo}콤보</b>`:'')+n+'/'+MAX};
 
 // ───── 손님 ─────
-const WHO=['','뚱뚱한 손님','할아버지','진상손님'];
-// ───── 손님 그림: 0~5 보통 손님, 6 뚱뚱한 손님, 7 할아버지, 8 진상손님 ─────
+// 손님 정보. day 처음 나오는 날, w 나올 비중, man 미녀 아가씨 앞에서 얌전해지는 손님, base 주문보다 몇 개 더 줘야 만족하는지
+const WHO=[
+ {n:'여고생',day:1,w:2,t:'주문한 만큼 주면 돼요.'},
+ {n:'변덕쟁이 청년',day:3,w:1,man:1,t:'기다리는 동안 주문 개수를 멋대로 바꿔요.'},
+ {n:'아줌마',day:2,w:1,t:'다른 손님에게 먼저 주면 삐져서 그냥 가요.'},
+ {n:'직장인',day:1,w:2,man:1,t:'주문한 만큼 주면 돼요.'},
+ {n:'유치원생',day:2,w:1,base:1,t:'주문보다 하나 더 줘야 해요. 둘 더 주면 덤이에요.'},
+ {n:'미녀 아가씨',day:3,w:1,t:'있는 동안 다른 남자 손님들이 절대 화내지 않아요.'},
+ {n:'뚱띵',day:1,w:1,man:1,t:'5~10개를 주문해요. 탄 것도 덜 익은 것도 다 받아 주지만, 가끔 더 달래요.'},
+ {n:'할아버지',day:1,w:1,man:1,t:'탄 것을 주면 개수를 채워도 울먹이며 그냥 가요.'},
+ {n:'진상손님',day:1,w:1,man:1,base:1,t:'주문보다 하나 더 줘야 해요. 둘 더 주면 덤이에요.'},
+ {n:'깡패',day:6,w:.7,man:1,t:'만족하지 못하면 틀 '+BREAK+'개를 부수고 다른 손님도 다 쫓아내요. 틀은 '+FIX+'초 뒤 고쳐져요.'},
+ {n:'거지',day:5,w:.7,man:1,t:'돈을 안 내요. 그렇다고 만족시키지 못하면 재채기로 틀에 먼지를 날려요. 틀을 눌러 닦으세요.'},
+ {n:'붕어빵신사',day:4,w:1,man:1,t:'o와 O로만 말해요. 큰 O의 개수가 주문 개수예요.'},
+ {n:'외계인',day:7,w:.7,t:'몇 개를 달라고 하든 무조건 3개를 줘요. 맞히면 덤처럼 콤보가 올라요.'}];
+// ───── 손님 그림: 순서는 WHO와 같다 ─────
 // f0은 평소 표정, f1은 기다리다 화난 표정(.mad)
 const INK='#3a1c17';
 const dots=(a,r,c)=>a.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
@@ -332,7 +364,7 @@ const CAST=[
   <path d="M32 50C32 24 44 11 60 11s28 13 28 39c0 22-12 34-28 34S32 72 32 50z" fill="#edbf95"/><path d="M44 27q16-6 32 0M47 34q13-4 26 0" stroke="#c08f63" stroke-width="2" fill="none"/><path d="M44 21q3-5 8-6" stroke="#fff" stroke-width="4" fill="none"/>
   <path d="M33 62c5 7 14 5 27 4 13 1 22 3 27-4 6 22-6 38-17 48l-10 14-10-14C39 100 27 84 33 62z" fill="#f7f5f0"/><path d="M50 88l4 18M70 88l-4 18M60 90v22" stroke="#cfc9bd" stroke-width="2"/>`,
   blush(39,81,60)+mood(line('M43 54q6-5 12 0M65 54q6-5 12 0',3)+`<path d="M51 76q9 8 18 0z" fill="#9c3434" stroke="${INK}" stroke-width="2"/>`,
-   dots([[49,54],[71,54]],3.4,'#2b1512')+`<path d="M50 81q10-14 20 0q-10 5-20 0z" fill="#8c2424" stroke="${INK}" stroke-width="2"/>`+vein(76,10))+`<path d="M53 62q0-9 7-10q7 1 7 10q-7 6-14 0z" fill="#e0a479" stroke="${INK}" stroke-width="2"/>`,
+   eyes(49,71,55,3.6)+`<path d="M44 57q-6 11 0 14q6-3 0-14zM76 57q6 11 0 14q-6-3 0-14z" fill="#7fd0f5" stroke="#4a9cc8" stroke-width="1"/>`+line('M52 80q4-5 8-1q4-4 8 1',3))+`<path d="M53 62q0-9 7-10q7 1 7 10q-7 6-14 0z" fill="#e0a479" stroke="${INK}" stroke-width="2"/>`,
   `<path d="M35 49c1-10 10-13 20-6-4 6-13 3-20 6zM85 49c-1-10-10-13-20-6 4 6 13 3 20 6z" fill="#fff"/><path d="M42 70q9-9 18-2q9-7 18 2q-10 5-18 1q-8 4-18-1z" fill="#fff"/><path d="M101 130V92q0-12 10-9" fill="none" stroke="#5a3218" stroke-width="7"/><path d="M92 122c-2-10 4-16 10-14s10 4 8 13q-9 6-18 1z" fill="#edbf95"/>`),
  // 진상손님: 한껏 세운 머리, 선글라스, 호피무늬 옷, 금목걸이, 팔짱
  art(`<path d="M6 130c0-32 18-46 54-46s54 14 54 46z" fill="#e6a23c"/><g stroke="none">${[[20,112],[33,100],[88,100],[101,113],[46,94],[75,93]].map(([x,y])=>ring(x,y,3.6,4,2.4,'#5a2e12')).join('')}</g>
@@ -340,39 +372,89 @@ const CAST=[
   <path d="M38 28h44q5 2 5 8v24c0 14-11 27-27 27S33 74 33 60z" fill="#eebb8b"/><path d="M32 58c-6-20-8-30-2-38C38 4 74-4 92 10c12 10 2 22-6 24 4 6 4 14 2 24l-5-2-3-16c-14 2-30 0-38-6l-4 22z" fill="#1d1a24"/><path d="M42 20q18-12 40-3M40 28q20-8 38-1" stroke="#5d5670" stroke-width="2.6" fill="none"/>`,
   line('M60 60l-4 9h7',2.2,'#b97f52')+mood(line('M52 78q10 3 17-5',3)+`<path d="M60 77l5-1v4l-4 1z" fill="#ffd447"/>`,`<path d="M49 82q11-13 22 0q-11 4-22 0z" fill="#8c2424" stroke="${INK}" stroke-width="2"/><path d="M57 77h6v4h-6z" fill="#ffd447"/>`+vein(90,34)),
   `<path d="M35 49h23l-2 11q-9 7-18-1zM62 49h23l-3 10q-9 8-18 1z" fill="#15131b"/><path d="M58 51h4M33 49l-2 3M87 49l2 3" fill="none"/><path d="M41 53l6 5M68 53l6 5" stroke="#8fb8d8" fill="none"/>
-   <path d="M14 122c16-10 36-13 54-9l8 7-8 8c-18-2-36 0-52 4z" fill="#d08f2e"/><path d="M106 122c-14-9-30-13-46-9l-8 8 6 6c18-3 34-1 48 4z" fill="#e6a23c"/><path d="M52 121c-8-6-15-3-15 2s8 7 15 4z" fill="#eebb8b"/>`)];
+   <path d="M14 122c16-10 36-13 54-9l8 7-8 8c-18-2-36 0-52 4z" fill="#d08f2e"/><path d="M106 122c-14-9-30-13-46-9l-8 8 6 6c18-3 34-1 48 4z" fill="#e6a23c"/><path d="M52 121c-8-6-15-3-15 2s8 7 15 4z" fill="#eebb8b"/>`),
+ // 깡패: 스포츠머리, 흉터, 코에 반창고, 징 박힌 가죽옷, 어깨에 걸친 빗자루
+ art(`<path d="M92 130L112 20" stroke="#a8693a" stroke-width="6"/><path d="M101 26l20 4 2-28-14-1z" fill="#e6c05a"/><path d="M106 24l3-18M113 26l3-20" stroke="#a8822a" stroke-width="2"/>
+  <path d="M0 130c0-34 18-48 60-48s60 14 60 48z" fill="#26232c"/><path d="M42 82l18 34 18-34 8 6-20 42H54L34 88z" fill="#45404f"/><path d="M46 82h28l-14 28z" fill="#f4f1ee"/>${dots([[16,102],[26,97],[94,97],[104,102],[20,113],[100,113]],2.6,'#d5d8de')}
+  <path d="M42 66h36v18q-18 14-36 0z" fill="#d99a6c"/><path d="M31 34h58v26c0 18-13 27-29 27S31 78 31 60z" fill="#e8ad7d"/><circle cx="30" cy="57" r="6" fill="#e8ad7d"/><circle cx="90" cy="57" r="6" fill="#e8ad7d"/>
+  <path d="M30 46C28 18 44 12 60 12s32 6 30 34l-6-10H36z" fill="#2b2430"/><path d="M42 18l-2 9M52 14l-1 9M62 13v9M72 15l2 9M80 20l3 8" stroke="#5b5266" stroke-width="2"/>`,
+  line('M74 40l10 26',2.4,'#b0503c')+line('M75 48l7-3M78 56l7-3',2,'#b0503c')+line('M38 48l17 6M82 48l-17 6',5)+eyes(47,73,59,3.2)+mood(line('M48 77q12 4 22-3',3)+line('M69 74l14 5',2.6,'#c79a5a'),`<path d="M46 74h28q0 11-14 11T46 74z" fill="#fff" stroke="${INK}" stroke-width="2.4"/>`+line('M53 74v9M60 74v11M67 74v9M47 79h26',1.8)+vein(84,14)+vein(22,12)),
+  `<rect x="51" y="62" width="18" height="8" rx="3" fill="#f7d9b0"/><path d="M58 63v6M62 63v6" stroke-width="1.6"/>`),
+ // 거지: 구멍 난 모자, 덥수룩한 수염, 기운 옷, 빈 깡통
+ art(`<path d="M10 130c0-30 16-44 50-44s50 14 50 44z" fill="#8a7355"/><path d="M20 108l16-4 4 15-16 5z" fill="#5f8a78"/><path d="M72 112l18-5 4 13-15 6z" fill="#b5654a"/><path d="M22 104l4 4M30 102l3 4M76 109l3 4M85 107l3 4" stroke-width="2"/>
+  <path d="M28 44C14 60 22 74 18 86l14-4 4 8 48 0 5-9 13 5c-4-14 4-26-10-42z" fill="#6e5a4c"/>
+  <ellipse cx="60" cy="58" rx="28" ry="27" fill="#d9a67c"/><path d="M33 60q4 6 9 5l4 6q14-8 28 0l4-6q5 1 9-5 5 32-27 34Q28 92 33 60z" fill="#6e5a4c"/>
+  <path d="M22 42q38-16 76 0l-6 6q-32-10-64 0z" fill="#7d8a4a"/><path d="M34 38C32 16 44 10 58 12l5-5 6 7c12 1 18 10 17 24q-26-8-52 0z" fill="#96a45a"/><path d="M66 18l12 3-3 11-12-3z" fill="#d8b25a"/><path d="M44 20l7 3-5 5z" fill="#3b2a20"/>`,
+  `<path d="M36 66l8 3M78 52l7 2" stroke="#8c6a4c" stroke-width="4" stroke-linecap="round" opacity=".6"/>`+blush(41,79,65,'#e8604a')+mood(eyes(48,72,56,4.2)+line('M42 48q6-3 11 1M78 48q-6-3-11 1')+`<path d="M53 76q7 6 14 0z" fill="#8c2424" stroke="${INK}" stroke-width="2"/>`,
+   line('M43 53l10 4-10 4M77 53l-10 4 10 4',3)+`<ellipse cx="60" cy="78" rx="8" ry="7" fill="#8c2424" stroke="${INK}" stroke-width="2.2"/><g fill="#efe6d0" opacity=".9"><circle cx="84" cy="84" r="5"/><circle cx="96" cy="78" r="7"/><circle cx="98" cy="93" r="5"/><circle cx="110" cy="86" r="4"/></g>`)+`<ellipse cx="60" cy="65" rx="5.5" ry="4.5" fill="#e07a5f"/>`,
+  `<path d="M70 104h24l-3 26H73z" fill="#aeb8bf"/><ellipse cx="82" cy="104" rx="12" ry="4" fill="#5d666c"/><path d="M73 116h18" stroke="#7b878f"/>`),
+ // 붕어빵신사: 붕어빵 얼굴에 실크해트, 외알 안경, 콧수염, 나비넥타이
+ art(`<path d="M12 130c0-28 14-42 48-42s48 14 48 42z" fill="#23304f"/><path d="M42 90l18 40 18-40z" fill="#fff"/><path d="M42 90l-10 8 20 32h8zM78 90l10 8-20 32h-8z" fill="#35466f"/>
+  <path d="M30 56L10 42c-5 8-3 14 1 18-4 5-4 11 1 17zM90 56l20-14c5 8 3 14-1 18 4 5 4 11-1 17z" fill="#c9772c"/>
+  <path d="M60 28c24 0 36 14 36 32S82 92 60 92 24 78 24 60s12-32 36-32z" fill="#e09a45"/><path d="M34 44q6 5 0 11M34 60q6 5 0 11M86 44q-6 5 0 11M86 60q-6 5 0 11" stroke="#a8601f" fill="none"/>
+  <path d="M60 94l-17-8v17zM60 94l17-8v17z" fill="#b3202f"/><circle cx="60" cy="94" r="4.5" fill="#d8293a"/>
+  <path d="M38 34l3-31q19-6 38 0l3 31q-22-8-44 0z" fill="#1d1a24"/><path d="M39 26q21-7 42 0l1 8q-22-7-44 0z" fill="#b3202f"/><path d="M24 37q36-15 72 0-4 7-10 5-26-9-52 0-6 2-10-5z" fill="#1d1a24"/>`,
+  blush(40,80,68,'#c4501f')+mood(eyes(48,72,56,4)+line('M43 48q5-3 10 0')+`<circle cx="60" cy="80" r="4" fill="#7a2b14" stroke="${INK}" stroke-width="2"/>`,eyes(48,72,57,3.6)+line('M41 47l12 5M79 46l-11 5',3)+`<ellipse cx="60" cy="82" rx="7" ry="6" fill="#7a2b14" stroke="${INK}" stroke-width="2.2"/>`+vein(88,16)),
+  `<circle cx="72" cy="57" r="10" fill="#dff3ff" fill-opacity=".25" stroke="#ffd447" stroke-width="3"/><path d="M81 62q6 12 2 26" fill="none" stroke="#ffd447" stroke-width="2"/><path d="M60 71c-5-5-13-3-16 0-3 2-7 1-8-2-1 8 7 10 13 8 5 0 9-2 11-6 2 4 6 6 11 6 6 2 14 0 13-8-1 3-5 4-8 2-3-3-11-5-16 0z" fill="#3a1c17"/>`),
+ // 외계인: 큰 눈, 더듬이, 은색 우주복, 어깨에 뜬 작은 별
+ art(`<path d="M22 130c0-26 12-36 38-36s38 10 38 36z" fill="#c3cbe0"/><path d="M40 98q20 14 40 0l4 8q-24 16-48 0z" fill="#8f9bc4"/><circle cx="60" cy="121" r="7" fill="#ff6fae"/><path d="M30 114l10 3M90 114l-10 3" stroke="#8f9bc4"/>
+  <path d="M42 24Q34 12 26 11M78 24q8-12 16-13" fill="none" stroke="#5fae5a" stroke-width="5"/><circle cx="25" cy="11" r="7" fill="#ffe066"/><circle cx="95" cy="11" r="7" fill="#ffe066"/>
+  <path d="M60 17c30 0 43 17 40 38-3 22-22 43-40 43S23 77 20 55C17 34 30 17 60 17z" fill="#8fd67a"/><path d="M38 28q8-6 18-6" stroke="#d6f7c4" stroke-width="5" fill="none"/>${dots([[82,31],[90,41],[30,42]],3,'#6cb65c')}`,
+  mood(`<path d="M28 50c8-9 24 0 25 14-10 6-25 0-25-14zM92 50c-8-9-24 0-25 14 10 6 25 0 25-14z" fill="#1b1430"/>`+dots([[37,53],[80,53]],4,'#fff')+dots([[45,60],[74,60]],2,'#b9a7ff')+line('M52 81q8 6 16 0',3),
+   `<path d="M27 48l27 10c0 10-24 12-27-10zM93 48L66 58c0 10 24 12 27-10z" fill="#c2182b"/>`+dots([[40,56],[80,56]],3,'#ffd0d0')+`<path d="M49 85l5-6 6 6 6-6 5 6" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+vein(76,18))+dots([[57,72],[63,72]],1.6,INK),
+  `<path d="M108 52l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd447" stroke-width="2"/>`)];
 const person=k=>CAST[k];
 const slots=[0,1,2].map(i=>{const d=document.createElement('div');d.style.height='100%';$('line').append(d);return d});
 // c.n 주문 개수, c.g 지금까지 인정된 개수
-const orderHTML=c=>(c.who?`<small>${WHO[c.who]}</small>`:'')+`<span>${fish(TC[0])}${c.n-c.g}개</span>`;
+// 붕어빵신사의 말: 큰 O가 남은 개수, 작은 o는 섞인 말
+const mumble=n=>{const a=[...Array(n).fill('O'),...Array(1+Math.floor(Math.random()*4)).fill('o')];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a.join('')};
+const orderHTML=c=>{const left=c.n-c.g,say=c.id===11?`<span class="oo">${[...mumble(left)].map(x=>x==='O'?'<b>O</b>':'<em>o</em>').join('')}</span>`
+ :`<span>${fish(TC[0])}${c.was?`<s>${c.was}</s>`:''}${c.id===12?c.show:left}개</span>`;
+ return (/^(여고생|직장인)$/.test(WHO[c.id].n)?'':`<small>${WHO[c.id].n}</small>`)+say};
+const showOrder=c=>{c.od.innerHTML=orderHTML(c);c.e.setAttribute('aria-label',`손님 ${G.c.indexOf(c)+1}: ${c.od.textContent}`)};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const arrive=()=>{const i=[0,1,2].find(k=>!G.c[k]&&!slots[k].firstChild)??G.c.indexOf(null);if(i<0)return;
- let who=0,x=Math.random();while(who<3&&x>=KINDS[who])x-=KINDS[who++];
- const n=who===1?5+Math.floor(Math.random()*6):1+Math.floor(Math.random()*maxOrder(sv.day)); // 뚱뚱한 손님은 날짜와 상관없이 5~10개
- let l;do l=Math.floor(Math.random()*6);while(G.c.some(c=>c&&c.l===l));
- const max=(patience(sv.day)+n*2)*(1+.2*sv.up.soup),c={g:0,who,n,id:who?5+who:l,junk:0,gold:0,l:who?-1:l,t:max,max};
- const b=document.createElement('button');b.className='cu';b.innerHTML=`<div class="or"><div></div><div class="bar"><i></i></div></div>${person(who?5+who:l)}`;
+ // 오늘 나올 수 있고 지금 줄에 없는 손님 중에서 고른다
+ const can=WHO.map((w,id)=>w.day<=sv.day&&!G.c.some(c=>c&&c.id===id)?w.w:0);let x=Math.random()*can.reduce((a,b)=>a+b),id=0;while(id<12&&(x-=can[id])>=0)id++;while(!can[id])id--;
+ const top=maxOrder(sv.day),n=id===6?rnd(5,10):id===12?3:id===11?rnd(2,Math.min(6,top)):id===10?rnd(1,3):rnd(1,top); // 뚱띵은 날짜와 상관없이 5~10개
+ const max=(patience(sv.day)+n*2)*(1+.2*sv.up.soup),c={g:0,n,id,junk:0,gold:0,t:max,max,whim:WHIM[0]+Math.random()*(WHIM[1]-WHIM[0])};if(id===12)do c.show=rnd(1,9);while(c.show===3);
+ const b=document.createElement('button');b.className='cu';b.innerHTML=`<div class="or"><div></div><div class="bar"><i></i></div></div>${person(id)}`;
  b.onpointerdown=()=>choose(i);b.onclick=v=>{if(v.detail===0)choose(i)};
- c.e=b;c.od=b.querySelector('.or div');c.bar=b.querySelector('.bar i');c.od.innerHTML=orderHTML(c);b.setAttribute('aria-label',`손님 ${i+1}: ${c.od.textContent}`);
- slots[i].replaceChildren(b);G.c[i]=c;beep(880,.07,'sine',.08)};
-// ───── 받고 떠날 때 하는 말: 손님 그림 번호 순서(0~5 보통, 6 뚱뚱한 손님, 7 할아버지, 8 진상손님) ─────
-// ok 딱 맞게, more 덤, gold 황금이 들어 있음, junk 개수는 맞지만 덜 익거나 탄 것이 섞임, short 모자라게 받음, bad 먹을 것이 없음
+ c.e=b;c.od=b.querySelector('.or div');c.bar=b.querySelector('.bar i');
+ slots[i].replaceChildren(b);G.c[i]=c;showOrder(c);beep(880,.07,'sine',.08)};
+// ───── 받고 떠날 때 하는 말(번호는 WHO와 같다) ─────
+// ok 딱 맞게, more 덤, gold 황금이 들어 있음, junk 개수는 맞지만 덜 익거나 탄 것이 섞임, short 모자라게 받음, bad 먹을 것이 없음, late 기다리다 감
+// sulk 덤을 못 받음(유치원생, 진상손님)이나 나중 순서로 밀림(아줌마), burnt 할아버지가 탄 것을 받음, odd 외계인이 3개보다 많이 받음
+const CALM=['아가씨 앞이니까 참는다…','하하, 저는 괜찮습니다!','화 안 났어요. 진짜로요'], FLEE=['으악, 도망가자!','엄마야!','붕어빵이고 뭐고 튀어!'];
 const LINES=[
- {ok:['잘 먹겠습니다!','학원 가면서 먹어야지','이 집 진짜 맛있어요'],more:['헐, 덤이에요? 대박!','친구들한테 소문낼게요!','사장님 최고예요!'],gold:['황금이다! 사진 찍어야지','이거 인스타 각인데요?'],junk:['어? 이건 색이 이상해요','탄 건 빼고 먹을게요'],short:['에이, 모자라잖아요','친구랑 나눠 먹어야 되는데'],bad:['으, 이걸 어떻게 먹어요','리뷰 쓸 거예요!']},
- {ok:['으 추워, 살았다','손난로가 따로 없네요','집 가서 바로 먹어야지'],more:['어, 하나 더? 감동인데요','오늘 저녁은 이걸로 끝','사장님 복 받으세요'],gold:['뭐야, 빛나는데요?','잠이 확 깨네'],junk:['몇 개는 좀 그렇네요','배고프니까 그냥 먹죠 뭐'],short:['아… 모자란데요','그냥 갈게요, 추워서'],bad:['하… 추운데 기다렸는데','편의점이나 가야겠다']},
- {ok:['아유, 따끈하니 좋네','우리 애들 갖다줘야지','총각네보다 여기가 낫네'],more:['어머, 덤까지? 단골 해야겠네','인심 좋네, 대파 하나 줄까?','시장에 소문내 줄게!'],gold:['어머머, 이거 금 아니야?','아유, 때깔 좀 봐!'],junk:['이건 좀 덜 됐네, 쯧','불 조절 좀 배워야겠다'],short:['장사 그렇게 하면 못써','아유, 개수가 안 맞잖아'],bad:['이걸 돈 받고 팔아?','아유, 못 먹어 못 먹어']},
- {ok:['야근하고 이 맛에 삽니다','애들이 좋아하겠네요','수고하세요'],more:['덤이라니… 눈물 나네요','오늘 처음 좋은 일이에요','부장님보다 낫습니다'],gold:['월급날보다 반짝이네요','이건 저 혼자 먹겠습니다'],junk:['제 속처럼 탄 게 있네요','몇 개는 다시 봐야겠는데요'],short:['저까지 깎으시네요…','보고서보다 빈틈이 많네요'],bad:['오늘은 되는 일이 없네','이건 반려하겠습니다']},
- {ok:['와, 붕어빵이다!','엄마, 나 꼬리부터 먹을래!','감사합니다아!'],more:['우와, 하나 더 줬다!','아저씨 짱! 짱!','동생도 줘야지!'],gold:['황금 물고기다아!','우와, 반짝반짝해!'],junk:['이건 까매요','이거 말랑말랑해…'],short:['힝, 모자라요…','엄마한테 이를 거야!'],bad:['으앙, 이거 싫어!','퉤퉤, 맛없어!']},
- {ok:['겨울엔 역시 이거죠','고마워요, 좋은 밤 돼요','향이 참 좋네요'],more:['어머, 센스 있으시다','이런 가게 처음이에요','다음엔 친구랑 올게요'],gold:['내 귀걸이랑 어울리네','어머, 작품이네요'],junk:['음, 몇 개는 아쉽네요','굽기가 들쭉날쭉하네요'],short:['계산이 안 맞는데요?','실망이에요, 정말'],bad:['이건 좀 아니죠','제 스타일 아니에요']},
- {ok:['냠냠, 벌써 다 먹었다!','딱 좋아, 간식으로!','배가 이제 반쯤 찼어'],more:['더 줬어? 사랑해요!','역시 뭘 아는 집이야!','오늘은 여기가 천국!'],gold:['황금 맛은 처음이야!','이건 아껴… 벌써 먹었네'],junk:['탄 것도 바삭하니 맛있어','덜 익어도 쫄깃하고 좋네!'],short:['더 없어? 배고픈데…'],bad:['더 없어? 배고픈데…']},
- {ok:['허허, 옛날 그 맛이구먼','잘 먹겠네, 젊은이','할멈이 좋아하겠어'],more:['허허, 인심이 후하구먼','복 받을 게야, 암','요즘 보기 드문 젊은이야'],gold:['오래 살고 볼 일이야!','허허, 금붕어빵일세!'],junk:['이건 덜 익었구먼, 에잉','밀가루 냄새가 나는구먼'],short:['늙었다고 덜 주는 겐가?','셈이 틀렸네, 이 사람아'],bad:['생반죽을 먹으라는 겐가!','에잉, 내 나가서 굶지'],burnt:['탄 걸 줘? 빨리 죽으란 거냐!','시커먼 걸! 빨리 죽으란 거냐!']},
- {ok:['흠, 뭐 이 정도면','기본은 하시네','다음엔 더 챙겨 줘요'],more:['오, 이 집 말이 통하네!','진작 이렇게 나오셔야지','역시 내가 누군지 아네'],gold:['내 목걸이랑 세트네!','이제야 수준이 맞네'],junk:['이건 빼고 새로 줘야지!','굽다 말았어요? 참 나'],short:['지금 나랑 장난해요?','사장 나오라 그래!'],bad:['이걸 먹으라고? 신고한다!','사장 나오라 그래!'],sulk:['덤도 안 줘요? 쳇!','덤 하나 없어? 야박하네!','옆집은 덤 주던데? 쳇!']}];
+ {ok:['잘 먹겠습니다!','학원 가면서 먹어야지','이 집 진짜 맛있어요'],more:['헐, 덤이에요? 대박!','친구들한테 소문낼게요!','사장님 최고예요!'],gold:['황금이다! 사진 찍어야지','이거 인스타 각인데요?'],junk:['어? 이건 색이 이상해요','탄 건 빼고 먹을게요'],short:['에이, 모자라잖아요','친구랑 나눠 먹어야 되는데'],bad:['으, 이걸 어떻게 먹어요','리뷰 쓸 거예요!'],late:['학원 늦겠다, 갈래요']},
+ {ok:['딱 좋… 아니, 하나 더 살걸','이번엔 마음에 드네요','팥 말고… 아니에요, 이거 좋아요'],more:['덤이요? 마음이 바뀌네, 단골 할래요','오늘 저녁은 이걸로… 확정!'],gold:['뭐야, 빛나는데요?','황금은 못 바꾸죠'],junk:['몇 개는 좀 그렇네요','그냥 먹을까 말까… 먹자'],short:['아… 모자란데요','역시 다른 데 갈걸'],bad:['마음이 확 바뀌었어요','편의점이나 가야겠다'],late:['호떡이 낫겠다, 갈게요']},
+ {ok:['아유, 따끈하니 좋네','우리 애들 갖다줘야지','일 처리 빠르네, 좋아'],more:['어머, 덤까지? 단골 해야겠네','인심 좋네, 대파 하나 줄까?','시장에 소문내 줄게!'],gold:['어머머, 이거 금 아니야?','아유, 때깔 좀 봐!'],junk:['이건 좀 덜 됐네, 쯧','불 조절 좀 배워야겠다'],short:['장사 그렇게 하면 못써','아유, 개수가 안 맞잖아'],bad:['이걸 돈 받고 팔아?','아유, 못 먹어 못 먹어'],sulk:['나 먼저 안 줘? 흥, 안 사!','내가 뒷전이야? 됐어!','나보다 저쪽이 먼저야? 흥!'],late:['뭐가 이리 굼떠, 가야지']},
+ {ok:['야근하고 이 맛에 삽니다','애들이 좋아하겠네요','수고하세요'],more:['덤이라니… 눈물 나네요','오늘 처음 좋은 일이에요','부장님보다 낫습니다'],gold:['월급날보다 반짝이네요','이건 저 혼자 먹겠습니다'],junk:['제 속처럼 탄 게 있네요','몇 개는 다시 봐야겠는데요'],short:['저까지 깎으시네요…','보고서보다 빈틈이 많네요'],bad:['오늘은 되는 일이 없네','이건 반려하겠습니다'],late:['막차 놓치겠네, 갑니다']},
+ {ok:['하나 더 줬다! 감사합니다아','덤 받았으니까 착한 가게!','엄마, 나 하나 더 받았어!'],more:['우와, 엄청 많이 줬다!','짱! 짱! 진짜 짱!','동생도 줘야지!'],gold:['황금 물고기다아!','우와, 반짝반짝해!'],junk:['이건 까매요','이거 말랑말랑해…'],short:['힝, 모자라요…','엄마한테 이를 거야!'],bad:['으앙, 이거 싫어!','퉤퉤, 맛없어!'],sulk:['힝, 하나 더 안 줘요?','덤 주세요오… 으앙!'],late:['으앙, 다리 아파!']},
+ {ok:['겨울엔 역시 이거죠','고마워요, 좋은 밤 돼요','향이 참 좋네요'],more:['어머, 센스 있으시다','이런 가게 처음이에요','다음엔 친구랑 올게요'],gold:['내 귀걸이랑 어울리네','어머, 작품이네요'],junk:['음, 몇 개는 아쉽네요','굽기가 들쭉날쭉하네요'],short:['계산이 안 맞는데요?','실망이에요, 정말'],bad:['이건 좀 아니죠','제 스타일 아니에요'],late:['약속 늦겠어요, 갈게요']},
+ {ok:['냠냠, 벌써 다 먹었다!','딱 좋아, 간식으로!','배가 이제 반쯤 찼어'],more:['더 줬어? 사랑해요!','역시 뭘 아는 집이야!','오늘은 여기가 천국!'],gold:['황금 맛은 처음이야!','이건 아껴… 벌써 먹었네'],junk:['탄 것도 바삭하니 맛있어','덜 익어도 쫄깃하고 좋네!'],late:['배고파서 쓰러지겠다…']},
+ {ok:['허허, 옛날 그 맛이구먼','잘 먹겠네, 젊은이','할멈이 좋아하겠어'],more:['허허, 인심이 후하구먼','복 받을 게야, 암','요즘 보기 드문 젊은이야'],gold:['오래 살고 볼 일이야!','허허, 금붕어빵일세!'],junk:['이건 덜 익었구먼, 에잉','밀가루 냄새가 나는구먼'],short:['늙으면 덜 먹으라는 겐가… 흑','셈이 모자라네… 흑'],bad:['이가 없어 생반죽은 못 먹네… 흑'],burnt:['탄 걸 주다니… 흑, 서럽구먼','늙은이라고 탄 걸 주나… 흑흑'],late:['기다리다 무릎이 시려… 흑']},
+ {ok:['흠, 뭐 이 정도면','기본은 하시네','다음엔 더 챙겨 줘요'],more:['오, 이 집 말이 통하네!','진작 이렇게 나오셔야지','역시 내가 누군지 아네'],gold:['내 목걸이랑 세트네!','이제야 수준이 맞네'],junk:['이건 빼고 새로 줘야지!','굽다 말았어요? 참 나'],short:['지금 나랑 장난해요?','사장 나오라 그래!'],bad:['이걸 먹으라고? 신고한다!','사장 나오라 그래!'],sulk:['덤도 안 줘요? 쳇!','덤 하나 없어? 야박하네!','옆집은 덤 주던데? 쳇!'],late:['손님을 세워 놔? 참 나!']},
+ {ok:['음. 오늘은 조용히 간다','맛은 있네. 간다','딱 맞네. 살았다, 너'],more:['덤? 이 가게는 내가 지킨다','형님이라고 불러도 된다'],gold:['오, 번쩍번쩍하네','금니보다 낫네'],junk:['탄 건 봐준다. 이번만','좀 덜 익었다? 넘어간다'],short:['개수가 모자라잖아!','셈을 못 해? 에잇!'],bad:['이걸 먹으라고? 에잇!'],late:['언제까지 기다려! 에잇!']},
+ {ok:['고맙소, 돈은 없소','잘 먹겠소. 외상… 아니 공짜로','사흘 만에 먹는 밥이오'],more:['이런 은혜가! 돈은 없소만','내 부자 되면 갚으리다'],gold:['이걸 팔면 부자… 아니, 먹어야지'],junk:['탄 것도 감지덕지… 콜록','덜 익은 건 깡통에 구워 먹겠소'],short:['모자라… 에, 에… 에취!'],bad:['코가 간질… 에취!!'],late:['추워서… 에, 에… 에취!']},
+ {ok:['OoO~','oOo.','O! oO~'],more:['OOO!!','oO! OO!!'],gold:['O…! OOO!!'],junk:['oo… O?','O… ooo'],short:['ooo!! O!!'],bad:['oooooo!!'],late:['o… oo… o.'],calm:['O… o… O…'],flee:['oOoOo!!']},
+ {ok:['삐릿! 셋! 정답!','지구 맛, 셋, 완벽!','삐리리! 별로 가져간다'],gold:['삐릿! 빛나는 셋!'],junk:['검은 것은 연료로 쓴다','삐? 말랑한 표본이다'],short:['삐이… 셋이 아니다'],bad:['독극물 감지! 삐삐!'],odd:['셋! 셋! 셋이란 말이다!','삐이? 너무 많다. 셋!'],late:['신호 끊김… 복귀한다']}];
 let said='';
-const talk=(c,k)=>{const a=LINES[c.id][k],b=a.filter(x=>x!==said);return said=(b.length?b:a)[Math.floor(Math.random()*(b.length||a.length))]};
+const talk=(c,k)=>{const L=LINES[c.id],a=L[k]||(k==='calm'?CALM:k==='flee'?FLEE:k==='bad'?L.short:0)||L.ok,b=a.filter(x=>x!==said);return said=(b.length?b:a)[Math.floor(Math.random()*(b.length||a.length))]};
+const UPSET=/short|bad|burnt|sulk|odd|late|flee/;
 // 자리는 바로 비우되, 손님 그림은 주문표 자리에서 한마디 하고 사라진다. 새 손님이 그 자리에 오면 바로 비킨다
-const bye=(i,k,sub)=>{const c=G.c[i],e=c.e,mad=/short|bad|burnt|sulk/.test(k),o=e.querySelector('.or');
- e.classList.remove('sel');e.classList.toggle('mad',mad);e.classList.add('bye');e.disabled=true;
- o.classList.toggle('no2',mad);o.textContent=talk(c,k);if(sub){const s=document.createElement('small');s.textContent=sub;o.append(s)}
+const bye=(i,k,sub)=>{const c=G.c[i],e=c.e,mad=UPSET.test(k),o=e.querySelector('.or');
+ e.classList.remove('sel','love');e.classList.toggle('mad',mad);e.classList.add('bye');e.disabled=true;
+ if(mad)o.classList.add(c.id===7?'sad':'no2');o.textContent=talk(c,k);if(sub){const s=document.createElement('small');s.textContent=sub;o.append(s)}
  G.c[i]=null;if(G.sel===i)G.sel=-1;setTimeout(()=>e.remove(),2200)};
+// 미녀 아가씨가 있는 동안 다른 남자 손님은 기다리다 화내지도, 불만으로 행패를 부리지도 않는다
+const calm=c=>!!WHO[c.id].man&&G.c.some(x=>x&&x.id===5);
+// 못마땅하게 떠난다. 깡패는 틀을 부수고 다른 손님을 쫓아내며, 거지는 재채기로 틀에 먼지를 날린다
+const upset=(i,k,sub)=>{const c=G.c[i];if(calm(c)){bye(i,'calm',sub);return}bye(i,k,sub);
+ const some=n=>{const a=G.m.map((_,x)=>x);while(a.length>n)a.splice(Math.floor(Math.random()*a.length),1);return a};
+ if(c.id===9){some(BREAK).forEach(x=>{G.m[x]={s:5,t:0};drawMold(x)});G.c.forEach((x,j)=>{if(x){G.lost++;bye(j,'flee')}});shake($('ms'));beep(90,.5,'sawtooth',.14,40)}
+ if(c.id===10){some(DUST).forEach(x=>{if(G.m[x].s!==5){G.m[x].d=1;drawMold(x)}});shake($('ms'));beep(500,.35,'sawtooth',.08,120)}};
 
 const choose=i=>{if(!run||!G.c[i])return;G.sel=i;G.c.forEach((c,k)=>{if(c){c.e.classList.toggle('sel',k===i);c.e.setAttribute('aria-pressed',k===i)}});beep(520,.05)};
 // 고른 손님에게 먼저 꺼낸 것부터 k개를 건넨다
@@ -380,21 +462,25 @@ const give=k=>{if(!run)return;const i=G.sel,c=G.c[i];
  if(!c){shake($('line'));beep(160,.08,'square',.05);return}
  if(k>G.pile.length){shake($('row'));beep(160,.08,'square',.05);return}
  const b=[0,0,0,0];G.pile.splice(0,k).forEach(x=>b[x]++);
- if(c.who===2&&b[3]){G.combo=0;G.lost++;beep(200,.4,'sawtooth',.1,80);bye(i,'burnt');drawPile();return}
- const junk=c.who===1?0:b[2]+b[3];c.g+=b[0]+2*b[1]+(c.who===1?b[2]+b[3]:0);
- c.junk+=b[2]+b[3];c.gold+=b[1];const rest=c.n-c.g;
+ // 아줌마는 자기보다 다른 손님이 먼저 받으면 삐져서 간다
+ G.c.forEach((x,j)=>{if(x&&x.id===2&&j!==i&&!x.g){G.lost++;bye(j,'sulk')}});
+ const no=()=>{G.combo=0;beep(300,.25,'sawtooth',.06,180)};
+ if(c.id===7&&b[3]){no();G.lost++;bye(i,'burnt');drawPile();return}
+ const any=c.id===6,junk=any?0:b[2]+b[3];c.g+=b[0]+2*b[1]+(any?b[2]+b[3]:0);
+ c.junk+=b[2]+b[3];c.gold+=b[1];const rest=c.n-c.g,free=c.id===10;
  if(rest>0&&junk){ // 덜 익거나 탄 것을 받아 개수가 모자라면, 쳐 준 개수만큼만 값을 내고 그냥 간다
-  const pay=c.g*PRICE;G.combo=0;G.sale+=pay;if(pay){G.ok++;pop(c.e,'+'+won(pay),.7)}else G.lost++;
-  beep(300,.25,'sawtooth',.06,180);bye(i,pay?'short':'bad',pay?`${c.g}개 값만 냄`:'');drawPile();return}
- if(rest>0){c.od.innerHTML=orderHTML(c);c.e.setAttribute('aria-label',`손님 ${i+1}: ${c.od.textContent}`);say(c.e,`${rest}개 더 주세요`);beep(520,.08);drawPile();return}
- // 진상손님은 주문보다 1개 많은 것이 기본이라, 덤은 그다음부터 센다(more가 -1이면 투덜댄다)
- const more=-rest-(c.who===3?1:0),sulk=more<0,pay=c.n*PRICE,tip=!sulk&&c.t/c.max>.6?Math.ceil(pay*.2/100)*100:0;
- G.combo=more>0?G.combo+1:0;sv.combo=Math.max(sv.combo,G.combo);const bonus=more>0?BONUS*Math.min(COMBO_MAX,G.combo):0;
- G.sale+=pay+tip+bonus;G.ok++;pop(c.e,'+'+won(pay+tip+bonus)+(tip?' 팁!':''),.7);
- if(sulk)beep(300,.25,'sawtooth',.06,180);
- else{const u=1+.06*Math.min(8,G.combo);beep(784*u,.1);setTimeout(()=>beep(1047*u,.16),90)}
- bye(i,sulk?'sulk':c.junk?'junk':c.gold?'gold':more>0?'more':'ok',bonus?`덤 +${won(bonus)}${G.combo>1?` ${G.combo}콤보`:''}`:'');drawPile()};
-const gone=i=>{slots[i].replaceChildren();G.c[i]=null;if(G.sel===i)G.sel=-1};
+  const pay=free?0:c.g*PRICE;no();G.sale+=pay;if(pay){G.ok++;pop(c.e,'+'+won(pay),.7)}else G.lost++;
+  upset(i,c.g?'short':'bad',pay?`${c.g}개 값만 냄`:'');drawPile();return}
+ if(rest>0){c.was=0;showOrder(c);if(c.id===12)say(c.e,'삐릿? 더!');else if(c.id!==11)say(c.e,`${rest}개 더 주세요`);beep(520,.08);drawPile();return}
+ if(c.id===6&&!c.asked&&Math.random()<AGAIN){const a=rnd(1,3);c.asked=1;c.n=c.g+a;c.t=Math.min(c.max,c.t+12);showOrder(c);say(c.e,`더 줘! ${a}개 더!`);beep(520,.08);drawPile();return}
+ // 유치원생과 진상손님은 주문보다 1개 많은 것이 기본이라 덤은 그다음부터 센다(more가 -1이면 불만). 외계인은 딱 3개면 덤으로 친다
+ const odd=c.id===12&&rest<0,more=c.id===12?(odd?0:1):-rest-(WHO[c.id].base||0),sulk=more<0,pay=free?0:c.n*PRICE,tip=!free&&!sulk&&!odd&&c.t/c.max>.6?Math.ceil(pay*.2/100)*100:0;
+ G.combo=more>0?G.combo+1:0;sv.combo=Math.max(sv.combo,G.combo);const bonus=more>0&&!free?BONUS*Math.min(COMBO_MAX,G.combo):0;
+ G.sale+=pay+tip+bonus;G.ok++;if(!free)pop(c.e,'+'+won(pay+tip+bonus)+(tip?' 팁!':''),.7);
+ if(sulk||odd){beep(300,.25,'sawtooth',.06,180);upset(i,odd?'odd':'sulk')}
+ else{const u=1+.06*Math.min(8,G.combo);beep(784*u,.1);setTimeout(()=>beep(1047*u,.16),90);
+  bye(i,c.junk?'junk':c.gold?'gold':more>0&&LINES[c.id].more?'more':'ok',more>0?(bonus?`덤 +${won(bonus)}`:'')+(G.combo>1||free?` ${G.combo}콤보`:''):'')}
+ drawPile()};
 
 // ───── 하루 진행 ─────
 // 매출은 판 돈에서 재료비를 뺀 금액이다. 하루 목표, 총매출, 랭킹이 모두 이 값을 쓴다
@@ -406,10 +492,13 @@ let last=0;
 // 화력은 익는 속도와 타는 속도를 함께 올린다. 다 익은 뒤 빛이 끝날 때까지는 화력과 상관없이 실제 초로 잰다.
 const pace=m=>{const o=m.t-need(m);return fire&&!(m.s===3&&o>=0&&o<GLOW+GLOW_LEN)?FIRE:1};
 const step=dt=>{if(Math.ceil(G.t)!==Math.ceil(G.t-dt))saveMid();G.t-=dt;G.nx-=dt;if(G.nx<=0){arrive();G.nx=every(sv.day)*(.75+Math.random()*.5)}
- G.m.forEach((m,i)=>{if(m.s&&m.s<4){m.t+=dt*pace(m);if(m.s===1?m.t>9:m.t>need(m)+SAFE){m.s=4;beep(110,.3,'sawtooth',.08)}drawMold(i)}});
- G.c.forEach((c,i)=>{if(!c)return;c.t-=dt;const r=c.t/c.max;c.bar.style.transform=`scaleX(${Math.max(0,r)})`;
-  if(r<.35&&!c.mad){c.mad=1;c.e.classList.add('mad');}
-  if(c.t<=0){G.lost++;pop(c.e,'그냥 갈래요');beep(200,.3,'sawtooth',.07,90);gone(i)}});
+ G.m.forEach((m,i)=>{if(m.s===5){m.t+=dt;if(m.t>=FIX){m.s=0;m.t=0;beep(520,.1)}drawMold(i)}else if(m.s&&m.s<4){m.t+=dt*pace(m);if(m.s===1?m.t>9:m.t>need(m)+SAFE){m.s=4;beep(110,.3,'sawtooth',.08)}drawMold(i)}});
+ G.c.forEach((c,i)=>{if(!c)return;const love=calm(c);if(!love)c.t-=dt;const r=c.t/c.max;c.bar.style.transform=`scaleX(${Math.max(0,r)})`;
+  c.e.classList.toggle('love',love);c.e.classList.toggle('mad',!love&&r<.35);
+  if(c.id===1&&(c.whim-=dt)<=0){c.whim=WHIM[0]+Math.random()*(WHIM[1]-WHIM[0]);const was=c.n-c.g,top=Math.max(3,maxOrder(sv.day));let n;do n=rnd(1,top);while(n===was);c.was=was;c.n=c.g+n;showOrder(c);shake(c.od);say(c.e,'아니다, '+n+'개!');beep(700,.08,'square',.05)}
+  if(c.t<=0){ // 뚱띵은 더 달라고 한 뒤라면 이미 받은 값은 낸다
+   if(c.asked){const pay=c.g*PRICE;G.sale+=pay;G.ok++;pop(c.e,'+'+won(pay),.7)}else G.lost++;
+   beep(200,.3,'sawtooth',.07,90);upset(i,'late',c.asked?`${c.g}개 값만 냄`:'')}});
  hud();if(G.t<=0)endDay()};
 const loop=n=>{if(!run)return;const dt=Math.min(.1,(n-last)/1000);last=n;step(dt);requestAnimationFrame(loop)};
 const go=()=>{$('ov').hidden=true;run=true;last=performance.now();requestAnimationFrame(loop)};
@@ -419,10 +508,12 @@ const saveMid=()=>{const{t,sale,ok,lost,burn,cost,combo,pile}=G;sv.mid={t,sale,o
 const start=()=>{const w=NDSave.syncing();if(w){wake();const b=$('st');b.disabled=true;b.textContent='불러오는 중';const on=()=>{if($('ov').hidden||!b.isConnected)return;b.disabled=false;b.textContent=label()};w.then(on,on);return}
  read();try{localStorage.setItem('bungeo_tab',Date.now())}catch(e){}NDRank.play();wake();setup();if(sv.mid){Object.assign(G,sv.mid);drawPile();hud()}saveMid();NDSave.bungeo();go()};
 
+const guideRow=(w,k)=>`<div class="gu">${person(k)}<div><strong>${w.n} <em>${w.day}일째부터</em></strong>${w.t}</div></div>`;
+const guide=()=>`<details><summary>손님 안내 (${WHO.length}명)</summary>${WHO.map((w,k)=>[w,k]).sort((a,b)=>a[0].day-b[0].day).map(a=>guideRow(...a)).join('')}</details>`;
 const label=()=>sv.mid?sv.day+'일째 이어서 하기':sv.day>1?sv.day+'일째 장사 시작':'장사 시작';
 const intro=()=>{setup();card(`<h1>붕어빵타이쿤</h1>${fish('#d98a35')}
 <ol><li>빈 틀을 누르면 <b>반죽</b>, 또 누르면 <b>팥</b>. 노란 테두리가 뜨면 <b>뒤집고</b>, 다시 뜨면 <b>꺼내요</b>.</li><li>다 익고 1초 뒤 <b>빛날 때</b> 꺼내면 <b>황금붕어빵</b>, 2개로 쳐요.</li><li><b>화력</b>을 누르고 있으면 빨리 익고, 타는 것도 빨라요.</li><li>꺼낸 붕어빵은 차례로 쌓여요. <b>손님</b>을 고르고 <b>몇 개</b> 줄지 누르면 먼저 꺼낸 것부터 나가요.</li><li>주문보다 <b>더 주면</b> 보너스, 연속이면 콤보!</li><li><b>재료비</b>는 반죽 ${won(COST)}, 팥 ${won(BEAN)}. 남은 붕어빵은 다음 날 못 팔아요.</li><li>매출은 재료비를 뺀 금액. 하루 <b>목표 매출</b>을 못 채우면 게임오버예요.</li></ol>
-<p style="font-size:14px">덜 익거나 탄 것은 뚱뚱한 손님만 개수로 쳐요. 할아버지께 탄 것은 금물, 진상손님은 1개 더 주는 것이 기본이에요.</p>
+<p style="font-size:14px">덜 익거나 탄 것은 뚱띵만 개수로 쳐요. 손님마다 까다로운 점이 달라요.</p>${guide()}
 <p style="font-size:14px">키보드: 숫자 키패드 틀, 스페이스 화력, Q·W·E 손님, 윗줄 숫자 1~9와 0(10개)으로 개수</p>
 <button class="go d" id="st">${label()}</button><p id="note" data-cloud-note></p>${sv.day>1||sv.mid?'<button class="lk" id="rs">처음부터 다시 하기</button>':''}${board()}`);
  NDSave.note();ranking();
@@ -437,11 +528,11 @@ const over=()=>{const{day:d,total,combo}=sv;record();beep(300,.6,'triangle',.12,
  restart();card(h);ranking();$('st').onclick=start};
 const shop=s=>{card(`<h2>${s.d}일째 목표 달성!</h2>
 <p>오늘 매출 <b>${won(s.sale-s.cost)}</b> = 판 돈 ${won(s.sale)} − 재료비 <b>${won(s.cost)}</b></p><p>손님 ${s.ok}명 · 놓친 손님 ${s.lost}명 · 태운 것 ${s.burn}개</p><p>지금까지 총매출 <b>${won(sv.total)}</b> · 최대 <b>${sv.combo}콤보</b></p>
-<p class="d" style="font-size:22px">가진 돈 ${won(sv.money)}</p>
+${WHO.some(w=>w.day===sv.day)?`<p style="margin-top:14px"><b>${sv.day}일째에 새 손님이 와요!</b></p>`+WHO.map((w,k)=>w.day===sv.day?guideRow(w,k):'').join(''):''}<p class="d" style="font-size:22px">가진 돈 ${won(sv.money)}</p>
 ${UPS.map(([k,n,t,p,mx])=>{const l=sv.up[k],c=p*(l+1),f=l>=mx;return `<div class="up"><div><strong>${n}${mx>1?` ${l}/${mx}`:''}</strong>${t}</div><button data-k="${k}" data-c="${c}" ${f||sv.money<c?'disabled':''}>${f?'완료':won(c)}</button></div>`}).join('')}
 <button class="go d" id="st">${sv.day}일째 장사 시작</button>`);
  $('st').onclick=start;$('card').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sv.money-=+b.dataset.c;sv.up[b.dataset.k]++;keep();NDSave.bungeo();beep(988,.12);shop(s)})};
-const pause=()=>{if(!run)return;run=false;saveMid();NDSave.bungeo();heat(false);card(`<h2>잠깐 쉬는 중</h2><p>불도 손님도 멈춰 있어요.</p><button class="go d" id="st">계속하기</button><a class="lk" style="color:inherit;text-align:center;line-height:44px" href="/games/">게임 목록으로</a>`);$('st').onclick=()=>{wake();go()}};
+const pause=()=>{if(!run)return;run=false;saveMid();NDSave.bungeo();heat(false);card(`<h2>잠깐 쉬는 중</h2><p>불도 손님도 멈춰 있어요.</p>${guide()}<button class="go d" id="st">계속하기</button><a class="lk" style="color:inherit;text-align:center;line-height:44px" href="/games/">게임 목록으로</a>`);$('st').onclick=()=>{wake();go()}};
 
 $('num').innerHTML=Array.from({length:10},(_,k)=>`<button class="d" aria-label="${k+1}개 주기">${k+1}</button>`).join('');
 [...$('num').children].forEach((e,k)=>{e.onpointerdown=()=>give(k+1);e.onclick=v=>{if(v.detail===0)give(k+1)}});
