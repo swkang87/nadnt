@@ -235,3 +235,51 @@ $$;
 
 revoke all on function public.game_play(text), public.game_popular() from public;
 grant execute on function public.game_play(text), public.game_popular() to anon;
+
+-- 광고 보고 온 영주: a = 용광로 레벨(31~35 는 불의 수정 1~5단계), b = 플레이 시간(초)
+insert into game.boards values ('snow-lord', 0, true, 2, 35, 100000000);
+
+-- 이어하기 저장. slot 은 게임 이름, 'best' 는 단계별 최고 등급 모음.
+-- tag 는 저장할 때마다 브라우저가 새로 만드는 표시로, 다른 기기의 저장을 모르고 덮어쓰는 것을 막는다.
+create table game.saves (
+  player_id  uuid not null references game.players on delete cascade,
+  slot       text not null check (slot in ('best', 'snow-lord')),
+  data       text not null check (octet_length(data) <= 1500000),
+  tag        text not null check (char_length(tag) between 8 and 40),
+  updated_at timestamptz not null default now(),
+  primary key (player_id, slot)
+);
+alter table game.saves enable row level security;
+
+create function public.game_load(p_token text, p_slot text) returns json
+language plpgsql stable security definer set search_path = '' as $$
+declare v_player uuid := game.player_of(p_token); s game.saves;
+begin
+  if v_player is null then return json_build_object('error', 'no_session'); end if;
+  select * into s from game.saves where player_id = v_player and slot = p_slot;
+  return json_build_object('tag', s.tag, 'data', s.data);
+end $$;
+
+-- p_base 가 지금 저장된 tag 와 다르면 저장하지 않고 conflict 를 돌려준다.
+create function public.game_save(p_token text, p_slot text, p_data text, p_tag text, p_base text) returns json
+language plpgsql volatile security definer set search_path = '' as $$
+declare v_player uuid := game.player_of(p_token); v_tag text;
+begin
+  if v_player is null then return json_build_object('error', 'no_session'); end if;
+  if p_slot not in ('best', 'snow-lord') or p_data is null or octet_length(p_data) > 1500000
+     or p_tag is null or char_length(p_tag) not between 8 and 40 then
+    return json_build_object('error', 'bad_save');
+  end if;
+  if p_base is null then
+    insert into game.saves (player_id, slot, data, tag) values (v_player, p_slot, p_data, p_tag) on conflict do nothing;
+  else
+    update game.saves set data = p_data, tag = p_tag, updated_at = now()
+      where player_id = v_player and slot = p_slot and tag = p_base;
+  end if;
+  if found then return json_build_object('ok', true); end if;
+  select tag into v_tag from game.saves where player_id = v_player and slot = p_slot;
+  return json_build_object('error', 'conflict', 'tag', v_tag);
+end $$;
+
+revoke all on function public.game_load(text, text), public.game_save(text, text, text, text, text) from public;
+grant execute on function public.game_load(text, text), public.game_save(text, text, text, text, text) to anon;

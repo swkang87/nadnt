@@ -79,6 +79,7 @@
     },
     end: function (box, o) {
       o = o || {};
+      if (window.NDSave) NDSave.best();
       ga('game_end', { game_name: GAME, result: o.clear ? 'clear' : 'fail' });
       if (!box) return;
       var old = box.querySelector('.kbg-share');

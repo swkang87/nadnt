@@ -48,6 +48,12 @@ button:focus-visible{outline-color:#fff}
 .games-head .lead{margin-top:12px}
 .games{background:var(--cabinet);padding:clamp(28px,4vw,56px) var(--edge) clamp(40px,5vw,72px);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(20px,2.5vw,40px)}
 .game{display:grid}
+.game[hidden],.kinds[hidden]{display:none}
+.games-note{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:700}
+.kinds{background:var(--cabinet);padding:clamp(24px,3vw,40px) var(--edge) 0;display:flex;flex-wrap:wrap;gap:8px}
+.kinds button{margin:0;min-height:46px;padding:0 22px;font-size:1rem;color:#fff;background:transparent;border:2px solid #7FAA9B}
+.kinds button:hover{border-color:var(--folder)}
+.kinds button[aria-pressed=true]{color:var(--ink);background:var(--folder);border-color:var(--folder)}
 .game a{display:flex;flex-direction:column;align-items:flex-start;color:var(--ink);text-decoration:none}
 .game h2{background:var(--folder);font-size:1rem;line-height:38px;padding:0 18px;border-radius:6px 6px 0 0}
 .game img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-top:6px solid var(--folder)}

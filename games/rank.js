@@ -10,6 +10,8 @@
   function num(n) { return Number(n).toLocaleString('ko-KR'); }
   function time(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
+  function hours(s) { var m = Math.floor(s / 60); return m < 60 ? m + '분' : Math.floor(m / 60) + '시간 ' + m % 60 + '분'; }
+
   // 게임 추가: 여기에 이름, 단계, 기록 표시 방법을 넣고 db/games.sql 의 game.boards 에도 단계를 넣는다.
   var GAMES = {
     'drone-survey': {
@@ -41,6 +43,11 @@
       name: '교량 건설 챌린지',
       stages: ['1. 마을 앞 소하천', '2. 도심 교차로 고가', '3. 철도 횡단 큰 강', '4. 깊은 계곡', '5. 항만 입구', '6. 해협 횡단'],
       show: function (a) { return '공사비 ' + (a / 100).toFixed(2) + '억'; }
+    },
+    'snow-lord': {
+      name: '광고 보고 온 영주',
+      stages: ['용광로 레벨'],
+      show: function (a, b) { return (a > 30 ? '불의 수정 ' + (a - 30) + '단계' : '용광로 ' + a + '레벨') + ' · ' + hours(b); }
     }
   };
   var ERR = {
@@ -68,11 +75,13 @@
     try { if (w) localStorage.setItem(STORE, JSON.stringify(w)); else localStorage.removeItem(STORE); } catch (e) {}
     paint();
   }
-  function rpc(name, body) {
+  function rpc(name, data, leaving) {
+    var text = JSON.stringify(data);
     return fetch(API + name, {
+      keepalive: !!leaving && text.length < 20000,   // 브라우저 한도 64KB(한글은 3바이트)
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: KEY },
-      body: JSON.stringify(body)
+      body: text
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.status === 204 ? {} : r.json();
@@ -127,6 +136,7 @@
     var go = el('button', { type: 'submit', class: 'ndr-btn ndr-main', textContent: signup ? '만들기' : '로그인' });
     var form = el('form', { class: 'ndr-form', noValidate: true },
       signup ? el('p', { class: 'ndr-lead', textContent: '인증 없이 바로 만들기. 이메일, 전화번호 필요 없음' }) : null,
+      el('p', { class: 'ndr-note', textContent: '로그인하고 플레이하면 기록과 진행 저장. 로그인 없이도 플레이 가능' }),
       id.row, pw.row, nick && nick.row,
       signup ? el('p', { class: 'ndr-note', textContent: '비밀번호 찾기 없음. 다른 사이트 비밀번호 사용 금지' }) : null,
       msg, go,
@@ -142,6 +152,7 @@
         if (!d.token) { msg.textContent = ERR[d.error] || ERR.net; return; }
         setWho({ token: d.token, nickname: d.nickname });
         if (pending) { dlg.close(); pending(); } else mine();
+        if (window.NDSave) NDSave.login();
       });
     });
     body.append(form);
@@ -167,18 +178,29 @@
         })));
       });
       body.append(el('div', { class: 'ndr-foot' },
-        btn('로그아웃', function () { rpc('game_logout', { p_token: who.token }); setWho(null); dlg.close(); }),
+        btn('로그아웃', logout),
         btn('아이디 삭제', remove, 'ndr-text')));
+    });
+  }
+
+  function logout(e) {
+    e.target.disabled = true;
+    var token = who && who.token;
+    (window.NDSave ? NDSave.logout() : Promise.resolve({})).then(function (r) {
+      rpc('game_logout', { p_token: token }).then(function () {
+        setWho(null); dlg.close();
+        if (r.ok) r.reload();
+      });
     });
   }
 
   function remove() {
     open('아이디 삭제');
     var msg = el('p', { class: 'ndr-msg', role: 'alert' });
-    body.append(el('p', { textContent: '아이디, 닉네임, 모든 기록 삭제. 되돌릴 수 없음' }), msg,
+    body.append(el('p', { textContent: '아이디, 닉네임, 모든 기록과 계정에 저장된 진행 삭제. 되돌릴 수 없음' }), msg,
       el('div', { class: 'ndr-foot' }, btn('삭제', function () {
         rpc('game_delete', { p_token: who && who.token }).then(function (d) {
-          if (d.ok) { setWho(null); dlg.close(); } else msg.textContent = ERR[d.error] || ERR.net;
+          if (d.ok) { setWho(null); if (window.NDSave) NDSave.forget(); dlg.close(); } else msg.textContent = ERR[d.error] || ERR.net;
         });
       }, 'ndr-danger'), btn('취소', mine)));
   }
@@ -236,6 +258,11 @@
 
   var played = false;
   window.NDRank = {
+    // save.js 가 쓰는 것
+    games: GAMES, rpc: rpc,
+    who: function () { return who; },
+    played: function () { return played; },
+    ui: { el: el, btn: btn, open: open, body: function () { return body; }, dialog: function () { return dlg; } },
     stage: function (s) { last = s; },
     // 플레이 횟수. 로그인과 관계없이 페이지를 연 뒤 처음 시작할 때 한 번만 센다.
     play: function () {

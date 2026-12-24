@@ -50,3 +50,8 @@ button.ndr-btn.ndr-menu:hover{background:none;text-decoration:underline;text-und
 @media(max-width:420px){.ndr-pick{grid-template-columns:1fr}.kbg-bar .kbg-home span{display:none}}
 .game a{position:relative}
 .ndr-hot{position:absolute;top:0;right:0;padding:0 20px;border-radius:6px 6px 0 0;background:#D2382B;color:#fff;font-size:1.15rem;font-weight:700;line-height:38px}
+.ndr{touch-action:auto;user-select:text;-webkit-user-select:text}
+.ndr-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+button.ndr-btn.ndr-pickone{display:grid;gap:6px;align-content:start;padding:14px;text-align:left;white-space:pre-line}
+.ndr-pickone span{font-weight:400;color:#122B25}
+@media(max-width:420px){.ndr-two{grid-template-columns:1fr}}

@@ -1,0 +1,234 @@
+/* games/save.js: 로그인하면 진행을 계정에 저장하고 다른 기기에서 이어 한다. rank.js 다음에 넣는다.
+   - best: 건설 게임 6개의 단계별 최고 등급. 두 기기의 기록을 합쳐 좋은 쪽을 남긴다.
+   - snow-lord: "광고 보고 온 영주"의 진행. 합칠 수 없으므로 서로 다르면 어느 쪽을 쓸지 묻는다.
+   로그인하지 않으면 지금까지처럼 이 브라우저에만 저장된다. */
+(function () {
+  'use strict';
+  var R = window.NDRank, ui = R.ui, el = ui.el, btn = ui.btn;
+  var META = 'nd-game-sync';                       // 이 기기의 진행이 누구 것이고 어디까지 계정에 올렸는지
+  var LORD = 'lord_camp_v4';
+  var LORD_KEYS = [LORD, LORD + '_previous', LORD + '_archive'];
+  var EVERY = 30000;
+
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+  function meta() { return parse(get(META)) || {}; }
+  function patch(o) { set(META, JSON.stringify(Object.assign(meta(), o))); }
+  function newTag() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12); }
+  function me() { var w = R.who(); return w && w.nickname; }
+
+  /* 저장 한 번. 응답을 못 받은 지난 저장이 실제로는 들어갔을 수 있어, 보낸 표시를 기억해 두고 내 것으로 본다. */
+  function put(slot, data, base, leaving) {
+    var w = R.who(); if (!w) return Promise.resolve({ error: 'no_session' });
+    var tag = newTag(), sent = (meta()[slot + 'Sent'] || []).slice(-4).concat(tag), o = {};
+    o[slot + 'Sent'] = sent; patch(o);
+    return R.rpc('game_save', { p_token: w.token, p_slot: slot, p_data: data, p_tag: tag, p_base: base || null }, leaving).then(function (d) {
+      if (d.ok) { d.tag = tag; return d; }
+      if (d.error === 'conflict' && d.tag && d.tag !== base && sent.indexOf(d.tag) >= 0) return put(slot, data, d.tag, leaving);
+      return d;
+    });
+  }
+  function load(slot) {
+    var w = R.who();
+    return Promise.race([R.rpc('game_load', { p_token: w && w.token, p_slot: slot }),
+      new Promise(function (r) { setTimeout(r, 6000, { error: 'net' }); })]);
+  }
+
+  /* ---------- 건설 게임 최고 등급 ---------- */
+  var GRADE = 'DCBAS';
+  function letter(v) { return GRADE.indexOf(typeof v === 'string' ? v : v && v.g); }
+  function better(pickB) {
+    return function (a, b) {
+      var o = Object.assign({}, a);
+      Object.keys(b).forEach(function (k) { if (o[k] == null || pickB(o[k], b[k])) o[k] = b[k]; });
+      return o;
+    };
+  }
+  var grades = better(function (a, b) { return letter(b) > letter(a); });
+  function walls(a, b) {
+    var o = { stars: Object.assign({}, a.stars), designs: Object.assign({}, a.designs) };
+    Object.keys(b.stars || {}).forEach(function (k) {
+      if ((b.stars[k] || 0) > (o.stars[k] || 0)) { o.stars[k] = b.stars[k]; if (b.designs && b.designs[k]) o.designs[k] = b.designs[k]; }
+    });
+    Object.keys(b.designs || {}).forEach(function (k) { if (!o.designs[k]) o.designs[k] = b.designs[k]; });
+    return o;
+  }
+  function flights(a, b) { return b.n < a.n || (b.n === a.n && b.t < a.t) ? b : a; }
+  var BEST = { 'bh-game-best': grades, 'bridge-best': grades, 'tgc-best': grades, 'shoring-best': grades, 'retwall-v1': walls };
+  for (var m = 0; m < 3; m++) for (var s = 0; s < 5; s++) BEST['drone-survey-best-v4-' + m + '-' + s] = flights;
+
+  function same(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+    var k = Object.keys(a);
+    return k.length === Object.keys(b).length && k.every(function (x) { return same(a[x], b[x]); });
+  }
+  function localBest() {
+    var o = {};
+    Object.keys(BEST).forEach(function (k) { var v = parse(get(k)); if (v && typeof v === 'object') o[k] = v; });
+    return o;
+  }
+  function syncBest(tries) {
+    var name = me(); if (!name) return Promise.resolve(false);
+    return load('best').then(function (d) {
+      if (d.error || me() !== name) return false;
+      var owner = meta().owner, mineLocal = !owner || owner === name;
+      var here = mineLocal ? localBest() : {}, cloud = parse(d.data) || {}, all = {}, changed = false;
+      Object.keys(BEST).forEach(function (k) {
+        var a = here[k], b = cloud[k], v = a && b ? BEST[k](a, b) : a || b;
+        if (v) { all[k] = v; if (!same(v, a)) { set(k, JSON.stringify(v)); changed = true; } }
+        else if (!mineLocal) del(k);
+      });
+      if (same(all, cloud)) return done(changed);
+      return put('best', JSON.stringify(all), d.tag).then(function (r) {
+        if (r.ok) return done(changed);
+        return r.error === 'conflict' && (tries || 0) < 3 ? syncBest((tries || 0) + 1) : false;
+      });
+    });
+    function done(changed) { return { changed: changed }; }
+  }
+
+  /* ---------- 광고 보고 온 영주 ---------- */
+  var game = null;        // 게임이 넘겨 준 {flush, block}. 게임 화면에서만 있다.
+  var ready = false;      // 계정 진행과 맞춰 본 뒤에만 자동으로 올린다
+  var busy = null, level = 0;
+
+  function local() { var raw = get(LORD), d = parse(raw); return d && d.V ? { raw: raw, d: d, at: d.at } : null; }
+  function rankOf(d) { return { a: d.V.fur + (d.V.fc || 0), b: Math.floor(d.V.time || 0) }; }
+  function describe(d) {
+    var r = rankOf(d);
+    return R.games['snow-lord'].show(r.a, r.b) + '\n' + new Date(d.at).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }) + ' 저장';
+  }
+  function status(text) {
+    text = text || (R.who() ? '계정에 자동 저장. 다른 기기에서 로그인하면 이어하기' : '로그인 없이 플레이 가능. 로그인하면 계정에 저장, 다른 기기에서 이어하기');
+    document.querySelectorAll('[data-cloud-note]').forEach(function (n) { n.textContent = text; });
+  }
+  function submit(d) {
+    var r = rankOf(d), w = R.who(), mt = meta();
+    if (!w || r.a < 2 || mt.lordRank === r.a) return;
+    R.rpc('game_submit', { p_token: w.token, p_game: 'snow-lord', p_stage: 0, p_a: r.a, p_b: r.b }).then(function (x) { if (!x.error) patch({ lordRank: r.a }); });
+  }
+  function uploaded(l, tag) {
+    patch({ lordTag: tag, lordAt: l.at, lordTime: l.d.V.time || 0 });
+    status('계정에 저장됨 · ' + new Date().toLocaleTimeString('ko-KR', { timeStyle: 'short' }));
+    submit(l.d);
+  }
+  function upload(leaving) {
+    var l = local(), mt = meta();
+    if (busy) return busy;
+    if (!l || !R.who() || l.at === mt.lordAt) return Promise.resolve({ ok: true });
+    busy = put('snow-lord', l.raw, mt.lordTag, leaving).then(function (r) {
+      busy = null;
+      if (r.ok) uploaded(l, r.tag);
+      else if (r.error === 'conflict') { ready = false; if (!leaving) syncLord(); }
+      else if (r.error === 'no_session') { ready = false; status('로그인 풀림. 이 기기에는 저장됨'); }
+      else status('계정 저장 실패, 다시 시도 예정. 이 기기에는 저장됨');
+      return r;
+    });
+    return busy;
+  }
+  function takeCloud(d) {
+    if (game) game.block();
+    if (!set(LORD, d.data)) { if (game) game.unblock(); status('보관 공간 부족. 계정 진행을 받지 못함'); return false; }
+    var c = parse(d.data);
+    patch({ lordTag: d.tag, lordAt: c.at, lordTime: c.V.time || 0, lordRank: rankOf(c).a });
+    ready = true; status();
+    if (game && game.started) location.reload();
+    else if (game) game.unblock();
+    return true;
+  }
+  function choose(l, cloud, d) {
+    return new Promise(function (resolve) {
+      var msg = el('p', { class: 'ndr-msg', role: 'alert' });
+      if (game && game.started) game.pause();
+      ui.open('이어 할 진행 선택');
+      var stop = function () { status('계정 저장 꺼짐. 진행을 고르면 다시 저장'); resolve(); };
+      function card(title, text, pick) {
+        return el('button', { type: 'button', class: 'ndr-btn ndr-pickone', on: function () { ui.dialog().removeEventListener('close', stop); pick(); } }, el('b', { textContent: title }), el('span', { textContent: text }));
+      }
+      function fail(t) { msg.textContent = t; ui.dialog().addEventListener('close', stop, { once: true }); }
+      ui.body().append(
+        el('p', { textContent: '계정과 이 기기의 진행이 다름. 고르지 않은 쪽은 이 기기의 게임 안 "저장 관리"에 보관' }),
+        el('div', { class: 'ndr-two' },
+          card('계정 진행', describe(cloud), function () {
+            if (!set(LORD + '_archive', l.raw)) return fail('보관 공간 부족');
+            ui.dialog().close(); takeCloud(d); resolve();
+          }),
+          card('이 기기 진행', describe(l.d), function () {
+            if (!set(LORD + '_archive', d.data)) return fail('보관 공간 부족');
+            put('snow-lord', l.raw, d.tag).then(function (r) {
+              if (!r.ok) return fail('저장 실패. 잠시 뒤 다시');
+              ready = true; uploaded(l, r.tag); ui.dialog().close(); resolve();
+            });
+          })), msg);
+      ui.dialog().addEventListener('close', stop, { once: true });
+    });
+  }
+  function syncLord() {
+    var name = me(); if (!name) { status(); return Promise.resolve(); }
+    return load('snow-lord').then(function (d) {
+      if (me() !== name) return;
+      var mt = meta(), l = local(), mine = mt.owner === name, cloud = parse(d.data);
+      if (d.error) { ready = d.error === 'net' && mine; status('계정 연결 안 됨. 이 기기에는 저장됨'); return; }
+      // 로그인이 풀린 채 남은 다른 아이디의 진행은 내 계정에 올리지 않는다
+      if (l && mt.owner && !mine) { set(LORD + '_archive', l.raw); del(LORD); del(LORD + '_previous'); l = null; if (game && game.started) { game.block(); if (!cloud) { location.reload(); return; } } }
+      if (!mine) patch({ lordTag: null, lordAt: null, lordTime: null, lordRank: null, 'snow-lordSent': [] }), mt = meta();
+      if (!cloud || !cloud.V) { ready = true; status(); return l ? upload() : null; }
+      if (!l) return void takeCloud(d);
+      var fromHere = d.tag === mt.lordTag || (mt['snow-lordSent'] || []).indexOf(d.tag) >= 0;
+      if (fromHere) { patch({ lordTag: d.tag }); ready = true; status(); return upload(); }
+      if (l.raw === d.data) return void takeCloud(d);
+      // 다른 기기에서 더 한 경우. 창을 닫을 때 못 올린 1분 이내의 차이는 묻지 않고 보관만 한다
+      var extra = (l.d.V.time || 0) - (mt.lordTime || 0);
+      if (mine && mt.lordTime != null && extra < 60 && (cloud.V.time || 0) >= (l.d.V.time || 0) && rankOf(cloud).a >= rankOf(l.d).a && set(LORD + '_archive', l.raw)) return void takeCloud(d);
+      return choose(l, cloud, d);
+    });
+  }
+
+  function syncAll() {
+    // 두 저장을 다 맞춘 뒤에 이 기기 진행의 주인을 적는다
+    var name = me();
+    return Promise.all([syncBest(), syncLord()]).then(function (r) {
+      if (r[0] && me() === name) patch({ owner: name });
+      return r[0];
+    });
+  }
+
+  window.NDSave = {
+    // 게임이 시작 화면을 띄우기 전에 부른다. 계정 진행을 먼저 받아 온 뒤 이어진다.
+    ready: function (g) { game = g; status(); return R.who() ? syncAll().catch(function () {}) : Promise.resolve(); },
+    // 게임이 브라우저에 저장할 때마다 부른다. 레벨이 오르면 바로 올린다.
+    saved: function (lv) { if (ready && lv > level && level) upload(); level = lv; },
+    // 건설 게임 한 판이 끝났을 때
+    best: function () { if (R.who()) syncBest(); },
+    login: function () {
+      if (game) game.flush();
+      return syncAll().then(function (b) { refresh(b); });
+    },
+    // 올린 것이 확인됐을 때만 이 기기에서 지운다
+    logout: function () {
+      if (game) game.flush();
+      return Promise.all([syncBest(), ready || !game ? pushLord() : { error: 'off' }]).then(function (r) {
+        if (r[0]) Object.keys(BEST).forEach(del);
+        if (r[1].ok) { if (game) game.block(); LORD_KEYS.forEach(del); }
+        if (r[0] && r[1].ok) del(META);
+        return { ok: !!(r[0] && r[1].ok), reload: function () { if (game || document.querySelector('.kbg-bar')) location.reload(); } };
+      });
+    },
+    forget: function () { del(META); ready = false; status(); }
+  };
+  // 게임 화면이 아닌 곳에서 로그아웃할 때: 내 진행이 맞고 올릴 것이 남았으면 올린다
+  function pushLord() {
+    var l = local(), mt = meta();
+    if (!l) return Promise.resolve({ ok: true });
+    if (mt.owner !== me()) return Promise.resolve({ error: 'off' });
+    return upload();
+  }
+  function refresh(b) { if (b && b.changed && document.querySelector('.kbg-bar') && !game && !R.played()) location.reload(); }
+
+  setInterval(function () { if (game && ready && !document.hidden) upload(); }, EVERY);
+  document.addEventListener('visibilitychange', function () { if (document.hidden && game && ready) { game.flush(); upload(true); } });
+  if (document.querySelector('.kbg-bar') && !document.querySelector('[data-cloud-note]') && R.who()) syncBest().then(function (b) { if (b) patch({ owner: me() }); refresh(b); });
+})();
