@@ -169,10 +169,30 @@
       function card(title, text, pick) {
         return el('button', { type: 'button', class: 'ndr-btn ndr-pickone', on: function () { ui.dialog().removeEventListener('close', stop); pick(); } }, el('b', { textContent: title }), el('span', { textContent: text }));
       }
+      function both() {
+        var made = null;   // 저장만 실패했을 때 같은 닉네임을 다시 만들지 않는다
+        R.nickForm('둘 다 남기기', '이 기기 진행을 저장할 새 닉네임', function (n, err) {
+          (made ? Promise.resolve(made) : R.rpc('game_nick_add', { p_token: R.who() && R.who().token, p_nick: n })).then(function (x) {
+            if (!x.token) return err(x.error);
+            made = x; R.setNicks(x.nicks);
+            return R.rpc('game_save', { p_token: x.token, p_slot: 'snow-lord', p_data: l.raw, p_tag: newTag(), p_base: null }).then(function (r) {
+              if (!r.ok) return err('저장 실패. 다시 누르면 이어서 저장');
+              return Promise.all(records(l.d.V).map(function (q) {
+                return R.rpc('game_submit', { p_token: x.token, p_game: 'snow-lord', p_stage: q[0], p_a: q[1], p_b: q[2] });
+              })).then(function () {
+                R.rpc('game_logout', { p_token: x.token });
+                ui.dialog().removeEventListener('close', stop); ui.dialog().close(); takeCloud(d); resolve();
+              });
+            });
+          });
+        });
+        ui.dialog().addEventListener('close', stop, { once: true });
+      }
       function fail(t) { msg.textContent = t; ui.dialog().addEventListener('close', stop, { once: true }); }
       ui.body().append(
-        el('p', { textContent: '계정과 이 기기의 진행이 다름. 고르지 않은 쪽은 이 기기의 게임 안 "저장 관리"에 보관' }),
+        el('p', { textContent: '닉네임 ' + me() + ': 계정과 이 기기의 진행이 다름' }),
         el('div', { class: 'ndr-two' },
+          (R.who().nicks || 1) < 5 ? card('둘 다 남기기', '계정 진행은 그대로, 이 기기 진행은 새 닉네임으로', both) : null,
           card('계정 진행', describe(cloud), function () {
             if (!set(LORD + '_archive', l.raw)) return fail('보관 공간 부족');
             ui.dialog().close(); takeCloud(d); resolve();
@@ -183,7 +203,8 @@
               if (!r.ok) return fail('저장 실패. 잠시 뒤 다시');
               ready = true; uploaded(l, r.tag); ui.dialog().close(); resolve();
             });
-          })), msg);
+          })),
+        el('p', { class: 'ndr-note', textContent: '한쪽만 고르면 다른 쪽은 이 기기의 게임 안 "저장 관리"에 보관' }), msg);
       ui.dialog().addEventListener('close', stop, { once: true });
     });
   }
@@ -201,6 +222,8 @@
       var fromHere = d.tag === mt.lordTag || (mt['snow-lordSent'] || []).indexOf(d.tag) >= 0;
       if (fromHere) { patch({ lordTag: d.tag }); ready = true; status(); return upload(); }
       if (l.raw === d.data) return void takeCloud(d);
+      // 이 기기에서 올린 뒤로 더 한 것이 없으면 계정 진행을 따른다(다른 기기에서 새로 시작한 경우 포함)
+      if (mine && l.at === mt.lordAt && set(LORD + '_archive', l.raw)) return void takeCloud(d);
       // 다른 기기에서 더 한 경우. 창을 닫을 때 못 올린 1분 이내의 차이는 묻지 않고 보관만 한다
       var extra = (l.d.V.time || 0) - (mt.lordTime || 0);
       if (mine && mt.lordTime != null && extra < 60 && (cloud.V.time || 0) >= (l.d.V.time || 0) && rankOf(cloud).a >= rankOf(l.d).a && set(LORD + '_archive', l.raw)) return void takeCloud(d);
@@ -214,7 +237,7 @@
 
   window.NDSave = {
     // 게임이 시작 화면을 띄우기 전에 부른다. 계정 진행을 먼저 받아 온 뒤 이어진다.
-    ready: function (g) { game = g; status(); return R.who() ? syncAll().catch(function () {}) : Promise.resolve(); },
+    ready: function (g) { game = g; status(); return R.entry().then(function () { return R.who() ? syncAll().catch(function () {}) : null; }); },
     // 게임이 브라우저에 저장할 때마다(2초) 부른다. 레벨이 오르면 바로 올리고, 기부는 멈춘 뒤에 랭킹에 보낸다.
     saved: function (V) {
       var lv = rankOf({ V: V }).a, g = giftOf(V);
@@ -232,16 +255,27 @@
     },
     // 올린 것이 확인됐을 때만 이 기기에서 지운다
     logout: function () {
+      kick();
       if (game) game.flush();
       return Promise.all([syncBest(), ready || !game ? pushLord() : { error: 'off' }]).then(function (r) {
         if (r[0]) Object.keys(BEST).forEach(del);
-        if (r[1].ok) { if (game) game.block(); LORD_KEYS.forEach(del); }
+        if (r[1].ok) { ready = false; if (game) game.block(); LORD_KEYS.forEach(del); }
         if (r[0] && r[1].ok) del(META);
         return { ok: !!(r[0] && r[1].ok), reload: function () { if (game || document.querySelector('.kbg-bar')) location.reload(); } };
       });
     },
+    // 닉네임을 바꾸기 전: 다른 탭의 게임을 멈추고, 계정과 맞춘 뒤 올리고, 이 기기에서 비운다
+    leave: function () {
+      kick();
+      if (game) game.flush();
+      return new Promise(function (r) { setTimeout(r, 400); }).then(function () { return ready && game ? null : syncAll(); })
+        .then(function () { return NDSave.logout(); }).catch(function () { return { ok: false }; });
+    },
+    block: function () { ready = false; if (game) game.block(); },
     forget: function () { del(META); ready = false; status(); }
   };
+  // 다른 탭에서 하던 영주 게임을 시작 화면으로 돌려보낸다
+  function kick() { set('lord_tab', String(Date.now())); }
   // 게임 화면이 아닌 곳에서 로그아웃할 때: 내 진행이 맞고 올릴 것이 남았으면 올린다
   function pushLord() {
     var l = local(), mt = meta();
@@ -253,5 +287,5 @@
 
   setInterval(function () { if (game && ready && !document.hidden) upload(); }, EVERY);
   document.addEventListener('visibilitychange', function () { if (document.hidden && game && ready) { game.flush(); upload(true); } });
-  if (document.querySelector('.kbg-bar') && !document.querySelector('[data-cloud-note]') && R.who()) syncBest().then(refresh);
+  if (document.querySelector('.kbg-bar') && !document.querySelector('[data-cloud-note]') && R.who()) R.entry().then(function () { return syncBest(); }).then(refresh);
 })();

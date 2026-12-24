@@ -5,13 +5,21 @@ create extension if not exists pgcrypto with schema extensions;
 create schema if not exists game;
 revoke all on schema game from public;
 
-create table game.players (
+-- 아이디(accounts) 하나에 닉네임(players)을 5개까지 둔다. 기록과 진행은 닉네임에 붙는다.
+create table game.accounts (
   id         uuid primary key default gen_random_uuid(),
   login_id   text not null unique check (login_id ~ '^[a-z0-9_]{4,20}$'),
-  nickname   text not null check (nickname ~ '^[가-힣A-Za-z0-9_]{2,10}$'),
   pw_hash    text not null,
   created_at timestamptz not null default now()
 );
+create table game.players (
+  id         uuid primary key default gen_random_uuid(),
+  account_id uuid not null references game.accounts on delete cascade,
+  nickname   text not null check (nickname ~ '^[가-힣A-Za-z0-9_]{2,10}$'),
+  created_at timestamptz not null default now(),
+  used_at    timestamptz not null default now()
+);
+create index players_account_idx on game.players (account_id);
 create unique index players_nickname_key on game.players (lower(nickname));
 
 create table game.sessions (
@@ -58,6 +66,7 @@ create table game.attempts (
 );
 create index attempts_key_idx on game.attempts (key, at);
 
+alter table game.accounts enable row level security;
 alter table game.players  enable row level security;
 alter table game.sessions enable row level security;
 alter table game.boards   enable row level security;
@@ -98,36 +107,38 @@ $$;
 -- 결과는 항상 json. 실패는 {"error": "코드"} 로 돌려준다(예외로 던지면 시도 횟수가 되돌려진다).
 create function public.game_signup(p_id text, p_pw text, p_nick text) returns json
 language plpgsql volatile security definer set search_path = '' as $$
-declare v_id text := lower(btrim(p_id)); v_nick text := btrim(p_nick); v_player uuid; k text := game.ip_key('signup'); c text;
+declare v_id text := lower(btrim(p_id)); v_nick text := btrim(p_nick); v_account uuid; v_player uuid; k text := game.ip_key('signup'); c text;
 begin
   if v_id is null or v_id !~ '^[a-z0-9_]{4,20}$' then return json_build_object('error', 'bad_id'); end if;
   if p_pw is null or char_length(p_pw) < 4 or octet_length(p_pw) > 72 then return json_build_object('error', 'bad_pw'); end if;
   if v_nick is null or v_nick !~ '^[가-힣A-Za-z0-9_]{2,10}$' then return json_build_object('error', 'bad_nick'); end if;
   if game.hits(k, interval '1 hour') >= 20 then return json_build_object('error', 'too_many'); end if;
   begin
-    insert into game.players (login_id, nickname, pw_hash)
-      values (v_id, v_nick, extensions.crypt(p_pw, extensions.gen_salt('bf', 10))) returning id into v_player;
+    insert into game.accounts (login_id, pw_hash) values (v_id, extensions.crypt(p_pw, extensions.gen_salt('bf', 10))) returning id into v_account;
+    insert into game.players (account_id, nickname) values (v_account, v_nick) returning id into v_player;
   exception when unique_violation then
     get stacked diagnostics c = constraint_name;
     return json_build_object('error', case when c = 'players_nickname_key' then 'nick_taken' else 'id_taken' end);
   end;
   perform game.hit(k);
-  return json_build_object('token', game.open_session(v_player), 'nickname', v_nick);
+  return json_build_object('token', game.open_session(v_player), 'nickname', v_nick, 'nicks', 1);
 end $$;
 
 create function public.game_login(p_id text, p_pw text) returns json
 language plpgsql volatile security definer set search_path = '' as $$
-declare v_id text := lower(btrim(p_id)); v game.players; k_id text := 'login:' || left(coalesce(v_id, ''), 20); k_ip text := game.ip_key('login');
+declare v_id text := lower(btrim(p_id)); v game.accounts; p game.players; k_id text := 'login:' || left(coalesce(v_id, ''), 20); k_ip text := game.ip_key('login');
 begin
   if game.hits(k_id, interval '10 minutes') >= 10 or game.hits(k_ip, interval '10 minutes') >= 50 then
     return json_build_object('error', 'too_many');
   end if;
-  select * into v from game.players where login_id = v_id;
+  select * into v from game.accounts where login_id = v_id;
   if v.id is null or octet_length(coalesce(p_pw, '')) > 72 or extensions.crypt(coalesce(p_pw, ''), v.pw_hash) <> v.pw_hash then
     perform game.hit(k_id); perform game.hit(k_ip);
     return json_build_object('error', 'bad_login');
   end if;
-  return json_build_object('token', game.open_session(v.id), 'nickname', v.nickname);
+  select * into p from game.players where account_id = v.id order by used_at desc, created_at limit 1;
+  return json_build_object('token', game.open_session(p.id), 'nickname', p.nickname,
+    'nicks', (select count(*) from game.players where account_id = v.id));
 end $$;
 
 create function public.game_logout(p_token text) returns void
@@ -194,7 +205,7 @@ language plpgsql volatile security definer set search_path = '' as $$
 declare v_player uuid := game.player_of(p_token);
 begin
   if v_player is null then return json_build_object('error', 'no_session'); end if;
-  delete from game.players where id = v_player;
+  delete from game.accounts where id = (select account_id from game.players where id = v_player);
   return json_build_object('ok', true);
 end $$;
 
@@ -303,3 +314,50 @@ begin
 end $$;
 revoke all on function public.game_live(text, int[], text) from public;
 grant execute on function public.game_live(text, int[], text) to anon;
+
+-- 내 아이디의 닉네임 목록. 고를 때 알아보게 영주 게임 기록을 함께 준다.
+create function public.game_nicks(p_token text) returns json
+language plpgsql stable security definer set search_path = '' as $$
+declare v_player uuid := game.player_of(p_token);
+begin
+  if v_player is null then return json_build_object('error', 'no_session'); end if;
+  return json_build_object('nicks', (select json_agg(json_build_object('nickname', p.nickname, 'me', p.id = v_player,
+      'lord', (select json_object_agg(r.stage, r.a) from game.records r where r.player_id = p.id and r.game = 'snow-lord')) order by p.created_at)
+    from game.players p where p.account_id = (select account_id from game.players where id = v_player)));
+end $$;
+
+create function public.game_nick_add(p_token text, p_nick text) returns json
+language plpgsql volatile security definer set search_path = '' as $$
+declare v_player uuid := game.player_of(p_token); v_nick text := btrim(p_nick); v_account uuid; v_new uuid;
+begin
+  if v_player is null then return json_build_object('error', 'no_session'); end if;
+  if v_nick is null or v_nick !~ '^[가-힣A-Za-z0-9_]{2,10}$' then return json_build_object('error', 'bad_nick'); end if;
+  select account_id into v_account from game.players where id = v_player;
+  perform 1 from game.accounts where id = v_account for update;   -- 동시에 눌러도 5개를 넘지 않게
+  if (select count(*) from game.players where account_id = v_account) >= 5 then return json_build_object('error', 'nick_limit'); end if;
+  begin
+    insert into game.players (account_id, nickname) values (v_account, v_nick) returning id into v_new;
+  exception when unique_violation then
+    return json_build_object('error', 'nick_taken');
+  end;
+  return json_build_object('token', game.open_session(v_new), 'nickname', v_nick,
+    'nicks', (select count(*) from game.players where account_id = v_account));
+end $$;
+
+-- 같은 아이디의 다른 닉네임으로 바꾼다. 닉네임마다 token 이 달라서 늦게 도착한 저장이 다른 닉네임에 들어가지 않는다.
+create function public.game_switch(p_token text, p_nick text) returns json
+language plpgsql volatile security definer set search_path = '' as $$
+declare v_player uuid := game.player_of(p_token); p game.players;
+begin
+  if v_player is null then return json_build_object('error', 'no_session'); end if;
+  select * into p from game.players
+    where nickname = p_nick and account_id = (select account_id from game.players where id = v_player);
+  if p.id is null then return json_build_object('error', 'bad_nick'); end if;
+  update game.players set used_at = now() where id = p.id;
+  delete from game.sessions where token_hash = extensions.digest(p_token, 'sha256');
+  return json_build_object('token', game.open_session(p.id), 'nickname', p.nickname,
+    'nicks', (select count(*) from game.players where account_id = p.account_id));
+end $$;
+
+revoke all on function public.game_nicks(text), public.game_nick_add(text, text), public.game_switch(text, text) from public;
+grant execute on function public.game_nicks(text), public.game_nick_add(text, text), public.game_switch(text, text) to anon;

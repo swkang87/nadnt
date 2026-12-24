@@ -57,6 +57,7 @@
     bad_nick: '닉네임: 한글, 영문, 숫자, _ 2~10자',
     id_taken: '이미 있는 아이디',
     nick_taken: '이미 있는 닉네임',
+    nick_limit: '닉네임은 5개까지',
     bad_login: '아이디 또는 비밀번호 틀림',
     too_many: '시도가 너무 많음. 잠시 뒤 다시',
     no_session: '다시 로그인 필요',
@@ -151,23 +152,147 @@
       rpc(signup ? 'game_signup' : 'game_login', signup ? { p_id: i, p_pw: p, p_nick: n } : { p_id: i, p_pw: p }).then(function (d) {
         go.disabled = false;
         if (!d.token) { msg.textContent = ERR[d.error] || ERR.net; return; }
-        setWho({ token: d.token, nickname: d.nickname });
-        if (pending) { dlg.close(); pending(); } else mine();
-        if (window.NDSave) NDSave.login();
+        if (d.nicks > 1) chooser(d, function (n) {
+          if (!n || n === d.nickname) return enter(d);
+          rpc('game_switch', { p_token: d.token, p_nick: n }).then(function (x) { enter(x.token ? x : d); });
+        }); else enter(d);
       });
     });
     body.append(form);
     id.input.focus();
   }
 
+  function enter(d) {
+    setWho({ token: d.token, nickname: d.nickname, nicks: d.nicks });
+    asked();
+    if (pending) { dlg.close(); pending(); } else mine();
+    if (window.NDSave) NDSave.login();
+  }
+
+  /* 닉네임: 아이디 하나에 5개까지. 기록과 진행은 닉네임마다 따로다. 바꾸면 화면을 다시 연다. */
+  function nickInfo(r) {
+    if (!r) return '';
+    var g = GAMES['snow-lord'];
+    return [r[0] && (r[0] > 30 ? '불의 수정 ' + (r[0] - 30) + '단계' : '용광로 ' + r[0] + '레벨'), r[1] && '엔딩 ' + g.show(r[1], 0, 1), r[2] && '기부 ' + g.show(r[2], 0, 2)].filter(Boolean).join(' · ');
+  }
+  // 고르면 그 닉네임을, 그냥 닫거나 목록을 못 받으면 null 을 넘긴다
+  function chooser(session, done) {
+    var v = open('사용할 닉네임'), ended = false;
+    function finish(n) { if (ended) return; ended = true; dlg.removeEventListener('close', closed); if (dlg.open) dlg.close(); done(n); }
+    function closed() { finish(null); }
+    dlg.addEventListener('close', closed);
+    body.append(el('p', { class: 'ndr-empty', textContent: '불러오는 중' }));
+    rpc('game_nicks', { p_token: session.token }).then(function (d) {
+      if (v !== view || ended) return;
+      if (!d.nicks || d.nicks.length < 2) return finish(null);
+      body.replaceChildren(el('div', { class: 'ndr-nicks' }, ...d.nicks.map(function (n) {
+        return el('button', { type: 'button', class: 'ndr-btn ndr-pickone', on: function () { finish(n.nickname); } },
+          el('b', { textContent: n.nickname + (n.me ? ' (최근)' : '') }), el('span', { textContent: nickInfo(n.lord) }));
+      })));
+      body.querySelector('button').focus();
+    });
+  }
+  // 지금 닉네임의 진행을 계정에 올린 것이 확인된 뒤에만 바꾼다. 못 올리면 false
+  function change(next) {
+    return (window.NDSave ? NDSave.leave() : Promise.resolve({ ok: true })).then(function (r) {
+      if (!r.ok) return false;
+      return next().then(function () { asked(); location.reload(); return true; });
+    });
+  }
+  function switchTo(nick) {
+    return change(function () {
+      return rpc('game_switch', { p_token: who && who.token, p_nick: nick }).then(function (d) {
+        if (d.token) setWho({ token: d.token, nickname: d.nickname, nicks: d.nicks });
+      });
+    });
+  }
+  function nickForm(title, note, send) {
+    open(title);
+    var nick = field('닉네임', { name: 'nickname', autocomplete: 'off', maxLength: 10, placeholder: '랭킹에 표시, 2~10자' });
+    var msg = el('p', { class: 'ndr-msg', role: 'alert' }), go = el('button', { type: 'submit', class: 'ndr-btn ndr-main', textContent: '만들기' });
+    var form = el('form', { class: 'ndr-form', noValidate: true }, el('p', { class: 'ndr-note', textContent: note }), nick.row, msg, go);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var n = nick.input.value.trim();
+      if (!/^[가-힣A-Za-z0-9_]{2,10}$/.test(n)) { msg.textContent = ERR.bad_nick; return; }
+      go.disabled = true; msg.textContent = '';
+      send(n, function (error) { go.disabled = false; msg.textContent = ERR[error] || error; });
+    });
+    body.append(form);
+    nick.input.focus();
+  }
+  function addNick() {
+    nickForm('닉네임 추가', '닉네임마다 기록과 진행 따로 저장. 만들면 새 닉네임으로 바뀜', function (n, fail) {
+      var old = who && who.token;
+      rpc('game_nick_add', { p_token: old, p_nick: n }).then(function (d) {
+        if (!d.token) return fail(d.error);
+        change(function () {
+          setWho({ token: d.token, nickname: d.nickname, nicks: d.nicks });
+          return rpc('game_logout', { p_token: old });
+        }).then(function (ok) {
+          if (ok) return;
+          rpc('game_logout', { p_token: d.token });
+          if (who) setWho(Object.assign({}, who, { nicks: d.nicks }));
+          fail('닉네임은 만듦. 지금 진행을 저장하지 못해 바꾸지는 못함');
+        });
+      });
+    });
+  }
+  function nickBar(list) {
+    var msg = el('p', { class: 'ndr-msg', role: 'alert' });
+    var box = el('div', { class: 'ndr-chips', role: 'group', 'aria-label': '닉네임' }, ...list.map(function (n) {
+      return el('button', { type: 'button', class: 'ndr-btn' + (n.me ? ' ndr-main' : ''), textContent: n.nickname, 'aria-pressed': n.me, on: function () {
+        if (n.me) return;
+        box.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+        switchTo(n.nickname).then(function (ok) {
+          if (ok) return;
+          box.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+          msg.textContent = '지금 진행을 저장하지 못해 바꿀 수 없음. 잠시 뒤 다시';
+        });
+      } });
+    }), list.length < 5 ? btn('+ 닉네임 추가', addNick, 'ndr-text') : null);
+    return el('div', {}, el('p', { class: 'ndr-note', textContent: '닉네임마다 기록과 진행 따로 저장. 5개까지' }), box, msg);
+  }
+
+  // 닉네임이 둘 이상이면 게임에 들어올 때 한 번 고른다. 새로고침 때는 다시 묻지 않는다.
+  var ASKED = 'nd-nick-asked', entry = Promise.resolve();
+  function asked() { try { sessionStorage.setItem(ASKED, HERE); } catch (e) {} }
+  function askEntry() {
+    var before = null;
+    try { before = sessionStorage.getItem(ASKED); if (!HERE) sessionStorage.removeItem(ASKED); } catch (e) {}
+    if (!HERE || !who || !(who.nicks > 1) || before === HERE) return;
+    entry = new Promise(function (resolve) {
+      chooser(who, function (n) {
+        asked();
+        if (!n || !who || n === who.nickname) return resolve();
+        switchTo(n).then(function (ok) { if (!ok) resolve(); });
+      });
+    });
+  }
+  // 다른 탭에서 아이디나 닉네임을 바꾸면 이 탭도 따라간다
+  window.addEventListener('storage', function (e) {
+    if (e.key !== STORE) return;
+    var next = null, was = who && who.token;
+    try { next = JSON.parse(e.newValue || 'null'); } catch (x) {}
+    if ((next && next.token) === was) { who = next; return; }
+    if (window.NDSave) NDSave.block();
+    if (HERE && (!played || HERE === 'snow-lord')) location.reload();
+    else { who = next; paint(); }
+  });
+
   function mine() {
     if (!who) return auth(false);
     var v = open(who.nickname + ' 기록');
     body.append(el('p', { class: 'ndr-empty', textContent: '불러오는 중' }));
-    rpc('game_me', { p_token: who.token }).then(function (d) {
+    Promise.all([rpc('game_me', { p_token: who.token }), rpc('game_nicks', { p_token: who.token })]).then(function (both) {
+      var d = both[0], nicks = both[1].nicks;
       if (v !== view) return;
       if (d.error === 'no_session') return auth(false);
       body.replaceChildren();
+      if (nicks) {
+        if (who && who.nicks !== nicks.length) setWho(Object.assign({}, who, { nicks: nicks.length }));
+        body.append(nickBar(nicks));
+      }
       if (d.error) body.append(el('p', { class: 'ndr-empty', textContent: ERR.net }));
       else if (!d.records.length) body.append(el('p', { class: 'ndr-empty', textContent: '아직 기록 없음' }));
       else Object.keys(GAMES).forEach(function (g) {
@@ -262,6 +387,9 @@
     // save.js 가 쓰는 것
     games: GAMES, rpc: rpc,
     who: function () { return who; },
+    entry: function () { return entry; },
+    nickForm: nickForm,
+    setNicks: function (n) { if (who) setWho(Object.assign({}, who, { nicks: n })); },
     played: function () { return played; },
     ui: { el: el, btn: btn, open: open, body: function () { return body; }, dialog: function () { return dlg; } },
     stage: function (s) { last = s; },
@@ -299,4 +427,5 @@
   };
   mount();
   popular();
+  askEntry();
 })();

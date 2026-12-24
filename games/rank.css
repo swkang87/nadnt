@@ -55,3 +55,6 @@ button.ndr-btn.ndr-menu:hover{background:none;text-decoration:underline;text-und
 button.ndr-btn.ndr-pickone{display:grid;gap:6px;align-content:start;padding:14px;text-align:left;white-space:pre-line}
 .ndr-pickone span{font-weight:400;color:#122B25}
 @media(max-width:420px){.ndr-two{grid-template-columns:1fr}}
+.ndr-two .ndr-pickone:first-child:nth-last-child(3){grid-column:1/-1}
+.ndr-nicks{display:grid;gap:8px;max-height:60vh;overflow:auto}
+.ndr-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
