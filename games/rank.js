@@ -15,6 +15,11 @@
 
   // 게임 추가: 여기에 이름, 단계, 기록 표시 방법을 넣고 db/games.sql 의 game.boards 에도 단계를 넣는다.
   var GAMES = {
+    'bungeo': {
+      name: '붕어빵타이쿤',
+      stages: ['매출', '최대 콤보'],
+      show: function (a, b, stage) { return (stage === 1 ? num(a) + '콤보' : num(a) + '원') + (b ? ' · ' + b + '일째' : ''); }
+    },
     'drone-survey': {
       name: '드론 측량 챌린지',
       stages: [].concat.apply([], ['노멀', '나이트메어', '헬'].map(function (m) { return [1, 2, 3, 4, 5].map(function (n) { return m + ' ' + n + '단계'; }); })),
@@ -170,7 +175,9 @@
   }
 
   /* 닉네임: 아이디 하나에 5개까지. 기록과 진행은 닉네임마다 따로다. 바꾸면 화면을 다시 연다. */
-  function nickInfo(r) {
+  function nickInfo(n) {
+    var r = n.lord, f = n.bungeo;
+    if (HERE === 'bungeo') return f ? [f[0] && '매출 ' + num(f[0]) + '원', f[1] && '최대 ' + num(f[1]) + '콤보'].filter(Boolean).join(' · ') : '';
     if (!r) return '';
     var g = GAMES['snow-lord'];
     return [r[0] && (r[0] > 30 ? '불의 수정 ' + (r[0] - 30) + '단계' : '용광로 ' + r[0] + '레벨'), r[1] && '엔딩 ' + g.show(r[1], 0, 1), r[2] && '기부 ' + g.show(r[2], 0, 2)].filter(Boolean).join(' · ');
@@ -187,7 +194,7 @@
       if (!d.nicks || d.nicks.length < 2) return finish(null);
       body.replaceChildren(el('div', { class: 'ndr-nicks' }, ...d.nicks.map(function (n) {
         return el('button', { type: 'button', class: 'ndr-btn ndr-pickone', on: function () { finish(n.nickname); } },
-          el('b', { textContent: n.nickname + (n.me ? ' (최근)' : '') }), el('span', { textContent: nickInfo(n.lord) }));
+          el('b', { textContent: n.nickname + (n.me ? ' (최근)' : '') }), el('span', { textContent: nickInfo(n) }));
       })));
       body.querySelector('button').focus();
     });
@@ -372,11 +379,13 @@
     if (!cards.length) return;
     rpc('game_popular', {}).then(function (list) {
       if (!Array.isArray(list)) return;
+      // 앞의 두 자리(data-fixed)는 고정이고, 인기 게임은 그 뒤부터 앞으로 온다
       list.reverse().forEach(function (g) {
         cards.forEach(function (a) {
           if (a.getAttribute('href') !== '/games/' + g + '.html') return;
           a.append(el('strong', { class: 'ndr-hot', textContent: '인기' }));
-          a.closest('ul').prepend(a.parentNode);   // 인기 게임을 맨 앞으로
+          var li = a.closest('li'), fixed = li.parentNode.querySelectorAll('[data-fixed]');
+          if (!li.hasAttribute('data-fixed')) fixed[fixed.length - 1].after(li);
         });
       });
     });
@@ -399,7 +408,7 @@
       played = true;
       rpc('game_play', { p_game: HERE });
     },
-    // 결과 화면에 저장 결과를 붙인다. rec = {stage, a, b}. note 가 있으면 저장하지 않고 이유만 보인다
+    // 결과 화면에 저장 결과를 붙인다. rec = {stage, a, b}, 단계가 여럿이면 나머지는 rec.more 에. 저장되면 rec.done 을 부른다. note 가 있으면 저장하지 않고 이유만 보인다
     result: function (box, rec, note) {
       if (!box || !HERE) return;
       last = rec.stage;
@@ -416,9 +425,15 @@
           return;
         }
         line.replaceChildren(el('span', { textContent: '기록 저장 중' }));
-        rpc('game_submit', { p_token: who.token, p_game: HERE, p_stage: rec.stage, p_a: rec.a, p_b: rec.b || 0 }).then(function (d) {
+        var token = who.token;
+        Promise.all([rec].concat(rec.more || []).map(function (r) {
+          return rpc('game_submit', { p_token: token, p_game: HERE, p_stage: r.stage, p_a: r.a, p_b: r.b || 0 }).then(function (d) { d.stage = r.stage; return d; });
+        })).then(function (all) {
+          var d = all.filter(function (x) { return x.error; })[0] || all[0];
           if (d.error === 'no_session') return save();
           if (d.error) return line.replaceChildren(el('span', { textContent: ERR[d.error] || ERR.net }), d.error === 'net' ? btn('다시 저장', save) : '');
+          if (rec.done) rec.done();
+          if (all.length > 1) return line.replaceChildren(el('span', { textContent: all.map(function (x) { return GAMES[HERE].stages[x.stage] + ' ' + x.rank + '위' + (x.is_best ? ' (내 최고)' : ''); }).join(' · ') }), rankBtn());
           line.replaceChildren(el('span', { textContent: (d.is_best ? '최고 기록 저장' : '내 최고 ' + GAMES[HERE].show(d.a, d.b, last)) + ' · ' + d.rank + '위' }), rankBtn());
         });
       }

@@ -253,11 +253,16 @@ insert into game.boards values
   ('snow-lord', 1, false, 300, 100000000,        0),   -- 엔딩까지 걸린 플레이 시간(초, 짧을수록 좋음)
   ('snow-lord', 2, true,  1,   9007199254740991, 0);   -- 한 게임의 누적 연맹 기부 점수
 
+-- 붕어빵타이쿤: 한 판(1일째부터 게임오버까지)의 매출 합계(원)와 최대 콤보. b = 며칠째
+insert into game.boards values
+  ('bungeo', 0, true, 1, 10000000000, 100000),
+  ('bungeo', 1, true, 1, 1000000,     100000);
+
 -- 이어하기 저장. slot 은 게임 이름, 'best' 는 단계별 최고 등급 모음.
 -- tag 는 저장할 때마다 브라우저가 새로 만드는 표시로, 다른 기기의 저장을 모르고 덮어쓰는 것을 막는다.
 create table game.saves (
   player_id  uuid not null references game.players on delete cascade,
-  slot       text not null check (slot in ('best', 'snow-lord')),
+  slot       text not null check (slot in ('best', 'snow-lord', 'bungeo')),
   data       text not null check (octet_length(data) <= 1500000),
   tag        text not null check (char_length(tag) between 8 and 40),
   updated_at timestamptz not null default now(),
@@ -280,7 +285,7 @@ language plpgsql volatile security definer set search_path = '' as $$
 declare v_player uuid := game.player_of(p_token); v_tag text;
 begin
   if v_player is null then return json_build_object('error', 'no_session'); end if;
-  if p_slot not in ('best', 'snow-lord') or p_data is null or octet_length(p_data) > 1500000
+  if p_slot not in ('best', 'snow-lord', 'bungeo') or p_data is null or octet_length(p_data) > 1500000
      or p_tag is null or char_length(p_tag) not between 8 and 40 then
     return json_build_object('error', 'bad_save');
   end if;
@@ -315,14 +320,15 @@ end $$;
 revoke all on function public.game_live(text, int[], text) from public;
 grant execute on function public.game_live(text, int[], text) to anon;
 
--- 내 아이디의 닉네임 목록. 고를 때 알아보게 영주 게임 기록을 함께 준다.
+-- 내 아이디의 닉네임 목록. 고를 때 알아보게 진행이 있는 두 게임의 기록을 함께 준다.
 create function public.game_nicks(p_token text) returns json
 language plpgsql stable security definer set search_path = '' as $$
 declare v_player uuid := game.player_of(p_token);
 begin
   if v_player is null then return json_build_object('error', 'no_session'); end if;
   return json_build_object('nicks', (select json_agg(json_build_object('nickname', p.nickname, 'me', p.id = v_player,
-      'lord', (select json_object_agg(r.stage, r.a) from game.records r where r.player_id = p.id and r.game = 'snow-lord')) order by p.created_at)
+      'lord', (select json_object_agg(r.stage, r.a) from game.records r where r.player_id = p.id and r.game = 'snow-lord'),
+      'bungeo', (select json_object_agg(r.stage, r.a) from game.records r where r.player_id = p.id and r.game = 'bungeo')) order by p.created_at)
     from game.players p where p.account_id = (select account_id from game.players where id = v_player)));
 end $$;
 

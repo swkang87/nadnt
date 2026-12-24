@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>게임 | 나든기술</title>
-<meta name="description" content="나든기술이 만든 웹게임. 드론 측량, 흙막이 굴착, 옹벽 설계, 시추 조사, 토공량 산정, 교량 건설과 설원 3D 게임을 휴대폰과 PC에서 바로 해 볼 수 있습니다.">
+<meta name="description" content="나든기술이 만든 웹게임. 드론 측량, 흙막이 굴착, 옹벽 설계, 시추 조사, 토공량 산정, 교량 건설, 설원 3D, 붕어빵 장사 게임을 휴대폰과 PC에서 바로 해 볼 수 있습니다.">
 <link rel="canonical" href="https://nadnt.com/games/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -42,8 +42,22 @@
     <button type="button" data-kind="etc" aria-pressed="false">기타</button>
   </div>
 
-  <!-- 게임 추가: games/이름.html 과 games/og/이름.jpg(1200x630)를 넣고, 아래 li 하나를 복사해 이름, 설명, 분류(data-kind: build 건설, etc 기타)를 바꿉니다. sitemap.xml 에도 주소를 넣습니다. 랭킹은 games/rank.js 의 GAMES 와 db/games.sql 의 game.boards 에 추가합니다. -->
+  <!-- 게임 추가: games/이름.html 과 games/og/이름.jpg(1200x630)를 넣고, 아래 li 하나를 복사해 이름, 설명, 분류(data-kind: build 건설, etc 기타)를 바꿉니다. sitemap.xml 에도 주소를 넣습니다. data-fixed 가 있는 앞의 두 게임은 자리가 고정이고, 인기 게임은 그 뒤부터 옵니다. 랭킹은 games/rank.js 의 GAMES 와 db/games.sql 의 game.boards 에 추가합니다. -->
   <ul class="games">
+    <li class="game" data-kind="etc" data-fixed>
+      <a href="/games/bungeo.html">
+        <h2>붕어빵타이쿤</h2>
+        <img src="/games/og/bungeo.jpg" alt="" width="1200" height="630">
+        <p>겨울밤 포장마차에서 붕어빵을 굽고 뒤집어 파는 장사 게임. 하루 목표 매출을 못 채우면 게임오버.</p>
+      </a>
+    </li>
+    <li class="game" data-kind="etc" data-fixed>
+      <a href="/games/snow-lord.html">
+        <h2>광고 보고 온 영주</h2>
+        <img src="/games/og/snow-lord.jpg" alt="" width="1200" height="630" loading="lazy">
+        <p>눈보라 속에서 나무, 고기, 석탄, 철광을 모아 용광로를 키우는 혼자 하는 3D 게임.</p>
+      </a>
+    </li>
     <li class="game" data-kind="build">
       <a href="/games/drone-survey.html">
         <h2>드론 측량 챌린지</h2>
@@ -84,13 +98,6 @@
         <h2>교량 건설 챌린지</h2>
         <img src="/games/og/bridge.jpg" alt="" width="1200" height="630" loading="lazy">
         <p>현장 조건에 맞는 교량 형식을 골라 트럭을 건너게 하는 교량 설계 게임.</p>
-      </a>
-    </li>
-    <li class="game" data-kind="etc">
-      <a href="/games/snow-lord.html">
-        <h2>광고 보고 온 영주</h2>
-        <img src="/games/og/snow-lord.jpg" alt="" width="1200" height="630" loading="lazy">
-        <p>눈보라 속에서 나무, 고기, 석탄, 철광을 모아 용광로를 키우는 혼자 하는 3D 게임.</p>
       </a>
     </li>
   </ul>
