@@ -34,6 +34,7 @@ h1,h2,.d{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-h
 body:has(#ov[hidden]) .kbg-bar{display:none}
 #ov{padding-top:60px!important}
 #back{position:absolute;left:6px;top:0;z-index:4;width:44px;height:44px;border-radius:0 0 12px 12px;background:#a92817;display:grid;place-items:center}
+@media (max-height:680px){#back{height:32px!important}} /* 첫 손님의 말풍선을 가리지 않게 */
 #cash{position:absolute;right:max(16px,calc(50% - 264px));top:0;padding:3px 10px 4px;border-radius:0 0 10px 10px;background:var(--ink);color:var(--gold);font-size:15px;line-height:16px;white-space:nowrap}
 #back svg{width:22px;fill:none;stroke:var(--cream);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body>
@@ -109,6 +110,12 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 #num{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
 #num button{height:46px;border-radius:9px;background:var(--cream);box-shadow:inset 0 -4px #dcc39b;font-size:24px}
 #num button:disabled{opacity:.4}
+.cu.bye{pointer-events:none;animation:bye 2.2s forwards}
+.cu.bye .or{background:#fff;font-size:14px;line-height:1.25;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.cu.bye small{font-size:12px;letter-spacing:-.4px;white-space:nowrap}
+@media (max-width:400px){.cu.bye .or{font-size:13px;padding-inline:4px}}
+.cu.bye .no2{background:var(--red);color:#fff}.cu.bye .no2 small{color:#ffe3a0}
+@keyframes bye{0%,80%{transform:none;opacity:1}to{transform:translateY(30%);opacity:0}}
 .cu.sel .or{box-shadow:0 0 0 4px var(--gold)}
 .cu.sel>svg{filter:drop-shadow(0 0 5px var(--gold))}
 #cap{font-size:14px;font-weight:700;white-space:nowrap;text-align:right;line-height:1.2;flex:none;min-width:52px}
@@ -225,8 +232,8 @@ const RAW=[250,232,186],GOLD=[218,138,53],DEEP=[190,104,34],COAL=[48,30,26];
 let mel=[];
 const buildPan=()=>{ $('ms').innerHTML=PAD.map(n=>`<button class="m" aria-label="${n}번 틀">${fish('')}<s></s><u class="d">${n}</u><b class="d"></b><i></i></button>`).join('');
  mel=[...$('ms').children].map((e,i)=>{e.onpointerdown=()=>tap(i);e.onclick=v=>{if(v.detail===0)tap(i)};const q=x=>e.querySelector(x);return{e,svg:q('svg'),b:q('b'),i:q('i'),s:q('s')}})};
-const pop=(el,txt)=>{const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='pop d';p.textContent=txt;p.style.left=Math.max(60,Math.min(innerWidth-60,r.left+r.width/2))+'px';p.style.top=r.top+r.height*.3+'px';document.body.append(p);setTimeout(()=>p.remove(),1000)};
-const say=(el,txt,bad)=>{const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='say'+(bad?' bad':'');p.textContent=txt;document.body.append(p);const w=p.offsetWidth/2+6;p.style.left=Math.max(w,Math.min(innerWidth-w,r.left+r.width/2))+'px';p.style.top=r.bottom-p.offsetHeight-6+'px';setTimeout(()=>p.remove(),1900)};
+const pop=(el,txt,y=.3)=>{const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='pop d';p.textContent=txt;p.style.left=Math.max(60,Math.min(innerWidth-60,r.left+r.width/2))+'px';p.style.top=r.top+r.height*y+'px';document.body.append(p);setTimeout(()=>p.remove(),1000)};
+const say=(el,txt,bad)=>{const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='say'+(bad?' bad':'');p.textContent=txt;p.style.maxWidth=Math.min(190,r.width)+'px';document.body.append(p);const w=p.offsetWidth/2+6;p.style.left=Math.max(w,Math.min(innerWidth-w,r.left+r.width/2))+'px';p.style.top=r.bottom-p.offsetHeight-6+'px';setTimeout(()=>p.remove(),1900)};
 const shake=el=>{el.classList.remove('no');void el.offsetWidth;el.classList.add('no')};
 // s: 0 빈 틀, 1 반죽, 2 앞면, 3 뒷면, 4 탐
 const need=m=>m.s===3?cook()*.8:cook();
@@ -338,34 +345,55 @@ const person=k=>CAST[k];
 const slots=[0,1,2].map(i=>{const d=document.createElement('div');d.style.height='100%';$('line').append(d);return d});
 // c.n 주문 개수, c.g 지금까지 인정된 개수
 const orderHTML=c=>(c.who?`<small>${WHO[c.who]}</small>`:'')+`<span>${fish(TC[0])}${c.n-c.g}개</span>`;
-const arrive=()=>{const i=G.c.indexOf(null);if(i<0)return;const n=1+Math.floor(Math.random()*maxOrder(sv.day));
+const arrive=()=>{const i=[0,1,2].find(k=>!G.c[k]&&!slots[k].firstChild)??G.c.indexOf(null);if(i<0)return;
  let who=0,x=Math.random();while(who<3&&x>=KINDS[who])x-=KINDS[who++];
+ const n=who===1?5+Math.floor(Math.random()*6):1+Math.floor(Math.random()*maxOrder(sv.day)); // 뚱뚱한 손님은 날짜와 상관없이 5~10개
  let l;do l=Math.floor(Math.random()*6);while(G.c.some(c=>c&&c.l===l));
- const max=(patience(sv.day)+n*2)*(1+.2*sv.up.soup),c={g:0,who,n,l:who?-1:l,t:max,max};
+ const max=(patience(sv.day)+n*2)*(1+.2*sv.up.soup),c={g:0,who,n,id:who?5+who:l,junk:0,gold:0,l:who?-1:l,t:max,max};
  const b=document.createElement('button');b.className='cu';b.innerHTML=`<div class="or"><div></div><div class="bar"><i></i></div></div>${person(who?5+who:l)}`;
  b.onpointerdown=()=>choose(i);b.onclick=v=>{if(v.detail===0)choose(i)};
  c.e=b;c.od=b.querySelector('.or div');c.bar=b.querySelector('.bar i');c.od.innerHTML=orderHTML(c);b.setAttribute('aria-label',`손님 ${i+1}: ${c.od.textContent}`);
  slots[i].replaceChildren(b);G.c[i]=c;beep(880,.07,'sine',.08)};
+// ───── 받고 떠날 때 하는 말: 손님 그림 번호 순서(0~5 보통, 6 뚱뚱한 손님, 7 할아버지, 8 진상손님) ─────
+// ok 딱 맞게, more 덤, gold 황금이 들어 있음, junk 개수는 맞지만 덜 익거나 탄 것이 섞임, short 모자라게 받음, bad 먹을 것이 없음
+const LINES=[
+ {ok:['잘 먹겠습니다!','학원 가면서 먹어야지','이 집 진짜 맛있어요'],more:['헐, 덤이에요? 대박!','친구들한테 소문낼게요!','사장님 최고예요!'],gold:['황금이다! 사진 찍어야지','이거 인스타 각인데요?'],junk:['어? 이건 색이 이상해요','탄 건 빼고 먹을게요'],short:['에이, 모자라잖아요','친구랑 나눠 먹어야 되는데'],bad:['으, 이걸 어떻게 먹어요','리뷰 쓸 거예요!']},
+ {ok:['으 추워, 살았다','손난로가 따로 없네요','집 가서 바로 먹어야지'],more:['어, 하나 더? 감동인데요','오늘 저녁은 이걸로 끝','사장님 복 받으세요'],gold:['뭐야, 빛나는데요?','잠이 확 깨네'],junk:['몇 개는 좀 그렇네요','배고프니까 그냥 먹죠 뭐'],short:['아… 모자란데요','그냥 갈게요, 추워서'],bad:['하… 추운데 기다렸는데','편의점이나 가야겠다']},
+ {ok:['아유, 따끈하니 좋네','우리 애들 갖다줘야지','총각네보다 여기가 낫네'],more:['어머, 덤까지? 단골 해야겠네','인심 좋네, 대파 하나 줄까?','시장에 소문내 줄게!'],gold:['어머머, 이거 금 아니야?','아유, 때깔 좀 봐!'],junk:['이건 좀 덜 됐네, 쯧','불 조절 좀 배워야겠다'],short:['장사 그렇게 하면 못써','아유, 개수가 안 맞잖아'],bad:['이걸 돈 받고 팔아?','아유, 못 먹어 못 먹어']},
+ {ok:['야근하고 이 맛에 삽니다','애들이 좋아하겠네요','수고하세요'],more:['덤이라니… 눈물 나네요','오늘 처음 좋은 일이에요','부장님보다 낫습니다'],gold:['월급날보다 반짝이네요','이건 저 혼자 먹겠습니다'],junk:['제 속처럼 탄 게 있네요','몇 개는 다시 봐야겠는데요'],short:['저까지 깎으시네요…','보고서보다 빈틈이 많네요'],bad:['오늘은 되는 일이 없네','이건 반려하겠습니다']},
+ {ok:['와, 붕어빵이다!','엄마, 나 꼬리부터 먹을래!','감사합니다아!'],more:['우와, 하나 더 줬다!','아저씨 짱! 짱!','동생도 줘야지!'],gold:['황금 물고기다아!','우와, 반짝반짝해!'],junk:['이건 까매요','이거 말랑말랑해…'],short:['힝, 모자라요…','엄마한테 이를 거야!'],bad:['으앙, 이거 싫어!','퉤퉤, 맛없어!']},
+ {ok:['겨울엔 역시 이거죠','고마워요, 좋은 밤 돼요','향이 참 좋네요'],more:['어머, 센스 있으시다','이런 가게 처음이에요','다음엔 친구랑 올게요'],gold:['내 귀걸이랑 어울리네','어머, 작품이네요'],junk:['음, 몇 개는 아쉽네요','굽기가 들쭉날쭉하네요'],short:['계산이 안 맞는데요?','실망이에요, 정말'],bad:['이건 좀 아니죠','제 스타일 아니에요']},
+ {ok:['냠냠, 벌써 다 먹었다!','딱 좋아, 간식으로!','배가 이제 반쯤 찼어'],more:['더 줬어? 사랑해요!','역시 뭘 아는 집이야!','오늘은 여기가 천국!'],gold:['황금 맛은 처음이야!','이건 아껴… 벌써 먹었네'],junk:['탄 것도 바삭하니 맛있어','덜 익어도 쫄깃하고 좋네!'],short:['더 없어? 배고픈데…'],bad:['더 없어? 배고픈데…']},
+ {ok:['허허, 옛날 그 맛이구먼','잘 먹겠네, 젊은이','할멈이 좋아하겠어'],more:['허허, 인심이 후하구먼','복 받을 게야, 암','요즘 보기 드문 젊은이야'],gold:['오래 살고 볼 일이야!','허허, 금붕어빵일세!'],junk:['이건 덜 익었구먼, 에잉','밀가루 냄새가 나는구먼'],short:['늙었다고 덜 주는 겐가?','셈이 틀렸네, 이 사람아'],bad:['생반죽을 먹으라는 겐가!','에잉, 내 나가서 굶지'],burnt:['탄 걸 줘? 빨리 죽으란 거냐!','시커먼 걸! 빨리 죽으란 거냐!']},
+ {ok:['흠, 뭐 이 정도면','기본은 하시네','다음엔 더 챙겨 줘요'],more:['오, 이 집 말이 통하네!','진작 이렇게 나오셔야지','역시 내가 누군지 아네'],gold:['내 목걸이랑 세트네!','이제야 수준이 맞네'],junk:['이건 빼고 새로 줘야지!','굽다 말았어요? 참 나'],short:['지금 나랑 장난해요?','사장 나오라 그래!'],bad:['이걸 먹으라고? 신고한다!','사장 나오라 그래!'],sulk:['덤도 안 줘요? 쳇!','덤 하나 없어? 야박하네!','옆집은 덤 주던데? 쳇!']}];
+let said='';
+const talk=(c,k)=>{const a=LINES[c.id][k],b=a.filter(x=>x!==said);return said=(b.length?b:a)[Math.floor(Math.random()*(b.length||a.length))]};
+// 자리는 바로 비우되, 손님 그림은 주문표 자리에서 한마디 하고 사라진다. 새 손님이 그 자리에 오면 바로 비킨다
+const bye=(i,k,sub)=>{const c=G.c[i],e=c.e,mad=/short|bad|burnt|sulk/.test(k),o=e.querySelector('.or');
+ e.classList.remove('sel');e.classList.toggle('mad',mad);e.classList.add('bye');e.disabled=true;
+ o.classList.toggle('no2',mad);o.textContent=talk(c,k);if(sub){const s=document.createElement('small');s.textContent=sub;o.append(s)}
+ G.c[i]=null;if(G.sel===i)G.sel=-1;setTimeout(()=>e.remove(),2200)};
+
 const choose=i=>{if(!run||!G.c[i])return;G.sel=i;G.c.forEach((c,k)=>{if(c){c.e.classList.toggle('sel',k===i);c.e.setAttribute('aria-pressed',k===i)}});beep(520,.05)};
 // 고른 손님에게 먼저 꺼낸 것부터 k개를 건넨다
 const give=k=>{if(!run)return;const i=G.sel,c=G.c[i];
  if(!c){shake($('line'));beep(160,.08,'square',.05);return}
  if(k>G.pile.length){shake($('row'));beep(160,.08,'square',.05);return}
  const b=[0,0,0,0];G.pile.splice(0,k).forEach(x=>b[x]++);
- if(c.who===2&&b[3]){G.combo=0;G.lost++;say(c.e,'탄 걸 줘? 빨리 죽으란 거냐!',1);beep(200,.4,'sawtooth',.1,80);gone(i);drawPile();return}
+ if(c.who===2&&b[3]){G.combo=0;G.lost++;beep(200,.4,'sawtooth',.1,80);bye(i,'burnt');drawPile();return}
  const junk=c.who===1?0:b[2]+b[3];c.g+=b[0]+2*b[1]+(c.who===1?b[2]+b[3]:0);
- const rest=c.n-c.g;
+ c.junk+=b[2]+b[3];c.gold+=b[1];const rest=c.n-c.g;
  if(rest>0&&junk){ // 덜 익거나 탄 것을 받아 개수가 모자라면, 쳐 준 개수만큼만 값을 내고 그냥 간다
-  const pay=c.g*PRICE;G.combo=0;G.sale+=pay;if(pay){G.ok++;pop(c.e,'+'+won(pay))}else G.lost++;
-  say(c.e,pay?`${c.g}개 값만 낼게요`:'이건 못 먹겠네요');beep(300,.25,'sawtooth',.06,180);gone(i);drawPile();return}
+  const pay=c.g*PRICE;G.combo=0;G.sale+=pay;if(pay){G.ok++;pop(c.e,'+'+won(pay),.7)}else G.lost++;
+  beep(300,.25,'sawtooth',.06,180);bye(i,pay?'short':'bad',pay?`${c.g}개 값만 냄`:'');drawPile();return}
  if(rest>0){c.od.innerHTML=orderHTML(c);c.e.setAttribute('aria-label',`손님 ${i+1}: ${c.od.textContent}`);say(c.e,`${rest}개 더 주세요`);beep(520,.08);drawPile();return}
  // 진상손님은 주문보다 1개 많은 것이 기본이라, 덤은 그다음부터 센다(more가 -1이면 투덜댄다)
  const more=-rest-(c.who===3?1:0),sulk=more<0,pay=c.n*PRICE,tip=!sulk&&c.t/c.max>.6?Math.ceil(pay*.2/100)*100:0;
  G.combo=more>0?G.combo+1:0;sv.combo=Math.max(sv.combo,G.combo);const bonus=more>0?BONUS*Math.min(COMBO_MAX,G.combo):0;
- G.sale+=pay+tip+bonus;G.ok++;pop(c.e,'+'+won(pay+tip+bonus)+(tip?' 팁!':''));
- if(sulk){say(c.e,'덤도 안 줘요? 쳇!',1);beep(300,.25,'sawtooth',.06,180)}
- else{if(bonus)say(c.e,`덤 보너스 +${won(bonus)}${G.combo>1?` ${G.combo}콤보!`:''}`);const u=1+.06*Math.min(8,G.combo);beep(784*u,.1);setTimeout(()=>beep(1047*u,.16),90)}
- gone(i);drawPile()};
+ G.sale+=pay+tip+bonus;G.ok++;pop(c.e,'+'+won(pay+tip+bonus)+(tip?' 팁!':''),.7);
+ if(sulk)beep(300,.25,'sawtooth',.06,180);
+ else{const u=1+.06*Math.min(8,G.combo);beep(784*u,.1);setTimeout(()=>beep(1047*u,.16),90)}
+ bye(i,sulk?'sulk':c.junk?'junk':c.gold?'gold':more>0?'more':'ok',bonus?`덤 +${won(bonus)}${G.combo>1?` ${G.combo}콤보`:''}`:'');drawPile()};
 const gone=i=>{slots[i].replaceChildren();G.c[i]=null;if(G.sel===i)G.sel=-1};
 
 // ───── 하루 진행 ─────
