@@ -17,7 +17,9 @@ body{font-family:"Plex KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;colo
 ul{list-style:none}
 :focus-visible{outline:3px solid var(--folder);outline-offset:3px}
 
-.top{padding:28px var(--edge)}
+.top{padding:28px var(--edge);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.top nav a{display:block;padding:10px 0;font-weight:700;font-size:1.1rem;color:var(--cabinet);text-decoration:none;border-bottom:3px solid transparent}
+.top nav a:hover,.top nav a[aria-current]{border-color:var(--folder)}
 .brand{display:inline-flex;align-items:center;gap:14px;font-weight:700;font-size:1.4rem;color:var(--cabinet);text-decoration:none}
 
 .hero{padding:clamp(12px,3vh,40px) var(--edge) clamp(36px,6vh,64px)}
@@ -40,6 +42,18 @@ h1{font-size:clamp(2.15rem,5.2vw,4.75rem);line-height:1.18;letter-spacing:-.035e
 button{margin-top:28px;font:inherit;font-weight:700;font-size:1.05rem;color:var(--ink);background:var(--folder);border:0;border-radius:6px;padding:13px 28px;cursor:pointer}
 button:hover{background:#FFD869}
 button:focus-visible{outline-color:#fff}
+
+.games-head{padding:clamp(12px,3vh,40px) var(--edge) clamp(28px,5vh,48px)}
+.games-head .lead{margin-top:12px}
+.games{background:var(--cabinet);padding:clamp(28px,4vw,56px) var(--edge) clamp(40px,5vw,72px);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(20px,2.5vw,40px)}
+.game{display:grid}
+.game a{display:flex;flex-direction:column;align-items:flex-start;color:var(--ink);text-decoration:none}
+.game h2{background:var(--folder);font-size:1rem;line-height:38px;padding:0 18px;border-radius:6px 6px 0 0}
+.game img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-top:6px solid var(--folder)}
+.game p{flex:1;width:100%;background:var(--paper);padding:16px 18px 20px;border-radius:0 0 6px 6px}
+.game a:hover h2{background:#FFD869}
+.game a:hover img{border-color:#FFD869}
+.game a:focus-visible{outline-color:#fff}
 
 .about{padding:clamp(56px,10vh,112px) var(--edge);display:grid;grid-template-columns:1fr 2fr;gap:32px}
 .about h2{font-size:clamp(1.5rem,2.6vw,2.1rem);letter-spacing:-.02em;line-height:1.3}

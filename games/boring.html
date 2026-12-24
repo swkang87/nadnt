@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시추 조사 챌린지 | 나든기술</title>
+<meta name="description" content="시추를 적게 하고도 땅속 지지층을 맞혀 말뚝 길이를 정하는 지반조사 게임.">
+<link rel="canonical" href="https://nadnt.com/games/boring.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나든기술">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://nadnt.com/games/boring.html">
+<meta property="og:title" content="시추 조사 챌린지">
+<meta property="og:description" content="시추를 적게 하고도 땅속 지지층을 맞혀 말뚝 길이를 정하는 지반조사 게임.">
+<meta property="og:image" content="https://nadnt.com/games/og/boring.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="games.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece8df,#121314);--ink:light-dark(#1c1d1f,#e9e7e2);--mute:light-dark(#5a5852,#a9a69f);--box:#22262a;--boxink:#eceae4;--acc:#ffc400;--hot:#ff4d2e;--warn:#ffb020;--ok:#7bd88f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="kbg-bar">
+  <a class="kbg-home" href="/"><img src="/logo.svg" alt=""><span>나든기술</span></a>
+  <a class="kbg-back" href="/games/">게임 목록</a>
+</nav>
+<style>
+header{max-width:600px;margin:0 auto;padding:22px 16px 12px}
+header h1{font-size:clamp(32px,7vw,46px)}
+header p{margin:6px 0 0;color:var(--mute)}
+</style>
+<header>
+  <h1>시추 조사 챌린지</h1>
+  <p>적게 뚫고, 정확히 맞히세요. 땅속은 시공할 때 드러납니다.</p>
+</header>
+
+<style>
+.wrap{position:relative;max-width:600px;margin:0 auto 28px;padding:12px;background:var(--box);color:var(--boxink);border-radius:18px}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;padding:2px 4px 8px}
+.hud b{color:var(--acc);font-weight:700}
+canvas{display:block;width:100%;border-radius:10px;touch-action:manipulation}
+#sec{margin-top:8px}
+.log{min-height:48px;margin:8px 2px;font-size:14px;line-height:1.5;color:#d6d3cc}
+.log em{font-style:normal;color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:6px}
+.bar button{flex:1 1 0;min-height:48px;border:0;border-radius:10px;background:#353a3f;color:var(--boxink);font-weight:700;font-size:15px;padding:4px 6px;line-height:1.2}
+.bar button small{display:block;font-weight:400;font-size:12px;color:#b9b6ae}
+.bar button.on{background:var(--acc);color:#1c1d1f}.bar button.on small{color:#3b3a33}
+.bar button.go{background:var(--acc);color:#1c1d1f;flex-basis:100%}
+.bar button:disabled{opacity:.4}
+.row2{margin-top:6px}
+.ov{position:absolute;inset:0;background:rgba(20,22,24,.96);border-radius:18px;padding:22px 18px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.ov[hidden]{display:none}
+.ov h2{font-size:30px;color:var(--acc)}
+.ov p{margin:0;color:#d6d3cc;font-size:15px}
+.stg{display:grid;gap:8px}
+.stg button{text-align:left;border:0;border-radius:12px;background:#33383d;padding:12px 14px;min-height:48px}
+.stg button b{display:flex;justify-content:space-between;font-size:17px}
+.stg button em{font-style:normal;color:var(--acc)}
+.stg small{display:block;color:#b9b6ae;font-size:13px;line-height:1.45}
+.big{border:0;border-radius:12px;background:var(--acc);color:#1c1d1f;font-weight:700;min-height:50px;font-size:17px}
+.ghost{border:1px solid #555;border-radius:12px;background:none;min-height:46px}
+.grade{font-family:'Black Han Sans',sans-serif;font-size:84px;line-height:1;color:var(--acc)}
+.rows{display:grid;gap:4px;font-size:15px}
+.rows div{display:flex;justify-content:space-between;border-bottom:1px solid #3a3f44;padding:4px 0}
+.wrap:has(.ov:not([hidden])){min-height:600px}
+.help{max-width:600px;margin:0 auto 40px;padding:0 16px;color:var(--mute);font-size:15px}
+.help h2{font-size:24px;color:var(--ink);margin-bottom:6px}
+.help ul{padding-left:20px;margin:6px 0}
+</style>
+<div class="wrap">
+  <div class="hud" id="hud"></div>
+  <canvas id="plan"></canvas>
+  <canvas id="sec"></canvas>
+  <div class="log" id="log"></div>
+  <div class="bar" id="bar"></div>
+  <div class="bar row2" id="bar2"></div>
+
+  <div class="ov" id="ovStart">
+    <h2>현장을 고르세요</h2>
+    <p>부지를 탭해 조사하고, 구역마다 말뚝 주문 길이를 정하세요. 말뚝은 지지층(풍화암)에 0.5m 이상 박혀야 해요.</p>
+    <div class="stg" id="stg"></div>
+  </div>
+  <div class="ov" id="ovEnd" hidden></div>
+</div>
+
+<section class="help">
+  <h2>조사 도구</h2>
+  <ul>
+    <li><b>시추 (300만원):</b> 그 지점의 지층, N값, 지하수위를 정확히 알려줘요.</li>
+    <li><b>콘관입 CPT (80만원):</b> 싸고 빠르지만 단단한 층에서 멈출 뿐, 그게 암반인지 자갈인지는 몰라요. 주변 시추와 크게 어긋나면 자갈 의심으로 표시돼요.</li>
+    <li><b>전기비저항 (200만원):</b> 탭한 높이에서 부지를 가로지르는 측선 하나를 흐릿하게 보여줘요. 오차가 ±1.5m쯤 있어요.</li>
+  </ul>
+  <h2>자동 산정과 시공</h2>
+  <ul>
+    <li><b>자동 산정:</b> 조사 자료를 크리깅으로 보간해서 추정 깊이와 불확실성을 구하고, 추정 깊이 + 불확실성 여유 + 근입 0.5m로 주문 길이를 제안해요. 조사가 촘촘한 곳일수록 여유가 줄어요.</li>
+    <li><b>모자라면 이음 연장:</b> 연장 1m는 주문 단가의 2배예요. 3m마다 이음이 하나씩 생기고, 이음이 3개를 넘으면 설계 변경 비용이 붙어요.</li>
+    <li><b>남으면 두부 절단:</b> 남은 길이는 잘라내서 버려요.</li>
+    <li><b>관입 불능:</b> 말뚝이 주문 길이보다 한참 얕은 데서 멈추면, 멈출지 더 칠지 직접 정해요. 자갈에서 멈추면 재하시험에서 지지력 부족, 진짜 암반을 더 치면 말뚝이 파손돼요.</li>
+  </ul>
+  <p>조사는 횟수 제한 없이 할 수 있어요. 점수는 조사비와 시공비를 모두 더한 총비용으로 매기고, 땅은 현장 성격만 같고 매번 새로 만들어져요.</p>
+</section>
+
+<script>
+{
+const R=Math.random;
+function nz(){const p=[0,1,2,3,4,5].map(()=>R()*6.28),f=[0,1,2].map(()=>2+R()*3);
+ return (x,y)=>(Math.sin(f[0]*x*3.1+p[0])*Math.cos(f[0]*y*2.3+p[1])+Math.sin(f[1]*(x+y)*2+p[2])*.6+Math.sin(f[2]*(x-y)*2.6+p[3])*.4)/1.6}
+const STAGES=[
+ {n:'풍화토 평지',desc:'지지층이 거의 평평한 연습 현장이에요.',gen(){const a=nz(),b=nz();return{d:(x,y)=>9+1.8*a(x,y),t1:(x,y)=>1.6+.5*b(x,y),top:'fill',sed:'sand',water:4.2,grav:[]}}},
+ {n:'해안 매립지',desc:'암반선이 한쪽으로 급하게 기울어요. 매립층 속 자갈은 CPT와 말뚝을 속여요.',gen(){const a=nz(),c=.38+.24*R(),s=R()<.5;
+   const grav=[0,1,2].map(()=>({x:.1+.8*R(),y:.1+.8*R(),r:.07,z:3+.8*R()}));
+   return{d:(x,y)=>{const u=s?x:1-x;return 6+16/(1+Math.exp(-((u-c)+.15*(y-.5))/.07))+1.2*a(x,y)},t1:()=>4.5,top:'fill',sed:'sand',water:1.5,grav}}},
+ {n:'연약 점토 렌즈',desc:'어딘가에 깊은 연약층 골짜기가 숨어 있어요. 지하수위도 높아요.',gen(){const a=nz(),b=nz(),cx=.28+.44*R(),cy=.28+.44*R();
+   return{d:(x,y)=>12+1.5*a(x,y)+9*Math.exp(-((x-cx)**2+(y-cy)**2)/(2*.065**2)),t1:(x,y)=>1.5+.4*b(x,y),top:'fill',sed:'clay',water:1.0,grav:[]}}}
+];
+const zb=z=>{const c=z%4,r=Math.floor(z/4);return{x0:c/4,x1:(c+1)/4,y0:r/3,y1:(r+1)/3,c,r}};
+const GRID=6;
+function zoneGrid(z,f){const b=zb(z);let m=-1e9;for(let i=0;i<=GRID;i++)for(let j=0;j<=GRID;j++)m=Math.max(m,f(b.x0+(b.x1-b.x0)*i/GRID,b.y0+(b.y1-b.y0)*j/GRID));return m}
+function trueMax(G,z){return zoneGrid(z,G.d)}
+
+/* ---- 크리깅(가우스 과정) 보간 ---- */
+var K_MARGIN=1.0,KERN=2;
+const kf=(r2,ell)=>{if(KERN===0)return Math.exp(-r2/(2*ell*ell));const a=Math.sqrt(r2)/ell;if(KERN===1){const b=Math.sqrt(3)*a;return (1+b)*Math.exp(-b)}const b=Math.sqrt(5)*a;return (1+b+b*b/3)*Math.exp(-b)};
+function gp(D,s2,ell,m0,wantLL){const n=D.length,L=new Float64Array(n*n),q=2*ell*ell;
+ for(let i=0;i<n;i++)for(let j=0;j<=i;j++){const v=s2*kf((D[i].x-D[j].x)**2+(D[i].y-D[j].y)**2,ell)+(i===j?D[i].n+1e-6:0);L[i*n+j]=v}
+ for(let j=0;j<n;j++){let s=L[j*n+j];for(let k=0;k<j;k++)s-=L[j*n+k]**2;const d=Math.sqrt(Math.max(s,1e-9));L[j*n+j]=d;
+  for(let i=j+1;i<n;i++){let t=L[i*n+j];for(let k=0;k<j;k++)t-=L[i*n+k]*L[j*n+k];L[i*n+j]=t/d}}
+ const fw=b=>{const y=new Float64Array(n);for(let i=0;i<n;i++){let s=b[i];for(let k=0;k<i;k++)s-=L[i*n+k]*y[k];y[i]=s/L[i*n+i]}return y};
+ const bw=y=>{const x=new Float64Array(n);for(let i=n-1;i>=0;i--){let s=y[i];for(let k=i+1;k<n;k++)s-=L[k*n+i]*x[k];x[i]=s/L[i*n+i]}return x};
+ const r0=fw(D.map(d=>d.v-m0)),al=bw(r0),kv=new Float64Array(n);let ll=0;for(let i=0;i<n;i++)ll-=.5*r0[i]**2+Math.log(L[i*n+i]);
+ return Object.assign((x,y)=>{for(let i=0;i<n;i++)kv[i]=s2*kf((D[i].x-x)**2+(D[i].y-y)**2,ell);
+  let mu=m0;for(let i=0;i<n;i++)mu+=kv[i]*al[i];const w=fw(kv);let v=s2;for(let i=0;i<n;i++)v-=w[i]*w[i];return [mu,Math.sqrt(Math.max(v,0))]},{ll})}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,vari=a=>{const m=mean(a);return mean(a.map(v=>(v-m)**2))};
+function plane(D){const w=D.map(d=>1/(d.n+.05));let S=[0,0,0,0,0,0,0,0,0],b=[0,0,0];
+ for(let i=0;i<D.length;i++){const r=[1,D[i].x,D[i].y];for(let p=0;p<3;p++){b[p]+=w[i]*r[p]*D[i].v;for(let q=0;q<3;q++)S[p*3+q]+=w[i]*r[p]*r[q]}}
+ for(let p=0;p<3;p++)S[p*3+p]+=1e-3;
+ const det=m=>m[0]*(m[4]*m[8]-m[5]*m[7])-m[1]*(m[3]*m[8]-m[5]*m[6])+m[2]*(m[3]*m[7]-m[4]*m[6]),d0=det(S);
+ const c=[0,1,2].map(k=>{const m=S.slice();for(let p=0;p<3;p++)m[p*3+k]=b[p];return det(m)/d0});
+ return (x,y)=>c[0]+c[1]*x+c[2]*y}
+function fit(D){const n=D.length,vs=D.filter(d=>d.n<1).map(d=>d.v),lo=Math.min(...(vs.length?vs:D.map(d=>d.v)))-2,hi=Math.max(...(vs.length?vs:D.map(d=>d.v)))+2;
+ const m=mean(D.map(d=>d.v)),trs=[()=>m];if(n>=6)trs.push(plane(D));
+ let best=null;
+ for(const tr of trs){const Rd=D.map(d=>({...d,v:d.v-tr(d.x,d.y)})),v0=Math.max(.5,vari(Rd.map(d=>d.v)));
+  for(const l of [.05,.08,.11,.15,.2,.28])for(const s of [.5,1,2,4]){const g=gp(Rd,v0*s,l,0,true);if(!best||g.ll>best.ll)best={ll:g.ll,g,tr,l}}}
+ const {g,tr}=best;return Object.assign((x,y)=>{const [mu,sd]=g(x,y);return [Math.max(lo,Math.min(hi,mu+tr(x,y))),sd]},{l:best.l})}
+function buildEst(inv){
+ const bh=inv.filter(v=>v.t==='bh').map(v=>({x:v.x,y:v.y,v:v.d,n:.01}));
+ const bg=bh.length?fit(bh):null;
+ const D=bh.slice();
+ for(const v of inv){if(v.t!=='cpt')continue;v.sus=false;
+  if(v.ref==null){D.push({x:v.x,y:v.y,v:27,n:6});continue}
+  if(bg){const [mu,sd]=bg(v.x,v.y);if(v.ref<mu-Math.max(3,2.5*sd)){v.sus=true;continue}}
+  D.push({x:v.x,y:v.y,v:v.ref+.2,n:.08})}
+ for(const v of inv)if(v.t==='ert')for(const p of v.pts)D.push({x:p.x,y:v.y,v:p.v,n:1.2});
+ if(!D.length)return null;
+ return fit(D)}
+function zoneAuto(z,E){if(!E)return 12;const m=zoneGrid(z,(x,y)=>{const [mu,sd]=E(x,y);return mu+K_MARGIN*sd});return Math.max(3,Math.min(30,Math.ceil(m+.5)))}
+
+const $=id=>document.getElementById(id);
+const COST={bh:300,cpt:80,ert:200},PILE=90,EXT=180,SEG=3,DESIGN=1500,CUT=40,REDRIVE=40,BROKE=1000,FAIL=2500,DMAX=28;
+const COL={fill:'#8b8172',sand:'#c8b07a',clay:'#5f7468',wsoil:'#b3784a',rock:'#6d5a52'};
+const NAME={fill:'매립층',sand:'모래층',clay:'점토층',wsoil:'풍화토',rock:'풍화암'};
+const NV={fill:'6',sand:'14',clay:'3',wsoil:'35',rock:'50/8'};
+const RES={ok:['#7bd88f','딱 맞음'],ext:['#4aa3ff','이음 연장'],cut:['#ffb020','두부 절단'],fail:['#ff4d2e','지지력 부족']};
+
+let best={};try{best=JSON.parse(localStorage.getItem('bh-game-best')||'{}')}catch(e){}
+let S=null,ac=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function snd(f,d,t,v){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+const zname=z=>'ABCD'[z%4]+(Math.floor(z/4)+1);
+const f1=v=>v.toFixed(1);
+const won=v=>v>=10000?(v/10000).toFixed(2)+'억':Math.round(v).toLocaleString()+'만';
+const gravelIn=z=>{const b=zb(z);return S.G.grav.find(g=>g.x>b.x0-g.r*.6&&g.x<b.x1+g.r*.6&&g.y>b.y0-g.r*.6&&g.y<b.y1+g.r*.6)};
+
+function rebuild(){S.E=buildEst(S.inv);S.secCache={}}
+
+function init(i){
+ const st=STAGES[i];window.KBG&&KBG.start(st.n);S={i,st,G:st.gen(),phase:'inv',tool:'bh',inv:[],spent:0,L:Array(12).fill(12),auto:Array(12).fill(12),sel:5,row:1,rev:null,res:[],last:null,n:{bh:0,cpt:0,ert:0},E:null,secCache:{}};
+ $('ovStart').hidden=true;$('ovEnd').hidden=true;
+ S.msg=`<em>${st.n}</em> 조사는 원하는 만큼 하세요. 조사비도 총비용에 들어가요.`;ui()}
+
+function investigate(x,y){
+ const G=S.G,t=S.tool;
+ if(t!=='ert'){const hit=S.inv.find(v=>v.t!=='ert'&&Math.hypot(v.x-x,(v.y-y)*.75)<.035);if(hit){S.msg=describe(hit);S.last=hit;S.row=Math.min(2,Math.floor(hit.y*3));ui();return}}
+ S.spent+=COST[t];S.n[t]++;let v;
+ if(t==='bh'){const d=G.d(x,y);v={t,x,y,ref:d,id:'BH-'+S.n.bh,d,t1:G.t1(x,y)}}
+ else if(t==='cpt'){const d=G.d(x,y),g=G.grav.find(g=>Math.hypot(g.x-x,g.y-y)<g.r);let ref=g?g.z:Math.max(1,d-.4*Math.random());if(ref>25)ref=null;v={t,x,y,ref,id:'CPT-'+S.n.cpt,deep:ref==null}}
+ else{y=Math.max(.02,Math.min(.98,y));const p=[];for(let k=0;k<10;k++){const px=.05+k*.1;let s=0;for(let j=-4;j<=4;j++)s+=G.d(Math.max(0,Math.min(1,px+j*.02)),y);p.push({x:px,v:s/9+(Math.random()*2-1)*1.5})}v={t,y,pts:p,id:'ERT-'+S.n.ert}}
+ S.inv.push(v);rebuild();
+ for(const o of S.inv)if(o.t==='cpt'&&o.sus&&!o.told&&o!==v){o.told=1;S.flag=o}
+ S.last=v;S.row=Math.min(2,Math.floor(y*3));S.msg=describe(v);
+ if(S.flag){S.msg+=`<br><em>${S.flag.id}</em>는 주변 시추와 안 맞아 자갈 의심으로 추정에서 뺐어요.`;S.flag=null}
+ snd(t==='bh'?330:t==='cpt'?520:260,.18,'triangle');ui()}
+
+function describe(v){
+ if(v.t==='bh'){const G=S.G,t1=v.t1,t2=v.d-2.5;
+  return `<em>${v.id}</em> ${NAME[G.top]} 0–${f1(t1)}m (N${NV[G.top]}) · ${NAME[G.sed]} ~${f1(t2)}m (N${NV[G.sed]}) · 풍화토 ~${f1(v.d)}m (N${NV.wsoil}) · <em>풍화암 ${f1(v.d)}m~</em> (N${NV.rock}) · 지하수 ${f1(G.water)}m`}
+ if(v.t==='cpt'){if(v.deep)return `<em>${v.id}</em> 25m까지 내려갔지만 단단한 층을 못 만났어요.`;
+  if(v.sus){v.told=1;return `<em>${v.id}</em> ${f1(v.ref)}m에서 관입 불능. 주변 시추보다 너무 얕아서 자갈 의심으로 추정에서 뺐어요.`}
+  return `<em>${v.id}</em> ${f1(v.ref)}m에서 관입 불능. 암반일까요, 자갈일까요?`}
+ return `<em>${v.id}</em> 측선 탐사 완료. 단면에 흐릿한 띠로 보여요(오차 ±1.5m).`}
+
+function toDesign(){S.phase='des';for(let z=0;z<12;z++){S.auto[z]=zoneAuto(z,S.E);S.L[z]=S.auto[z]}
+ S.msg=S.E?'자동 산정 길이(추정 깊이 + 불확실성 여유 + 근입 0.5m)로 채웠어요. 구역을 탭해서 주문 길이를 조정하세요.':'조사 없이 시작했네요. 모두 12m로 주문해 뒀어요.';snd(440,.15);ui()}
+
+/* ---------- 시공 ---------- */
+function build(){S.phase='rev';S.res=[];S.extra={ext:0,joints:0,design:0,cut:0,redrive:0,broke:0,fail:0,days:0};startZone(0);ui()}
+function startZone(z){const m=trueMax(S.G,z),ideal=Math.ceil(m+.5),g=gravelIn(z);
+ S.rev={z,m,ideal,g,dep:0,tgt:g?g.z:ideal,passed:!g,asked:false,ph:'drive',t:0,broke:false,stopAt:null};
+ S.sel=z;S.row=Math.floor(z/4);S.msg=`${zname(z)} 항타 중… 주문 ${S.L[z]}m`}
+function arrive(){const r=S.rev,L=S.L[r.z];
+ if(!r.passed){r.ph='ask';r.kind='g';snd(180,.3,'square');S.msg=`<em>${zname(r.z)} ${f1(r.tgt)}m에서 관입 불능!</em> 주문 길이 ${L}m보다 한참 얕아요. 여기서 멈출까요, 더 칠까요?`;ui();return}
+ if(!r.asked&&r.ideal<=L-3){r.asked=true;r.ph='ask';r.kind='r';snd(180,.3,'square');S.msg=`<em>${zname(r.z)} ${f1(r.tgt)}m에서 관입 불능!</em> 주문 길이 ${L}m보다 ${L-r.ideal}m 얕아요. 여기서 멈출까요, 더 칠까요?`;ui();return}
+ finish()}
+function answer(stop){const r=S.rev;if(!r||r.ph!=='ask')return;audio();
+ if(r.kind==='g'){if(stop){r.stopAt=r.tgt;finish()}else{r.passed=true;S.extra.redrive+=REDRIVE;r.tgt=r.ideal;r.ph='drive';snd(300,.12);S.msg=`${zname(r.z)} 재항타! 단단한 층을 뚫고 내려가요.`;ui()}}
+ else{if(stop)finish();else{r.broke=true;S.extra.broke+=BROKE;S.extra.days+=1;S.shake=.4;snd(90,.5,'sawtooth',.12);S.msg=`<em>${zname(r.z)} 말뚝 파손!</em> 진짜 암반이었어요. 다시 박느라 비용과 하루가 더 들어요.`;finish(true)}}}
+function finish(keepMsg){const r=S.rev,L=S.L[r.z],x=S.extra;let s,note='';
+ if(r.stopAt!=null){s='fail';x.fail++;x.days+=2;note=`지지층은 ${f1(r.m)}m인데 ${f1(r.stopAt)}m 자갈에서 멈췄어요. 재하시험 불합격!`;snd(110,.45,'sawtooth',.12);S.shake=.4}
+ else if(r.ideal>L){s='ext';const e=r.ideal-L,j=Math.ceil(e/SEG);x.ext+=e;x.joints+=j;x.days+=1;if(j>3){x.design++;x.days+=3}
+  note=`${e}m 모자라 이음 ${j}개로 연장했어요.`+(j>3?' 이음이 너무 많아 설계 변경!':'');snd(420,.15,'triangle')}
+ else if(L>r.ideal){s='cut';x.cut++;note=`${L-r.ideal}m 남아서 두부를 잘라냈어요.`;snd(360,.15,'triangle')}
+ else{s='ok';note='주문 길이 딱 맞음!';snd(660,.15,'triangle')}
+ S.res.push({s,m:r.m,L,ideal:r.ideal,stopAt:r.stopAt,broke:r.broke});
+ if(!keepMsg)S.msg=`${zname(r.z)} ${note}`;else S.msg+=`<br>${note}`;
+ r.ph='done';r.t=0;ui()}
+function update(dt){if(S&&S.shake>0)S.shake=Math.max(0,S.shake-dt);if(!S||S.phase!=='rev'||!S.rev)return;const r=S.rev;
+ if(r.ph==='drive'){r.dep=Math.min(r.tgt,r.dep+24*dt);if(r.dep>=r.tgt)arrive()}
+ else if(r.ph==='done'){r.t+=dt;if(r.t>=(r.broke||S.res[r.z].s==='fail'?1.3:.6)){if(r.z<11)startZone(r.z+1),ui();else{S.phase='end';S.rev=null;setTimeout(end,500)}}}}
+
+function end(){const x=S.extra,ordered=S.L.reduce((a,b)=>a+b,0)*PILE,ideal=S.res.reduce((a,r)=>a+r.ideal,0)*PILE+1200;
+ const parts=[[`조사비 (${S.n.bh+S.n.cpt+S.n.ert}회)`,S.spent],['말뚝 주문',ordered],[`이음 연장 (${x.ext}m · 이음 ${x.joints}개)`,x.ext*EXT],[`설계 변경 (${x.design}곳)`,x.design*DESIGN],
+  [`두부 절단 (${x.cut}곳)`,x.cut*CUT],['재항타·말뚝 파손',x.redrive+x.broke],[`지지력 부족 보강 (${x.fail}곳)`,x.fail*FAIL]];
+ const total=parts.reduce((a,p)=>a+p[1],0),ratio=total/ideal,g=ratio<=1.06?'S':ratio<=1.14?'A':ratio<=1.25?'B':ratio<=1.4?'C':'D';
+ const order='SABCD',k='s'+S.i;if(!best[k]||order.indexOf(g)<order.indexOf(best[k]))best[k]=g;try{localStorage.setItem('bh-game-best',JSON.stringify(best))}catch(e){}
+ const cut=S.res.filter(r=>r.s==='cut').length,ext=S.res.filter(r=>r.s==='ext').length;
+ const note=x.fail?'자갈에서 멈춘 말뚝이 있어요. 그 자리를 미리 시추했다면 알 수 있었어요.':x.design?'이음이 너무 많은 구역이 있어요. 깊은 곳을 놓쳤네요.':S.spent>ideal*.2?'조사를 너무 많이 했어요. 조사비가 말뚝값을 잡아먹었어요.':cut>5?'안전하지만 잘라낸 말뚝이 많아요. 조사를 조금 더 하면 아낄 수 있어요.':ext>5?'이음 연장이 많아요. 공기가 늘어났어요.':'깔끔해요. 이 정도면 지반팀도 인정할 거예요.';
+ $('ovEnd').innerHTML=`<h2>시공 완료</h2><div class="grade">${g}</div><p>${note}</p><div class="rows">${parts.map(p=>`<div><span>${p[0]}</span><b>${won(p[1])}원</b></div>`).join('')}
+ <div><span>총비용</span><b>${won(total)}원</b></div><div><span>이상적인 비용</span><b>${won(ideal)}원</b></div><div><span>공기 지연</span><b>${x.days}일</b></div></div>
+ <button class="big" data-k="again">같은 현장, 새 땅으로</button><button class="ghost" data-k="look">단면 다시 보기</button><button class="ghost" data-k="menu">현장 고르기</button>`;
+ window.KBG&&KBG.end($('ovEnd'),{clear:true,text:S.st.n+' 시공 완료 '+g+'등급'});$('ovEnd').hidden=false;snd(g<'C'?660:200,.4,'triangle')}
+$('ovEnd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+ if(k==='again')init(S.i);else if(k==='menu')menu();else{$('ovEnd').hidden=true;S.msg='단면을 보려면 부지의 행을 탭하세요.';ui()}});
+
+/* ---------- UI ---------- */
+function ui(){if(!S)return;const st=S.st;
+ const ordered=S.L.reduce((a,b)=>a+b,0)*PILE;
+ $('hud').innerHTML=`<span>${st.n}</span><span>조사비 <b>${won(S.spent)}</b></span>`+(S.phase==='inv'?'':`<span>말뚝 주문 <b>${won(ordered)}</b></span>`);
+ let msg=S.msg||'',h='',h2='';
+ if(S.phase==='inv'){h=['bh','cpt','ert'].map(t=>`<button class="${S.tool===t?'on':''}" data-t="${t}">${{bh:'시추',cpt:'콘관입',ert:'비저항'}[t]}<small>${COST[t]}만원</small></button>`).join('');
+  h2=`<button class="go" data-k="design">조사 끝, 말뚝 주문하기</button>`}
+ else if(S.phase==='des'){h=`<button data-k="dn">▼ 1m 짧게</button><button data-k="up">▲ 1m 길게</button>`;
+  h2=`<button data-k="back">조사로 돌아가기</button><button class="go" data-k="build">이대로 주문하고 시공</button>`;
+  msg=(msg?msg+'<br>':'')+`<em>${zname(S.sel)}</em> 주문 ${S.L[S.sel]}m (자동 산정 ${S.auto[S.sel]}m)`;S.msg=''}
+ else if(S.phase==='rev'&&S.rev&&S.rev.ph==='ask'){h=`<button data-k="stop">여기서 멈춤</button><button data-k="more">더 항타</button>`}
+ $('log').innerHTML=msg;$('bar').innerHTML=h;$('bar2').innerHTML=h2}
+$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;audio();const k=b.dataset.k;
+ if(b.dataset.t){S.tool=b.dataset.t;S.msg={bh:'시추: 정확하지만 비싸요.',cpt:'콘관입: 싸지만 무엇에 막혔는지는 몰라요.',ert:'비저항: 탭한 높이로 부지를 가로지르는 측선을 깔아요.'}[S.tool];ui();return}
+ if(k==='stop'||k==='more'){answer(k==='stop');return}
+ if(k==='up')S.L[S.sel]=Math.min(30,S.L[S.sel]+1);if(k==='dn')S.L[S.sel]=Math.max(3,S.L[S.sel]-1);snd(500,.06);ui()});
+$('bar2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;audio();const k=b.dataset.k;
+ if(k==='design')toDesign();else if(k==='build')build();else if(k==='back'){S.phase='inv';S.msg='추가 조사를 하세요. 지금까지 조사비 '+won(S.spent)+'원';ui()}});
+
+function menu(){S=null;$('ovEnd').hidden=true;
+ $('stg').innerHTML=STAGES.map((s,i)=>`<button data-i="${i}"><b>${i+1}. ${s.n}<em>${best['s'+i]?'최고 '+best['s'+i]:''}</em></b><small>${s.desc}</small></button>`).join('');
+ $('ovStart').hidden=false;$('hud').innerHTML='';$('log').innerHTML='';$('bar').innerHTML='';$('bar2').innerHTML=''}
+$('stg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){audio();init(+b.dataset.i)}});
+
+/* ---------- drawing ---------- */
+const pc=$('plan'),sc=$('sec'),px=pc.getContext('2d'),sx=sc.getContext('2d');let W=300,PH=200,SH=170,dpr=1,M=14;
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=pc.clientWidth||300;PH=Math.round(W*.62);SH=Math.round(W*.56);
+ for(const [c,h] of [[pc,PH],[sc,SH]]){c.width=W*dpr;c.height=h*dpr;c.style.height=h+'px'}}
+const ro=new ResizeObserver(size);ro.observe(pc);
+const PX=x=>M+x*(W-2*M),PY=y=>M+y*(PH-2*M);
+
+pc.addEventListener('pointerdown',e=>{if(!S)return;audio();const r=pc.getBoundingClientRect();const x=(e.clientX-r.left-M)/(r.width-2*M),y=(e.clientY-r.top-M)/(r.height-2*M);
+ if(x<0||x>1||y<0||y>1)return;const z=Math.min(3,Math.floor(x*4))+4*Math.min(2,Math.floor(y*3));
+ if(S.phase==='inv')investigate(x,y);else if(S.phase==='des'){S.sel=z;S.row=Math.floor(z/4);snd(420,.05);ui()}else if(S.phase==='end'){S.row=Math.floor(z/4);S.sel=z}});
+
+function drawPlan(){const c=px;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,PH);
+ c.fillStyle='#2e3338';c.fillRect(0,0,W,PH);c.fillStyle='#3d4339';c.fillRect(PX(0),PY(0),PX(1)-PX(0),PY(1)-PY(0));
+ if(!S)return;
+ for(let z=0;z<12;z++){const b=zb(z),x=PX(b.x0),y=PY(b.y0),w=PX(b.x1)-x,h=PY(b.y1)-y,rs=S.res[z];
+  if(rs){c.globalAlpha=.4;c.fillStyle=RES[rs.s][0];c.fillRect(x,y,w,h);c.globalAlpha=1}
+  if(S.phase!=='inv'&&z===S.sel){c.strokeStyle='#ffc400';c.lineWidth=3;c.strokeRect(x+2,y+2,w-4,h-4)}
+  c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;c.strokeRect(x,y,w,h);
+  c.fillStyle='rgba(236,234,228,.55)';c.font='12px Noto Sans KR';c.textAlign='left';c.fillText(zname(z),x+5,y+14);
+  if(S.phase!=='inv'){c.fillStyle='#eceae4';c.font='700 '+Math.max(14,W/26)+'px Noto Sans KR';c.textAlign='center';c.fillText(S.L[z]+'m',x+w/2,y+h/2+6);
+   if(rs){c.font='12px Noto Sans KR';c.fillText('정답 '+rs.ideal+'m',x+w/2,y+h/2+22)}}}
+ if(S.phase==='inv'||S.phase==='end'){c.fillStyle='rgba(255,196,0,.08)';const r=S.row;c.fillRect(PX(0),PY(r/3),PX(1)-PX(0),PY((r+1)/3)-PY(r/3))}
+ c.strokeStyle='#c9c5bb';c.lineWidth=2;c.setLineDash([6,4]);c.strokeRect(PX(.06),PY(.08),PX(.94)-PX(.06),PY(.92)-PY(.08));c.setLineDash([]);
+ for(const v of S.inv){if(v.t==='ert'){c.strokeStyle='#7fc8ff';c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.moveTo(PX(0),PY(v.y));c.lineTo(PX(1),PY(v.y));c.stroke();c.setLineDash([])}}
+ for(const v of S.inv){if(v.t==='ert')continue;const x=PX(v.x),y=PY(v.y);
+  if(v.t==='bh'){c.fillStyle='#ffc400';c.beginPath();c.arc(x,y,6,0,7);c.fill();c.fillStyle='#1c1d1f';c.beginPath();c.arc(x,y,2.2,0,7);c.fill()}
+  else{c.fillStyle=v.sus?'#8f8c85':'#ff8fb1';c.beginPath();c.moveTo(x,y+6);c.lineTo(x-6,y-5);c.lineTo(x+6,y-5);c.closePath();c.fill();if(v.sus){c.fillStyle='#fff';c.font='700 10px Noto Sans KR';c.textAlign='center';c.fillText('?',x,y+2)}}
+  if(v===S.last){c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc(x,y,10,0,7);c.stroke()}}
+ if(S.phase==='rev'&&S.rev){const b=zb(S.rev.z),x=(PX(b.x0)+PX(b.x1))/2,y=(PY(b.y0)+PY(b.y1))/2;c.strokeStyle='#ffc400';c.lineWidth=2;c.beginPath();c.arc(x,y,14+4*Math.sin(performance.now()/120),0,7);c.stroke()}}
+
+function secEst(r){if(!S.E)return null;if(S.secCache[r])return S.secCache[r];const y0=r/3,y1=(r+1)/3,a=[];
+ for(let p=0;p<=48;p++){const x=p/48;let bm=-1e9,bs=0;for(let j=0;j<=3;j++){const [mu,sd]=S.E(x,y0+(y1-y0)*j/3);if(mu+sd>bm+bs){bm=mu;bs=sd}}a.push([x,bm,bs])}
+ return S.secCache[r]=a}
+
+function drawSec(){const c=sx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,SH);c.fillStyle='#1a1d20';c.fillRect(0,0,W,SH);
+ if(!S)return;const L=28,Rt=8,T=30,B=SH-6;const X=x=>L+x*(W-L-Rt),Y=d=>T+Math.max(0,Math.min(DMAX,d))/DMAX*(B-T);
+ if(S.shake>0)c.translate((Math.random()-.5)*S.shake*12,0);
+ const r=S.row,y0=r/3,y1=(r+1)/3,yc=(y0+y1)/2,G=S.G,reveal=S.phase==='rev'||S.phase==='end';
+ const bandMax=x=>{let m=0;for(let j=0;j<=4;j++)m=Math.max(m,G.d(x,y0+(y1-y0)*j/4));return m};
+ if(reveal){for(let p=0;p<W-L-Rt;p+=2){const x=p/(W-L-Rt),dm=bandMax(x),t1=G.t1(x,yc),t2=dm-2.5,cx=X(x);
+   for(const [a,b,k] of [[0,t1,G.top],[t1,t2,G.sed],[t2,dm,'wsoil'],[dm,DMAX,'rock']])if(b>a){c.fillStyle=COL[k];c.fillRect(cx,Y(a),2.6,Y(b)-Y(a))}}
+  for(const g of G.grav)if(g.y>=y0-g.r&&g.y<y1+g.r){c.fillStyle='#9a9a94';c.beginPath();c.ellipse(X(g.x),Y(g.z),g.r*(W-L-Rt),5,0,0,7);c.fill()}
+  c.strokeStyle='#4aa3ff';c.setLineDash([5,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(X(0),Y(G.water));c.lineTo(X(1),Y(G.water));c.stroke();c.setLineDash([])}
+ else{c.fillStyle='#2c3034';c.fillRect(X(0),Y(0),X(1)-X(0),Y(DMAX)-Y(0));c.strokeStyle='rgba(255,255,255,.04)';for(let d=2;d<DMAX;d+=2){c.beginPath();c.moveTo(X(0),Y(d));c.lineTo(X(1),Y(d));c.stroke()}
+  if(S.inv.some(v=>v.t==='bh')){c.strokeStyle='rgba(74,163,255,.7)';c.setLineDash([5,4]);c.beginPath();c.moveTo(X(0),Y(G.water));c.lineTo(X(1),Y(G.water));c.stroke();c.setLineDash([])}
+  for(const v of S.inv)if(v.t==='ert'&&v.y>=y0&&v.y<y1){for(const p of v.pts){const gr=c.createLinearGradient(0,Y(p.v-3),0,Y(p.v+3));gr.addColorStop(0,'rgba(127,200,255,0)');gr.addColorStop(.5,'rgba(127,200,255,.4)');gr.addColorStop(1,'rgba(127,200,255,0)');c.fillStyle=gr;c.fillRect(X(p.x-.05),Y(p.v-3),X(.1)-X(0),Y(p.v+3)-Y(p.v-3))}}
+  const e=secEst(r);if(e){c.fillStyle='rgba(255,196,0,.16)';c.beginPath();e.forEach(([x,m,s],i)=>i?c.lineTo(X(x),Y(m-s)):c.moveTo(X(x),Y(m-s)));for(let i=e.length-1;i>=0;i--)c.lineTo(X(e[i][0]),Y(e[i][1]+e[i][2]));c.closePath();c.fill();
+   c.strokeStyle='#ffc400';c.lineWidth=2;c.setLineDash([6,5]);c.beginPath();e.forEach(([x,m],i)=>i?c.lineTo(X(x),Y(m)):c.moveTo(X(x),Y(m)));c.stroke();c.setLineDash([])}}
+ for(const v of S.inv){if(v.t==='ert'||v.y<y0||v.y>=y1)continue;const cx=X(v.x);
+  if(v.t==='bh'){for(const [a,b,k] of [[0,v.t1,G.top],[v.t1,v.d-2.5,G.sed],[v.d-2.5,v.d,'wsoil'],[v.d,v.d+3,'rock']])if(b>a){c.fillStyle=COL[k];c.fillRect(cx-5,Y(a),10,Y(b)-Y(a))}
+   c.strokeStyle='#ffc400';c.lineWidth=1.5;c.strokeRect(cx-5,Y(0),10,Y(v.d+3)-Y(0))}
+  else{const e=v.ref??25;c.strokeStyle=v.sus?'#8f8c85':'#ff8fb1';c.lineWidth=2;c.beginPath();for(let d=0;d<=e;d+=.5){const q=4+Math.sin(d*1.7+v.x*9)*2+d*.25;d?c.lineTo(cx+q,Y(d)):c.moveTo(cx+q,Y(d))}c.stroke();c.fillStyle=c.strokeStyle;c.fillRect(cx-4,Y(e)-1.5,8,3)}}
+ if(S.phase!=='inv')for(let k=0;k<4;k++){const z=r*4+k,cx=X((k+.5)/4),Lz=S.L[z],rs=S.res[z];let dep=Lz,col='#c9c5bb';
+  if(S.phase==='rev'){if(S.rev&&z===S.rev.z&&!rs)dep=S.rev.dep;else if(!rs)dep=0}
+  if(rs)dep=rs.stopAt??rs.ideal;
+  if(rs)col=RES[rs.s][0];
+  if(dep>0){c.fillStyle=col;c.fillRect(cx-3.5,Y(0)-4,7,Y(Math.min(dep,Lz))-Y(0)+4);
+   if(dep>Lz){c.fillStyle='#4aa3ff';c.fillRect(cx-3.5,Y(Lz),7,Y(dep)-Y(Lz));c.fillStyle='#eceae4';for(let j=Lz;j<dep;j+=SEG)c.fillRect(cx-5,Y(j)-1,10,2)}}
+  if(!rs&&S.phase==='des'){c.strokeStyle='rgba(201,197,187,.6)';c.setLineDash([3,3]);c.strokeRect(cx-3.5,Y(0),7,Y(Lz)-Y(0));c.setLineDash([])}
+  c.fillStyle='#eceae4';c.font='11px Noto Sans KR';c.textAlign='center';c.fillText(Lz+'m',cx,T-6)}
+ c.fillStyle='#8f8c85';c.font='10px Noto Sans KR';c.textAlign='right';for(let d=0;d<=DMAX;d+=7)c.fillText(d+'m',L-4,Y(d)+3);
+ c.textAlign='left';c.fillStyle='#b9b6ae';c.font='11px Noto Sans KR';
+ c.fillText(reveal?`${r+1}행 실제 단면`:`${r+1}행 단면 · 노란 점선 추정, 띠는 불확실성`,L+4,11)}
+
+menu();size();
+let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);drawPlan();drawSec();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+
+}
+</script>
+<section class="kbg-info">
+  <h2>지반조사는 왜 하나요</h2>
+  <p>땅속은 눈으로 볼 수 없기 때문에, 기초를 설계하기 전에 시추 등으로 지층의 종류와 단단한 정도, 지하수위를 조사합니다. 시추공에서 얻은 지층 기록(주상도)과 표준관입시험 N값은 말뚝 길이와 기초 형식을 정하는 근거가 됩니다.</p>
+  <p>조사 지점이 적으면 조사비는 줄지만 지점 사이의 땅속을 추정에 의존하게 되어, 공사 중에 예상과 다른 지층이 나오면 설계 변경과 추가 비용이 생길 수 있습니다. 콘관입시험이나 물리탐사처럼 비용과 정확도가 다른 방법을 섞어 조사 계획을 세우는 것도 이 때문입니다.</p>
+  <p>이 게임의 수치와 규칙은 이해를 돕기 위해 단순화한 것입니다.</p>
+  <a class="kbg-more" href="/games/">다른 게임도 해 보기 &rarr;</a>
+</section>
+<script src="share.js" data-game="시추 조사 챌린지"></script>
+</body>
+</html>

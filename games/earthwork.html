@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>토공량 산정 챌린지 | 나든기술</title>
+<meta name="description" content="횡단면을 보고 절토·성토 면적을 어림하고 토적표와 덤프 대수까지 맞히는 토공 설계 게임.">
+<link rel="canonical" href="https://nadnt.com/games/earthwork.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나든기술">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://nadnt.com/games/earthwork.html">
+<meta property="og:title" content="토공량 산정 챌린지">
+<meta property="og:description" content="횡단면을 보고 절토·성토 면적을 어림하고 토적표와 덤프 대수까지 맞히는 토공 설계 게임.">
+<meta property="og:image" content="https://nadnt.com/games/og/earthwork.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="games.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece8df,#121314);--ink:light-dark(#1c1d1f,#e9e7e2);--mute:light-dark(#5a5852,#a9a69f);--line:light-dark(#d3cdc0,#2c2e31);--box:#22262a;--boxink:#eceae4;--acc:#ffc400;--hot:#ff4d2e;--cut:#ff8a3d;--fill:#4ab3ff;--ok:#7bd88f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="kbg-bar">
+  <a class="kbg-home" href="/"><img src="/logo.svg" alt=""><span>나든기술</span></a>
+  <a class="kbg-back" href="/games/">게임 목록</a>
+</nav>
+<style>
+header{max-width:720px;margin:0 auto;padding:22px 16px 12px}
+header h1{font-size:clamp(32px,7vw,46px)}
+header p{margin:6px 0 0;color:var(--mute)}
+.stages{max-width:720px;margin:0 auto;padding:0 16px 12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stages button{background:transparent;border:2px solid var(--line);border-radius:12px;padding:10px;text-align:start;min-height:44px}
+.stages button[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fff6d6,#2a2510)}
+.stages b{display:block;font-size:15px}
+.stages small{color:var(--mute);font-size:13px}
+</style>
+<header>
+  <h1>토공량 산정 챌린지</h1>
+  <p>횡단면을 읽고, 토적표를 채우고, 사토 덤프 대수까지 맞히세요.</p>
+</header>
+<nav class="stages" id="stages" aria-label="스테이지"></nav>
+
+<style>
+.game{max-width:720px;margin:0 auto 18px;padding:0 10px}
+.box{background:var(--box);color:var(--boxink);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #0004}
+.hud{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 14px 8px;font-size:14px}
+.hud .big{font-size:22px;color:var(--acc)}
+.hud span{white-space:nowrap}
+.hud .sp{flex:1}
+.warn i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#444a50;margin-inline-start:3px;vertical-align:-1px}
+.warn i.on{background:var(--hot)}
+.tbar{height:6px;background:#15181b}
+.tbar div{height:100%;background:var(--acc);width:100%}
+.tbar div.low{background:var(--hot)}
+.view{position:relative;background:#1a1d20}
+.view svg{display:block;width:100%;height:auto;max-height:52vh}
+.tag{position:absolute;font-size:13px;padding:2px 8px;border-radius:6px;background:#000a;pointer-events:none}
+.tag:empty{display:none}.tag.tl{left:8px;top:8px}.tag.tr{right:8px;top:8px}.tag.bl{left:8px;bottom:8px;color:#bbb}
+.legend{position:absolute;right:8px;bottom:8px;display:flex;gap:8px;font-size:13px}
+.legend span{background:#000a;padding:2px 8px;border-radius:6px}
+.legend .c{color:var(--cut)}.legend .f{color:var(--fill)}
+.panel{padding:14px}
+.in{display:grid;grid-template-columns:auto 44px minmax(0,1fr) 44px 84px;gap:8px;align-items:center;margin-bottom:10px}
+.in label{font-weight:700;width:4.5em}
+.in.c label{color:var(--cut)}.in.f label{color:var(--fill)}
+.in button,.btn{background:#353a40;border:0;border-radius:10px;min-height:44px;font-size:20px}
+.in input[type=range]{width:100%;accent-color:var(--acc);height:30px}
+.in input[type=number]{width:100%;font-size:16px;padding:8px;border-radius:10px;border:2px solid #444a50;background:#15181b;color:inherit;text-align:end}
+.go{width:100%;background:var(--acc);color:#1c1d1f;border:0;border-radius:12px;min-height:52px;font-size:18px;font-weight:700}
+.go:active{transform:translateY(1px)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.res div{background:#2c3136;border-radius:12px;padding:10px}
+.res small{display:block;color:#a9a69f;font-size:13px}
+.res b{font-size:20px}
+.verdict{font-family:'Black Han Sans',sans-serif;font-size:32px;line-height:1.1;margin:0 0 4px}
+.v-good{color:var(--ok)}.v-mid{color:var(--acc)}.v-bad{color:var(--hot)}
+.note{color:#bdb9b1;font-size:14px;margin:0 0 12px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.choices button{background:#353a40;border:2px solid transparent;border-radius:12px;min-height:52px;font-size:17px;font-weight:700}
+.choices button.right{border-color:var(--ok);color:var(--ok)}
+.choices button.wrong{border-color:var(--hot);color:var(--hot)}
+.grade{font-family:'Black Han Sans',sans-serif;font-size:84px;line-height:1;color:var(--acc)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.meter{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:#a9a69f}.meter div{flex:1;height:10px;background:#15181b;border-radius:5px;position:relative}.meter div::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#fff8}.meter i{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:5px}
+.calc{margin:0 0 10px;background:#2c3136;border-radius:12px;padding:8px 10px}.calc summary{cursor:pointer;min-height:32px;font-size:15px}.calc td,.calc th{border-color:#444a50;color:#eceae4}
+.mass svg{width:100%;height:auto;display:block;background:#1a1d20;border-radius:10px}
+.alarm{background:#3a1712;border:2px solid var(--hot);border-radius:12px;padding:10px;margin:10px 0;color:#ffd3c9}
+@media(max-width:480px){.in{grid-template-columns:auto 44px minmax(0,1fr) 44px 72px;gap:6px}.in label{width:4.2em;font-size:14px}}
+.in label small{white-space:nowrap}
+</style>
+<main class="game">
+  <div class="box" id="box">
+    <div class="hud">
+      <span class="big" id="hSt">스테이지 1</span>
+      <span id="hNo">No.0</span>
+      <span class="sp"></span>
+      <span>콤보 <b id="hCombo">0</b></span>
+      <span class="warn" aria-label="감리 지적">지적<i></i><i></i><i></i></span>
+      <span>점수 <b id="hScore">0</b></span>
+    </div>
+    <div class="tbar"><div id="tbar"></div></div>
+    <div class="view" id="view">
+      <svg id="svg" role="img" aria-label="도로 횡단면"></svg>
+      <span class="tag tl" id="tFL"></span>
+      <span class="tag tr" id="tTime"></span>
+      <div class="legend"><span class="c">절토</span><span class="f">성토</span></div>
+    </div>
+    <div class="panel" id="panel"></div>
+  </div>
+</main>
+
+<style>
+.sheet{max-width:720px;margin:0 auto;padding:0 16px 24px}
+.sheet h2{font-size:26px;margin:18px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+th:first-child,td:first-child{text-align:start}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td small{color:var(--mute)}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.empty{color:var(--mute);font-size:14px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rules div{border:2px solid var(--line);border-radius:12px;padding:12px}
+.rules b{display:block;margin-bottom:4px}
+.rules p{margin:0;font-size:15px;color:var(--mute)}
+</style>
+<section class="sheet">
+  <h2>토적표</h2>
+  <div class="scroll"><table>
+    <thead id="th"><tr><th>측점</th><th>절토 A (㎡)</th><th>성토 A (㎡)</th><th>구간 절토 (㎥)</th><th>구간 성토 (㎥)</th></tr></thead>
+    <tbody id="tb"></tbody><tfoot id="tf"></tfoot>
+  </table></div>
+  <p class="empty" id="tEmpty">측점을 하나 풀 때마다 한 줄씩 채워져요. 큰 숫자는 내 입력, 괄호는 정답이에요.</p>
+
+  <h2>규칙</h2>
+  <div class="rules">
+    <div><b>면적 어림</b><p>격자 한 칸은 1m × 1m = 1㎡예요. 도로 폭 10m, 절토 비탈 1:1.0, 성토 비탈 1:1.5로 설계돼 있어요.</p></div>
+    <div><b>평균단면법</b><p>구간 토량 = (A₁ + A₂) ÷ 2 × 20m. 측점 간격은 20m, 1~3스테이지는 No.0~No.6(120m)이에요.</p></div>
+    <div><b>판정</b><p>오차 10% 이내는 정확(콤보), 30% 이내는 양호, 넘으면 감리 지적이에요. 지적 3번이면 설계변경으로 끝나요.</p></div>
+    <div><b>4스테이지 밸런스</b><p>과부족 = 절토 − 성토 ÷ C. 전체 토량 대비 5% 이내면 완벽, 15% 이내면 양호예요. 종점이 목표 ±1m를 벗어나면 바로 지적이에요.</p></div>
+    <div><b>5스테이지 점고법</b><p>격자점 지반고와 계획고의 차(h)에 그 점이 걸친 칸 수(1·2·3·4)를 곱해 더하고, 한 칸 면적(25㎡) ÷ 4를 곱해요. 절토와 성토는 따로 더해요.</p></div>
+    <div><b>토량환산</b><p>성토에 필요한 자연상태 흙 = 성토량 ÷ C. 덤프에 실리는 흙 = 자연상태 × L. 덤프 1대는 흐트러진 상태 10㎥예요.</p></div>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const N=7,SP=20,BASE=50;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const sgn=()=>Math.random()<.5?-1:1;
+const f1=n=>n.toFixed(1);
+const fm=n=>Math.round(n).toLocaleString('ko-KR');
+
+const ST=[
+ {name:'평지 단순 절토',short:'사다리꼴 절토',soil:'풍화토',L:1.25,C:0.90,time:45,min:24,max:80,
+  tip:'평평한 땅을 깎는 단면만 나와요. 사다리꼴 면적 = (윗변 + 아랫변) ÷ 2 × 높이. 아랫변은 도로 폭 10m, 비탈이 1:1이라 윗변은 10 + 2×높이예요.',
+  gen:()=>{const h=Math.round(rnd(1.5,4.2)*2)/2;return{g:()=>0,fl:-h}}},
+ {name:'편절편성',short:'절·성토 혼합',soil:'토사',L:1.25,C:0.90,time:40,min:20,max:60,
+  tip:'비탈진 땅에 도로를 앉혀서 한쪽은 깎고 한쪽은 쌓아요. 절토(주황)와 성토(파랑)를 따로 어림하세요. 성토 비탈은 1:1.5라 더 길게 뻗어요.',
+  gen:()=>{const s=rnd(.25,.42)*sgn();return{g:x=>s*x,fl:rnd(-1.3,1.3)}}},
+ {name:'산지 도로',short:'불규칙 단면',soil:'토사·풍화암',L:1.20,C:0.88,time:36,min:16,max:120,
+  tip:'원지반이 울퉁불퉁하고 깎기·쌓기 양이 커요. 시간이 점점 줄어드니 격자를 큰 덩어리로 묶어서 세세요. 끝나면 유토곡선을 보고 사토·반입을 판단해요.',
+  gen:()=>{const s=rnd(.15,.38)*sgn(),xs=[],ys=[];for(let x=-36;x<=36;x+=4){xs.push(x);ys.push(s*x+rnd(-1.3,1.3))}
+   const g=x=>{const k=Math.min(xs.length-2,Math.max(0,Math.floor((x+36)/4)));return ys[k]+(ys[k+1]-ys[k])*(x-xs[k])/4};
+   return{g,fl:g(0)+rnd(-3.4,3.2)}}},
+ {name:'계획고 밸런스',short:'종단 설계 퍼즐',type:'b',soil:'토사',L:1.25,C:0.90,time:60,min:40,
+  tip:'200m 도로의 종단 계획선을 직접 정해요. 시점(No.0)은 기존 도로에 붙어 있고, No.5에서 경사가 한 번 꺾여요. 전반·후반 경사(최대 ±8%)를 조절해서 성토에 쓰고 남는 흙이 0에 가깝게 맞추세요. 종점은 교차로 접속 표고 ±1m 안에 들어와야 해요. 구간은 3개예요.'},
+ {name:'부지 조성',short:'절성토도 퍼즐',type:'p',soil:'토사',L:1.25,C:0.90,time:60,min:40,
+  tip:'30m × 40m 부지를 위에서 내려다봐요. 5m 격자점마다 지반고가 적혀 있고, 계획고(FL)를 정하면 절토(주황)와 성토(파랑)로 칠해진 절성토도가 바로 그려져요. 점선은 절토와 성토가 갈리는 0선이에요. 토량은 점고법으로 계산해요. 구간 2는 진입도로 높이 ±0.5m 안에 맞춰야 해서 밸런스가 완전히 안 맞을 수 있어요. 이때는 최적안 대비로 판정해요. 구간 3은 2단 부지라 단 차이(옹벽 높이)가 3m를 넘으면 안 돼요.'}
+];
+const TH=document.querySelector('#th').innerHTML;
+const kd=x=>x>=0?'사토':'반입';
+
+function sect(g,fl){
+ const dx=.05;let cut=0,fill=0;const ext={};
+ for(const sd of[-1,1]){
+  for(let k=0;k<100;k++){const h=g((k+.5)*dx*sd)-fl;h>0?cut+=h*dx:fill-=h*dx}
+  const isCut=g(5*sd)-fl>=0;let k=0;
+  while(k<580){const m=5+(k+.5)*dx,d=isCut?fl+(m-5):fl-(m-5)/1.5,h=g(m*sd)-d;if(isCut?h<=0:h>=0)break;isCut?cut+=h*dx:fill-=h*dx;k++}
+  ext[sd]=5+k*dx;
+ }
+ return{cut,fill,xl:ext[-1],xr:ext[1]};
+}
+function des(s,x){const a=Math.abs(x);if(a<=5)return s.fl;const cs=s.g(5*Math.sign(x))-s.fl>=0;return cs?s.fl+(a-5):s.fl-(a-5)/1.5}
+
+let best={};try{best=JSON.parse(localStorage.getItem('tgc-best')||'{}')}catch(e){}
+let cur=0,R=null,timer=null;
+
+function stageNav(){
+ $('#stages').innerHTML=ST.map((s,i)=>`<button data-s="${i}" aria-pressed="${i===cur}"><b>${i+1}. ${s.name}</b><small>${s.short}${best[i]?' · 최고 '+best[i]:''}</small></button>`).join('');
+}
+
+function newRun(i){
+ clearInterval(timer);cur=i;const st=ST[i];window.KBG&&KBG.start(st.name);
+ if(st.type)return newB(st);
+ const secs=[];for(let k=0;k<N;k++){const p=st.gen(),r=sect(p.g,p.fl);secs.push({...r,g:p.g,fl:p.fl,tc:Math.round(r.cut*10)/10,tf:Math.round(r.fill*10)/10})}
+ const mx=Math.max(...secs.map(s=>Math.max(s.tc,s.tf)));
+ R={st,secs,i:0,ans:[],score:0,combo:0,warn:0,max:Math.max(st.max,Math.ceil(mx*1.3/10)*10),state:'intro'};
+ stageNav();hud();draw(false);table();
+ $('#tbar').style.width='100%';$('#tTime').textContent='';
+ $('#panel').innerHTML=`<p class="verdict v-mid">${st.name}</p><p class="note">${st.tip}</p><p class="note">흙: ${st.soil} · L = ${st.L.toFixed(2)} · C = ${st.C.toFixed(2)} · 측점당 ${st.time}초부터 시작해 점점 줄어요.</p><button class="go" data-a="start">시작</button>`;
+}
+
+function hud(){
+ $('#hSt').textContent='스테이지 '+(cur+1);
+ $('#hNo').textContent=R.st.type?`구간 ${R.i+1} / 3`:`No.${R.i} · STA 0+${String(R.i*SP).padStart(3,'0')}`;
+ $('#hCombo').textContent=R.combo;$('#hScore').textContent=fm(R.score);
+ document.querySelectorAll('.warn i').forEach((e,k)=>e.classList.toggle('on',k<R.warn));
+}
+
+function draw(show){
+ const s=R.secs[Math.min(R.i,N-1)],svg=$('#svg');
+ const W=Math.max(13,Math.ceil(Math.max(s.xl,s.xr))+3);
+ let lo=1e9,hi=-1e9;for(let x=-W;x<=W;x+=.5){const y=s.g(x);lo=Math.min(lo,y);hi=Math.max(hi,y)}
+ lo=Math.min(lo,s.fl,des(s,-s.xl),des(s,s.xr));hi=Math.max(hi,s.fl,des(s,-s.xl),des(s,s.xr));
+ lo=Math.floor(lo)-2;hi=Math.ceil(hi)+2;if(hi-lo<10){const m=(10-(hi-lo))/2;lo=Math.floor(lo-m);hi=Math.ceil(hi+m)}
+ svg.setAttribute('viewBox',`${-W} ${-hi} ${2*W} ${hi-lo}`);
+ const P=a=>a.map(([x,y])=>`${x.toFixed(2)},${(-y).toFixed(2)}`).join(' ');
+ let grid='';
+ for(let x=-W;x<=W;x++)grid+=`<line x1="${x}" y1="${-hi}" x2="${x}" y2="${-lo}" stroke="${x%5?'#ffffff12':'#ffffff2e'}"/>`;
+ for(let y=lo;y<=hi;y++)grid+=`<line x1="${-W}" y1="${-y}" x2="${W}" y2="${-y}" stroke="${y%5?'#ffffff12':'#ffffff2e'}"/>`;
+ const earth=[];for(let x=-W;x<=W+.01;x+=.25)earth.push([x,s.g(x)]);
+ const cutT=[],cutB=[],filT=[],filB=[];
+ for(let x=-s.xl;x<=s.xr+.001;x+=.1){const g=s.g(x),d=des(s,x);cutT.push([x,Math.max(g,d)]);cutB.unshift([x,d]);filT.push([x,d]);filB.unshift([x,Math.min(g,d)])}
+ const dl=[[-s.xl,des(s,-s.xl)],[-5,s.fl],[5,s.fl],[s.xr,des(s,s.xr)]];
+ const op=show?.75:.45;
+ svg.innerHTML=`<g vector-effect="non-scaling-stroke">${grid}</g>
+ <polygon points="${P([...earth,[W,lo-5],[-W,lo-5]])}" fill="#5a4632" opacity=".55"/>
+ <polygon points="${P([...cutT,...cutB])}" fill="#ff8a3d" opacity="${op}"/>
+ <polygon points="${P([...filT,...filB])}" fill="#4ab3ff" opacity="${op}"/>
+ <polyline points="${P(earth)}" fill="none" stroke="#d9b98a" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+ <line x1="0" y1="${-hi}" x2="0" y2="${-lo}" stroke="#ffffff55" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+ <polyline points="${P(dl)}" fill="none" stroke="#ffc400" stroke-width="3.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+ svg.querySelectorAll('line').forEach(l=>l.setAttribute('vector-effect','non-scaling-stroke'));
+ $('#tFL').textContent=`FL ${(BASE+s.fl).toFixed(2)} · 격자 1칸 = 1㎡`;
+}
+
+function startStation(){
+ R.state='play';hud();draw(false);
+ const lim=Math.max(R.st.min,R.st.time-R.i*3);
+ $('#panel').innerHTML=['c','f'].map(t=>`<div class="in ${t}"><label for="n${t}">${t==='c'?'절토':'성토'}</label><button data-d="-0.5" data-t="${t}" aria-label="줄이기">−</button><input type="range" id="r${t}" min="0" max="${R.max}" step="0.5" value="0" aria-label="${t==='c'?'절토':'성토'} 면적"><button data-d="0.5" data-t="${t}" aria-label="늘리기">+</button><input type="number" id="n${t}" min="0" max="${R.max}" step="0.5" value="0" inputmode="decimal"></div>`).join('')+`<button class="go" data-a="submit">면적 확정 (㎡)</button>`;
+ const t0=performance.now();clearInterval(timer);
+ timer=setInterval(()=>{const left=lim-(performance.now()-t0)/1000;R.left=Math.max(0,left);
+  const b=$('#tbar');b.style.width=(R.left/lim*100)+'%';b.classList.toggle('low',R.left<6);
+  $('#tTime').textContent=Math.ceil(R.left)+'초';if(left<=0)submit()},100);
+}
+
+function val(t){const v=parseFloat($('#n'+t).value);return isFinite(v)?Math.max(0,v):0}
+
+function submit(){
+ if(R.state!=='play')return;clearInterval(timer);R.state='result';
+ const s=R.secs[R.i],gc=val('c'),gf=val('f');
+ const err=(Math.abs(gc-s.tc)+Math.abs(gf-s.tf))/Math.max(s.tc+s.tf,5);
+ let v,cls,pts=0;
+ if(err<=.10){R.combo++;v='정확!';cls='v-good'}else if(err<=.30){R.combo=0;v='양호';cls='v-mid'}else{R.combo=0;R.warn++;v='감리 지적!';cls='v-bad';const b=$('#box');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+ if(err<=.30)pts=Math.round(Math.max(0,100-err*250)*(1+.1*Math.min(R.combo,5)))+Math.round(R.left||0)*2;
+ R.score+=pts;R.ans.push({c:gc,f:gf,err});
+ hud();draw(true);table();
+ const over=R.warn>=3,last=R.i===N-1;
+ $('#panel').innerHTML=`<p class="verdict ${cls}">${v} <span style="font-size:18px">+${pts}점</span></p>
+ <p class="note">오차 ${Math.round(err*100)}%${R.combo>1?` · ${R.combo}연속 정확`:''}</p>
+ <div class="res"><div><small>절토 (입력 → 정답)</small><b style="color:var(--cut)">${f1(gc)} → ${f1(s.tc)}㎡</b></div><div><small>성토 (입력 → 정답)</small><b style="color:var(--fill)">${f1(gf)} → ${f1(s.tf)}㎡</b></div></div>
+ ${over?`<div class="alarm"><b>설계변경 발생</b><br>감리 지적이 3번 쌓였어요. 토적표를 다시 짜야 해요.</div><button class="go" data-a="retry">다시 도전</button>`
+ :`<button class="go" data-a="${last?'bonus':'next'}">${last?'토량 정리하기':'다음 측점 →'}</button>`}`;
+ if(over){R.state='over'}
+}
+
+function vols(useTrue){
+ const rows=[];let Vc=0,Vf=0;
+ for(let k=0;k<R.ans.length;k++){
+  const a=useTrue?{c:R.secs[k].tc,f:R.secs[k].tf}:R.ans[k];
+  let vc=0,vf=0;if(k>0){const p=useTrue?{c:R.secs[k-1].tc,f:R.secs[k-1].tf}:R.ans[k-1];vc=(p.c+a.c)/2*SP;vf=(p.f+a.f)/2*SP}
+  Vc+=vc;Vf+=vf;rows.push({vc,vf,Vc,Vf});
+ }
+ return{rows,Vc,Vf};
+}
+
+function table(){
+ if(R.st.type){$('#tEmpty').hidden=R.ans.length>0;return tableB()}
+ const me=vols(false),tr=vols(true);
+ $('#tEmpty').hidden=R.ans.length>0;
+ $('#th').innerHTML=TH;$('#tEmpty').textContent='측점을 하나 풀 때마다 한 줄씩 채워져요. 큰 숫자는 내 입력, 괄호는 정답이에요.';
+ $('#tb').innerHTML=R.ans.map((a,k)=>{const s=R.secs[k],m=me.rows[k],t=tr.rows[k];
+  return`<tr><td>No.${k}</td><td>${f1(a.c)} <small>(${f1(s.tc)})</small></td><td>${f1(a.f)} <small>(${f1(s.tf)})</small></td><td>${k?fm(m.vc)+' <small>('+fm(t.vc)+')</small>':'—'}</td><td>${k?fm(m.vf)+' <small>('+fm(t.vf)+')</small>':'—'}</td></tr>`}).join('');
+ $('#tf').innerHTML=R.ans.length>1?`<tr><td>합계</td><td></td><td></td><td>${fm(me.Vc)} <small>(${fm(tr.Vc)})</small></td><td>${fm(me.Vf)} <small>(${fm(tr.Vf)})</small></td></tr>`:'';
+}
+
+function massSvg(C){
+ const pts=v=>{let m=0;return[0,...v.rows.slice(1).map(r=>m+=r.vc-r.vf/C)]};
+ const a=pts(vols(true)),b=pts(vols(false)),all=[...a,...b,0];
+ const lo=Math.min(...all),hi=Math.max(...all),rg=(hi-lo)||1,X=k=>40+k*(540/(N-1)),Y=v=>20+(hi-v)/rg*170;
+ const line=(arr,c,dash)=>`<polyline points="${arr.map((v,k)=>X(k)+','+Y(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="6 5"':''}/>`;
+ return`<svg viewBox="0 0 600 220" role="img" aria-label="유토곡선"><line x1="40" x2="580" y1="${Y(0)}" y2="${Y(0)}" stroke="#ffffff55"/>
+ ${a.map((v,k)=>`<text x="${X(k)}" y="214" fill="#a9a69f" font-size="13" text-anchor="middle">No.${k}</text>`).join('')}
+ ${line(b,'#ffc400',1)}${line(a,'#7bd88f')}
+ <text x="44" y="16" fill="#7bd88f" font-size="14">정답</text><text x="90" y="16" fill="#ffc400" font-size="14">내 산정</text>
+ <text x="576" y="${Y(0)-6}" fill="#a9a69f" font-size="13" text-anchor="end">0 (밸런스)</text></svg>`;
+}
+
+function bonus(){
+ R.state='bonus';const st=R.st,tr=vols(true),me=vols(false);
+ const sur=tr.Vc-tr.Vf/st.C,mySur=me.Vc-me.Vf/st.C;
+ const kind=x=>x>=0?'사토':'반입',n=x=>Math.max(1,Math.ceil(Math.abs(x)/10));
+ const ans=`${kind(sur)} ${n(sur*st.L)}대`;
+ const opts=new Set([ans,`${kind(sur)} ${n(sur)}대`,`${kind(tr.Vc-tr.Vf)} ${n((tr.Vc-tr.Vf)*st.L)}대`,`${kind(tr.Vc-tr.Vf*st.C)} ${n((tr.Vc-tr.Vf*st.C)*st.L)}대`]);
+ let d=2;while(opts.size<4){opts.add(`${kind(sur)} ${n(sur*st.L)+d}대`);d=d>0?-d:-d+3}
+ const list=[...opts].sort(()=>Math.random()-.5);R.bAns=ans;
+ const flip=kind(sur)!==kind(mySur);
+ $('#panel').innerHTML=`<p class="verdict v-mid">토량 정리</p>
+ <div class="res"><div><small>총 절토 (자연상태)</small><b>${fm(tr.Vc)}㎥</b><small>내 산정 ${fm(me.Vc)}㎥</small></div><div><small>총 성토 (다짐상태)</small><b>${fm(tr.Vf)}㎥</b><small>내 산정 ${fm(me.Vf)}㎥</small></div></div>
+ <div class="mass">${massSvg(st.C)}</div>
+ <p class="note" style="margin-top:8px">내 토적표 기준 ${kind(mySur)} ${fm(Math.abs(mySur))}㎥ · 실제 ${kind(sur)} ${fm(Math.abs(sur))}㎥ (자연상태)</p>
+ ${flip?`<div class="alarm"><b>${kind(sur)==='반입'?'현장에서 흙이 모자라요':'현장에 흙이 남아돌아요'}</b><br>내 토적표로는 ${kind(mySur)}인데 실제로는 ${kind(sur)}예요. 운반 계획이 통째로 바뀌는 설계변경감이에요.</div>`:''}
+ <p style="margin:10px 0 0"><b>보너스 문제</b> — 정답 토량 기준으로, 성토에 유용하고 남거나 모자라는 흙을 덤프(1대 = 흐트러진 상태 10㎥)로 옮기려면? (L ${st.L.toFixed(2)}, C ${st.C.toFixed(2)})</p>
+ <div class="choices">${list.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`;
+}
+
+function pick(btn){
+ if(R.state!=='bonus')return;R.state='end';const ok=btn.dataset.o===R.bAns;
+ document.querySelectorAll('.choices button').forEach(b=>{b.disabled=true;if(b.dataset.o===R.bAns)b.classList.add('right')});
+ if(!ok)btn.classList.add('wrong');if(ok)R.score+=300;hud();
+ const avg=R.ans.reduce((a,b)=>a+b.err,0)/N,ratio=R.score/(N*180+300);
+ const gr=ratio>=.75?'S':ratio>=.65?'A':ratio>=.5?'B':ratio>=.35?'C':'D';
+ const order='DCBAS';if(!best[cur]||order.indexOf(gr)>order.indexOf(best[cur])){best[cur]=gr;try{localStorage.setItem('tgc-best',JSON.stringify(best))}catch(e){}}
+ const end=document.createElement('div');
+ end.innerHTML=`<p class="note" style="margin-top:6px">${ok?'정답! +300점':'아쉬워요. 정답은 '+R.bAns+'예요. 자연상태 ÷ C, 실을 때 × L 순서를 확인하세요.'}</p>
+ <div style="display:flex;gap:16px;align-items:center;margin:8px 0 14px"><div class="grade">${gr}</div><div><b style="font-size:20px">${fm(R.score)}점</b><br><span class="note">평균 면적 오차 ${Math.round(avg*100)}% · 감리 지적 ${R.warn}회</span></div></div>
+ <div class="row2"><button class="btn" style="font-size:16px" data-a="retry">다시 하기</button><button class="go" data-a="nextStage">${cur<ST.length-1?'다음 스테이지 →':'처음 스테이지로'}</button></div>`;
+ $('#panel').appendChild(end);window.KBG&&KBG.end(end.querySelector('.row2'),{clear:true,text:ST[cur].name+' '+gr+'등급 · '+fm(R.score)+'점'});stageNav();
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s)return newRun(+b.dataset.s);
+ if(b.dataset.o)return pick(b);
+ if(b.dataset.t){const t=b.dataset.t,r=$('#r'+t),raw=parseFloat($('#n'+t).value)||0,v=Math.round(Math.min(+r.max,Math.max(+r.min,raw+parseFloat(b.dataset.d)))*10)/10;$('#n'+t).value=v;r.value=v;if(R.st.type)live();return}
+ const a=b.dataset.a;
+ const B=!!R.st.type;
+ if(a==='start')B?startRound():startStation();
+ else if(a==='submit')B?submitB():submit();
+ else if(a==='next'){R.i++;B?startRound():startStation()}
+ else if(a==='finishB')finishB();
+ else if(a==='toggleBest'){R.showBest=!R.showBest;drawP(R.showBest);b.textContent=R.showBest?'내 절성토도 보기':'최적 절성토도 보기'}
+ else if(a==='bonus')bonus();
+ else if(a==='retry')newRun(cur);
+ else if(a==='nextStage')newRun((cur+1)%ST.length);
+});
+document.addEventListener('input',e=>{
+ const id=e.target.id;if(!/^[rn][cf12]$/.test(id))return;
+ const t=id[1];$(id[0]==='r'?'#n'+t:'#r'+t).value=e.target.value;if(/[12]/.test(t))live();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&R&&R.state==='play'){e.preventDefault();R.st.type?submitB():submit()}});
+
+// ---- 스테이지 4: 계획고 밸런스 ----
+const NB=3,K=5;
+function flOf(rd,i1,i2){return x=>x<=100?rd.E0+i1*x/100:rd.E0+i1+i2*(x-100)/100}
+function calcB(rd,i1,i2,C){
+ const fl=flOf(rd,i1,i2);let Vc=0,Vf=0,pc=0,pf=0;const mass=[0];
+ for(let k=0;k<=10;k++){const x=k*20,h=rd.g(x)-fl(x),ac=h>0?h*(10+h):0,af=h<0?-h*(10-1.5*h):0;
+  if(k){const vc=(pc+ac)/2*SP,vf=(pf+af)/2*SP;Vc+=vc;Vf+=vf;mass.push(mass[k-1]+vc-vf/C)}pc=ac;pf=af}
+ const end=fl(200);return{Vc,Vf,sur:Vc-Vf/C,end,ok:Math.abs(end-rd.target)<=1.0001,fl,mass,i1,i2};
+}
+function genRound(C){
+ const E0=50,a=rnd(-5,5),b=rnd(-5,5),dz=x=>x<=100?E0+a*x/100:E0+a+b*(x-100)/100;
+ const w=[[rnd(2.2,3.8),rnd(70,120),rnd(0,6.3)],[rnd(1,2),rnd(28,48),rnd(0,6.3)],[rnd(.4,.9),rnd(12,18),rnd(0,6.3)]];
+ const n=x=>w.reduce((s,[A,L,p])=>s+A*Math.sin(2*Math.PI*x/L+p),0),n0=n(0);
+ const rd={E0,target:Math.round(dz(200)*10)/10,g:x=>dz(x)+n(x)-n0*(1-x/200)};
+ let best=null;
+ for(let p=-80;p<=80;p++)for(let q=-80;q<=80;q++){const i1=p/10,i2=q/10;if(Math.abs(E0+i1+i2-rd.target)>1)continue;const c=calcB(rd,i1,i2,C);
+  if(!best||Math.abs(c.sur)<Math.abs(best.sur)-.5||(Math.abs(c.sur)<Math.abs(best.sur)+.5&&c.Vc+c.Vf<best.Vc+best.Vf))best=c}
+ rd.best=best;
+ let lo=Math.min(E0,rd.target-1),hi=Math.max(E0,rd.target+1);
+ for(let x=0;x<=200;x+=2){const y=rd.g(x),z=best.fl(x);lo=Math.min(lo,y,z);hi=Math.max(hi,y,z)}
+ rd.lo=Math.floor(lo-3);rd.hi=Math.ceil(hi+3);return rd;
+}
+function newB(st){
+ if(st.type==='p')return newP(st);
+ R={st,rounds:Array.from({length:NB},()=>genRound(st.C)),i:0,ans:[],score:0,combo:0,warn:0,state:'intro'};
+ R.cur=calcB(R.rounds[0],0,0,st.C);
+ stageNav();hud();drawB(false);table();
+ $('#tbar').style.width='100%';$('#tTime').textContent='';
+ $('#panel').innerHTML=`<p class="verdict v-mid">${st.name}</p><p class="note">${st.tip}</p><p class="note">흙: ${st.soil} · C = ${st.C.toFixed(2)} · 구간당 ${st.time}초부터 시작해 10초씩 줄어요. 단면은 도로 폭 10m, 비탈 1:1.0 / 1:1.5로 계산해요.</p><button class="go" data-a="start">시작</button>`;
+}
+function drawB(show){
+ const rd=R.rounds[Math.min(R.i,NB-1)],c=R.cur,svg=$('#svg'),Y=y=>(-(y-rd.lo)*K).toFixed(2),H=(rd.hi-rd.lo)*K;
+ svg.setAttribute('viewBox',`-10 ${-H} 222 ${H+12}`);
+ const P=a=>a.map(([x,y])=>`${x.toFixed(1)},${Y(y)}`).join(' ');
+ let grid='';for(let k=0;k<=10;k++)grid+=`<line x1="${k*20}" x2="${k*20}" y1="${-H}" y2="0" stroke="${k%5?'#ffffff14':'#ffffff30'}"/>`+(k%2?'':`<text x="${k*20}" y="9" fill="#a9a69f" font-size="6" text-anchor="middle">No.${k}</text>`);
+ for(let y=Math.ceil(rd.lo);y<=rd.hi;y++)grid+=`<line x1="-10" x2="212" y1="${Y(y)}" y2="${Y(y)}" stroke="${y%5?'#ffffff0c':'#ffffff22'}"/>`;
+ const gl=[],ct=[],cb=[],ft=[],fb=[];
+ for(let x=0;x<=200;x+=1){const g=rd.g(x),f=c.fl(x);gl.push([x,g]);ct.push([x,Math.max(g,f)]);cb.unshift([x,f]);ft.push([x,f]);fb.unshift([x,Math.min(g,f)])}
+ const fl=[[0,c.fl(0)],[100,c.fl(100)],[200,c.fl(200)]],bf=rd.best.fl;
+ svg.innerHTML=`${grid}
+ <polygon points="${P([[-10,rd.g(0)],...gl,[212,rd.g(200)],[212,rd.lo-9],[-10,rd.lo-9]])}" fill="#5a4632" opacity=".55"/>
+ <polygon points="${P([...ct,...cb])}" fill="#ff8a3d" opacity=".55"/><polygon points="${P([...ft,...fb])}" fill="#4ab3ff" opacity=".55"/>
+ <polyline points="${P(gl)}" fill="none" stroke="#d9b98a" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+ <rect x="196" y="${Y(rd.target+1)}" width="8" height="${2*K}" fill="#7bd88f" opacity=".35"/><line x1="194" x2="206" y1="${Y(rd.target)}" y2="${Y(rd.target)}" stroke="#7bd88f" stroke-width="2" vector-effect="non-scaling-stroke"/>
+ ${show?`<polyline points="${P([[0,bf(0)],[100,bf(100)],[200,bf(200)]])}" fill="none" stroke="#7bd88f" stroke-width="2.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>`:''}
+ <polyline points="${P(fl)}" fill="none" stroke="#ffc400" stroke-width="3.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+ <circle cx="0" cy="${Y(rd.E0)}" r="2.2" fill="#ffc400"/><circle cx="100" cy="${Y(c.fl(100))}" r="2.2" fill="#ffc400"/>`;
+ $('#tFL').textContent=`세로 ${K}배 과장 · 시점 EL ${rd.E0.toFixed(2)} · 종점 목표 ${rd.target.toFixed(2)}±1`;
+}
+function vb(t){const v=parseFloat($('#n'+t).value);return isFinite(v)?Math.min(8,Math.max(-8,v)):0}
+function live(){
+ if(R.st.type==='p')return liveP();
+ const rd=R.rounds[R.i];R.cur=calcB(rd,vb('1'),vb('2'),R.st.C);const c=R.cur,tot=c.Vc+c.Vf/R.st.C+1,pct=Math.max(-1,Math.min(1,c.sur/tot))*50;
+ drawB(false);
+ $('#live').innerHTML=`<div><small>절토 / 성토</small><b>${fm(c.Vc)} / ${fm(c.Vf)}㎥</b></div><div><small>${kd(c.sur)} (자연상태)</small><b style="color:${Math.abs(c.sur)/tot<=.05?'var(--ok)':'var(--acc)'}">${fm(Math.abs(c.sur))}㎥</b></div>
+ <div style="grid-column:1/-1"><small>종점 EL ${c.end.toFixed(2)} (목표 ${rd.target.toFixed(2)}±1)</small><b style="color:${c.ok?'var(--ok)':'var(--hot)'}">${c.ok?'교차로 접속 OK':'접속 불량 — '+(c.end>rd.target?'너무 높아요':'너무 낮아요')}</b>
+ <div class="meter"><span>반입</span><div><i style="left:${Math.min(50,50+pct)}%;width:${Math.abs(pct)}%"></i></div><span>사토</span></div></div>`;
+}
+function startRound(){
+ if(R.st.type==='p')return startPad();
+ R.state='play';hud();
+ const lim=Math.max(R.st.min,R.st.time-R.i*10);
+ $('#panel').innerHTML=[['1','전반 i₁','No.0~5'],['2','후반 i₂','No.5~10']].map(([t,l,s])=>`<div class="in"><label for="n${t}">${l}<small style="display:block;font-weight:400;color:#a9a69f;font-size:13px">${s}</small></label><button data-d="-0.1" data-t="${t}" aria-label="경사 낮추기">−</button><input type="range" id="r${t}" min="-8" max="8" step="0.1" value="0" aria-label="${l} 경사 %"><button data-d="0.1" data-t="${t}" aria-label="경사 높이기">+</button><input type="number" id="n${t}" min="-8" max="8" step="0.1" value="0" inputmode="decimal"></div>`).join('')+`<div class="res" id="live"></div><button class="go" data-a="submit">계획고 확정 (경사 %)</button>`;
+ live();
+ const t0=performance.now();clearInterval(timer);
+ timer=setInterval(()=>{const left=lim-(performance.now()-t0)/1000;R.left=Math.max(0,left);
+  const b=$('#tbar');b.style.width=(R.left/lim*100)+'%';b.classList.toggle('low',R.left<8);
+  $('#tTime').textContent=Math.ceil(R.left)+'초';if(left<=0)submitB()},100);
+}
+function submitB(){
+ if(R.st.type==='p')return submitP();
+ if(R.state!=='play')return;clearInterval(timer);R.state='result';live();
+ const rd=R.rounds[R.i],c=R.cur,b=rd.best,C=R.st.C,r=Math.abs(c.sur)/Math.max(c.Vc+c.Vf/C,300);
+ let v,cls,pts=0;
+ if(!c.ok){R.warn++;R.combo=0;v='접속 불량!';cls='v-bad'}
+ else if(r<=.05){R.combo++;v='밸런스 완벽!';cls='v-good'}else if(r<=.15){R.combo=0;v='양호';cls='v-mid'}else{R.combo=0;R.warn++;v='감리 지적!';cls='v-bad'}
+ if(cls==='v-bad'){const bx=$('#box');bx.classList.remove('shake');void bx.offsetWidth;bx.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+ else pts=Math.round(Math.max(0,100-r*400)*(1+.1*Math.min(R.combo,5)))+Math.round(R.left||0);
+ R.score+=pts;R.ans.push({c,b,v});
+ hud();drawB(true);table();
+ const over=R.warn>=3,last=R.i===NB-1;
+ $('#panel').innerHTML=`<p class="verdict ${cls}">${v} <span style="font-size:18px">+${pts}점</span></p>
+ <p class="note">${c.ok?`과부족 비율 ${Math.round(r*100)}%`:`종점 EL ${c.end.toFixed(2)} — 목표 ${rd.target.toFixed(2)}±1을 벗어났어요`}${R.combo>1?` · ${R.combo}연속 완벽`:''}</p>
+ <div class="res"><div><small>내 계획 (i₁ ${c.i1.toFixed(1)}% / i₂ ${c.i2.toFixed(1)}%)</small><b>${kd(c.sur)} ${fm(Math.abs(c.sur))}㎥</b></div><div><small>최적 (i₁ ${b.i1.toFixed(1)}% / i₂ ${b.i2.toFixed(1)}%)</small><b style="color:var(--ok)">${kd(b.sur)} ${fm(Math.abs(b.sur))}㎥</b></div></div>
+ <p class="note">초록 점선이 최적 계획선이에요. 절토 ${fm(b.Vc)}㎥ · 성토 ${fm(b.Vf)}㎥로 맞출 수 있었어요.</p>
+ ${over?`<div class="alarm"><b>설계변경 발생</b><br>감리 지적이 3번 쌓였어요. 종단을 다시 짜야 해요.</div><button class="go" data-a="retry">다시 도전</button>`
+ :`<button class="go" data-a="${last?'finishB':'next'}">${last?'결과 보기':'다음 구간 →'}</button>`}`;
+ if(over)R.state='over';
+}
+function tableB(){
+ if(R.st.type==='p')return tableP();
+ $('#th').innerHTML='<tr><th>구간</th><th>경사 i₁ / i₂ (%)</th><th>절토 (㎥)</th><th>성토 (㎥)</th><th>과부족 (㎥)</th></tr>';
+ $('#tEmpty').textContent='구간을 하나 끝낼 때마다 한 줄씩 채워져요. 괄호는 최적 계획 값이에요.';
+ $('#tb').innerHTML=R.ans.map((a,k)=>`<tr><td>구간 ${k+1}</td><td>${a.c.i1.toFixed(1)} / ${a.c.i2.toFixed(1)} <small>(${a.b.i1.toFixed(1)} / ${a.b.i2.toFixed(1)})</small></td><td>${fm(a.c.Vc)} <small>(${fm(a.b.Vc)})</small></td><td>${fm(a.c.Vf)} <small>(${fm(a.b.Vf)})</small></td><td>${kd(a.c.sur)} ${fm(Math.abs(a.c.sur))} <small>(${fm(Math.abs(a.b.sur))})</small></td></tr>`).join('');
+ $('#tf').innerHTML='';
+}
+function finishB(){
+ R.state='end';$('#tTime').textContent='';const ratio=R.score/(NB*170);
+ const gr=ratio>=.75?'S':ratio>=.6?'A':ratio>=.45?'B':ratio>=.3?'C':'D';
+ const order='DCBAS';if(!best[cur]||order.indexOf(gr)>order.indexOf(best[cur])){best[cur]=gr;try{localStorage.setItem('tgc-best',JSON.stringify(best))}catch(e){}}
+ $('#panel').innerHTML=`<p class="verdict v-mid">${R.st.type==='p'?'부지 조성 완료':'종단 설계 완료'}</p>
+ <div style="display:flex;gap:16px;align-items:center;margin:8px 0 14px"><div class="grade">${gr}</div><div><b style="font-size:20px">${fm(R.score)}점</b><br><span class="note">감리 지적 ${R.warn}회 · 완벽 밸런스 ${R.ans.filter(a=>a.v==='밸런스 완벽!').length}구간</span></div></div>
+ <div class="row2"><button class="btn" style="font-size:16px" data-a="retry">다시 하기</button><button class="go" data-a="nextStage">처음 스테이지로</button></div>`;
+ window.KBG&&KBG.end($('#panel').querySelector('.row2'),{clear:true,text:ST[cur].name+' '+gr+'등급 · '+fm(R.score)+'점'});
+ stageNav();
+}
+
+// ---- 스테이지 5: 부지 조성 (점고법 · 절성토도) ----
+const GX=6,GY=8,GS=5,ACELL=25;
+const r1=v=>Math.round(v*10)/10;
+function padsOf(rd){return rd.kind===3?[{j0:0,j1:4,n:'하단'},{j0:4,j1:8,n:'상단'}]:[{j0:0,j1:GY,n:''}]}
+function calcP(rd,fls,C){
+ let Vc=0,Vf=0;const tb={1:[0,0,0],2:[0,0,0],3:[0,0,0],4:[0,0,0]};
+ padsOf(rd).forEach((pd,k)=>{const fl=fls[k];
+  for(let j=pd.j0;j<=pd.j1;j++)for(let i=0;i<=GX;i++){
+   const w=(i>0&&i<GX?2:1)*(j>pd.j0&&j<pd.j1?2:1);const h=rd.z[j][i]-fl;
+   tb[w][0]++;if(h>0)tb[w][1]+=h;else tb[w][2]-=h}
+ });
+ for(const w in tb){Vc+=w*tb[w][1]*ACELL/4;Vf+=w*tb[w][2]*ACELL/4}
+ let ok=true,why='';
+ if(rd.kind===2&&Math.abs(fls[0]-rd.road)>.5001){ok=false;why='진입도로 접속 불량'}
+ if(rd.kind===3&&Math.abs(fls[1]-fls[0])>3.0001){ok=false;why='옹벽 과다 (단차 3m 초과)'}
+ return{Vc,Vf,sur:Vc-Vf/C,fls:fls.slice(),ok,why,tb};
+}
+function genPad(kind,C){
+ const base=r1(rnd(42,62)),gx=rnd(-.1,.1),gy=(kind===3?rnd(.14,.22):rnd(.04,.14))*sgn();
+ const w=[[rnd(.8,1.6),rnd(.15,.3),rnd(.1,.25),rnd(0,6.3)],[rnd(.4,.9),rnd(.3,.6),rnd(.3,.6),rnd(0,6.3)]];
+ const z=[];for(let j=0;j<=GY;j++){z.push([]);for(let i=0;i<=GX;i++){const x=i*GS,y=j*GS;
+  z[j].push(r1(base+gx*x+gy*y+w.reduce((s,[A,a,b,p])=>s+A*Math.sin(a*x+b*y+p),0)))}}
+ const all=z.flat(),rd={kind,z,lo:Math.floor(Math.min(...all))-1,hi:Math.ceil(Math.max(...all))+1};
+ const range=[];for(let v=rd.lo*10;v<=rd.hi*10;v++)range.push(v/10);
+ const better=(c,b)=>!b||Math.abs(c.sur)<Math.abs(b.sur)-.5||(Math.abs(c.sur)<Math.abs(b.sur)+.5&&c.Vc+c.Vf<b.Vc+b.Vf);
+ let best=null;
+ if(kind===3){for(const a of range)for(const b of range){if(Math.abs(a-b)>3)continue;const c=calcP(rd,[a,b],C);if(better(c,best))best=c}}
+ else{for(const a of range){const c=calcP(rd,[a],C);if(better(c,best))best=c}
+  if(kind===2){rd.road=r1(best.fls[0]+rnd(.9,1.6)*sgn());best=null;
+   for(const a of range){if(Math.abs(a-rd.road)>.5)continue;const c=calcP(rd,[a],C);if(better(c,best))best=c}}}
+ rd.best=best;return rd;
+}
+function newP(st){
+ R={st,rounds:[1,2,3].map(k=>genPad(k,st.C)),i:0,ans:[],score:0,combo:0,warn:0,state:'intro'};
+ const rd=R.rounds[0];R.cur=calcP(rd,[rd.lo+1],st.C);
+ stageNav();hud();drawP(false);table();
+ $('#tbar').style.width='100%';$('#tTime').textContent='';
+ $('#panel').innerHTML=`<p class="verdict v-mid">${st.name}</p><p class="note">${st.tip}</p><p class="note">흙: ${st.soil} · C = ${st.C.toFixed(2)} · 구간당 ${st.time}초부터 시작해 10초씩 줄어요. 부지 경계 비탈면 토량은 빼고 계산해요.</p><button class="go" data-a="start">시작</button>`;
+}
+function drawP(useBest){
+ const rd=R.rounds[Math.min(R.i,2)],c=useBest?rd.best:R.cur,svg=$('#svg'),W=GX*GS,H=GY*GS,Y=y=>H-y;
+ const pads=padsOf(rd),road=rd.kind===2;
+ svg.setAttribute('viewBox',`-3 -7 ${W+6} ${H+(road?15:10)}`);
+ let o='';
+ pads.forEach((pd,k)=>{const fl=c.fls[k];
+  for(let j=pd.j0;j<pd.j1;j++)for(let i=0;i<GX;i++){
+   const h=(rd.z[j][i]+rd.z[j][i+1]+rd.z[j+1][i]+rd.z[j+1][i+1])/4-fl,a=(.12+.7*Math.min(1,Math.abs(h)/3)).toFixed(2);
+   o+=`<rect x="${i*GS}" y="${Y((j+1)*GS)}" width="${GS}" height="${GS}" fill="${h>0?'#ff8a3d':'#4ab3ff'}" fill-opacity="${a}"/>`}
+  // 0선 (marching squares)
+  for(let j=pd.j0;j<pd.j1;j++)for(let i=0;i<GX;i++){
+   const P=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>[a*GS,b*GS,rd.z[b][a]-fl]),pts=[];
+   for(let e=0;e<4;e++){const[p,q]=[P[e],P[(e+1)%4]];if((p[2]>0)!==(q[2]>0)){const t=p[2]/(p[2]-q[2]);pts.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}
+   for(let m=0;m+1<pts.length;m+=2)o+=`<line x1="${pts[m][0].toFixed(2)}" y1="${Y(pts[m][1]).toFixed(2)}" x2="${pts[m+1][0].toFixed(2)}" y2="${Y(pts[m+1][1]).toFixed(2)}" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`}
+ });
+ for(let i=0;i<=GX;i++)o+=`<line x1="${i*GS}" x2="${i*GS}" y1="0" y2="${H}" stroke="#ffffff30" vector-effect="non-scaling-stroke"/>`;
+ for(let j=0;j<=GY;j++)o+=`<line x1="0" x2="${W}" y1="${Y(j*GS)}" y2="${Y(j*GS)}" stroke="#ffffff30" vector-effect="non-scaling-stroke"/>`;
+ o+=`<rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#ffc400" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+ for(let j=0;j<=GY;j++)for(let i=0;i<=GX;i++){const x=i*GS,y=Y(j*GS);
+  o+=`<circle cx="${x}" cy="${y}" r=".35" fill="#eceae4"/><text x="${x+.5}" y="${y-.5}" font-size="1.35" fill="#eceae4" stroke="#1a1d20" stroke-width=".35" paint-order="stroke">${rd.z[j][i].toFixed(1)}</text>`}
+ pads.forEach((pd,k)=>{const cy=Y((pd.j0+pd.j1)/2*GS);
+  o+=`<text x="${W/2}" y="${cy+.8}" font-size="2.3" font-weight="700" text-anchor="middle" fill="#ffc400" stroke="#1a1d20" stroke-width=".5" paint-order="stroke">${pd.n?pd.n+' ':''}FL ${c.fls[k].toFixed(1)}</text>`});
+ if(rd.kind===3){const d=Math.abs(c.fls[1]-c.fls[0]);o+=`<line x1="0" x2="${W}" y1="${Y(20)}" y2="${Y(20)}" stroke="${d>3?'#ff4d2e':'#eceae4'}" stroke-width="5" vector-effect="non-scaling-stroke"/><text x="${W}" y="${Y(20)-1}" font-size="1.6" text-anchor="end" fill="${d>3?'#ff4d2e':'#eceae4'}" stroke="#1a1d20" stroke-width=".4" paint-order="stroke">옹벽 h ${d.toFixed(1)}m</text>`}
+ if(road)o+=`<rect x="-3" y="${H+2}" width="${W+6}" height="6" fill="#4b5056"/><line x1="-3" x2="${W+3}" y1="${H+5}" y2="${H+5}" stroke="#ffc400" stroke-dasharray="2 1.5" stroke-width="1.5" vector-effect="non-scaling-stroke"/><text x="${W/2}" y="${H+4.4}" font-size="1.6" text-anchor="middle" fill="#fff" stroke="#4b5056" stroke-width=".5" paint-order="stroke">진입도로 EL ${rd.road.toFixed(1)} (±0.5m 접속)</text>`;
+ svg.innerHTML=o;
+ $('#tFL').textContent=`${useBest?'최적안 · ':''}격자 5m · 1칸 25㎡ · 점고법`;
+}
+function vp(t){const r=$('#r'+t),v=parseFloat($('#n'+t).value);return isFinite(v)?Math.min(+r.max,Math.max(+r.min,v)):+r.min}
+function liveP(){
+ const rd=R.rounds[R.i],C=R.st.C;R.cur=calcP(rd,rd.kind===3?[vp('1'),vp('2')]:[vp('1')],C);
+ const c=R.cur,tot=c.Vc+c.Vf/C+1,pct=Math.max(-1,Math.min(1,c.sur/tot))*50,ex=(Math.abs(c.sur)-Math.abs(rd.best.sur))/tot;drawP(false);
+ const cond=rd.kind===2?`진입도로 EL ${rd.road.toFixed(1)} · 차이 ${Math.abs(c.fls[0]-rd.road).toFixed(1)}m`:rd.kind===3?`단차(옹벽 높이) ${Math.abs(c.fls[1]-c.fls[0]).toFixed(1)}m · 3m 이하`:'조건 없음 — 밸런스만 맞추세요';
+ $('#live').innerHTML=`<div><small>절토 / 성토</small><b>${fm(c.Vc)} / ${fm(c.Vf)}㎥</b></div><div><small>${kd(c.sur)} (자연상태)</small><b style="color:${ex<=.05?'var(--ok)':'var(--acc)'}">${fm(Math.abs(c.sur))}㎥</b></div>
+ <div style="grid-column:1/-1"><small>${cond}</small><b style="color:${c.ok?'var(--ok)':'var(--hot)'}">${c.ok?'설계 조건 OK':c.why}</b>
+ <div class="meter"><span>반입</span><div><i style="left:${Math.min(50,50+pct)}%;width:${Math.abs(pct)}%"></i></div><span>사토</span></div></div>`;
+}
+function startPad(){
+ R.state='play';R.showBest=false;hud();
+ const rd=R.rounds[R.i],lim=Math.max(R.st.min,R.st.time-R.i*10);
+ const ids=rd.kind===3?[['1','하단','FL 앞 20m'],['2','상단','FL 뒤 20m']]:[['1','FL','부지 전체']];
+ $('#panel').innerHTML=ids.map(([t,l,s])=>`<div class="in"><label for="n${t}">${l}<small style="display:block;font-weight:400;color:#a9a69f;font-size:13px">${s}</small></label><button data-d="-0.1" data-t="${t}" aria-label="계획고 낮추기">−</button><input type="range" id="r${t}" min="${rd.lo}" max="${rd.hi}" step="0.1" value="${rd.lo+1}" aria-label="${l}"><button data-d="0.1" data-t="${t}" aria-label="계획고 높이기">+</button><input type="number" id="n${t}" min="${rd.lo}" max="${rd.hi}" step="0.1" value="${rd.lo+1}" inputmode="decimal"></div>`).join('')+`<div class="res" id="live"></div><button class="go" data-a="submit">계획고 확정</button>`;
+ liveP();
+ const t0=performance.now();clearInterval(timer);
+ timer=setInterval(()=>{const left=lim-(performance.now()-t0)/1000;R.left=Math.max(0,left);
+  const b=$('#tbar');b.style.width=(R.left/lim*100)+'%';b.classList.toggle('low',R.left<8);
+  $('#tTime').textContent=Math.ceil(R.left)+'초';if(left<=0)submitP()},100);
+}
+function submitP(){
+ if(R.state!=='play')return;clearInterval(timer);R.state='result';liveP();
+ const rd=R.rounds[R.i],c=R.cur,b=rd.best,C=R.st.C,r=Math.max(0,Math.abs(c.sur)-Math.abs(b.sur))/Math.max(c.Vc+c.Vf/C,300);
+ let v,cls,pts=0;
+ if(!c.ok){R.warn++;R.combo=0;v=rd.kind===2?'접속 불량!':'옹벽 과다!';cls='v-bad'}
+ else if(r<=.05){R.combo++;v='밸런스 완벽!';cls='v-good'}else if(r<=.15){R.combo=0;v='양호';cls='v-mid'}else{R.combo=0;R.warn++;v='감리 지적!';cls='v-bad'}
+ if(cls==='v-bad'){const bx=$('#box');bx.classList.remove('shake');void bx.offsetWidth;bx.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+ else pts=Math.round(Math.max(0,100-r*400)*(1+.1*Math.min(R.combo,5)))+Math.round(R.left||0);
+ R.score+=pts;R.ans.push({c,b,v});hud();drawP(false);table();
+ const over=R.warn>=3,last=R.i===2,F=x=>x.fls.map(f=>f.toFixed(1)).join(' / ');
+ const tbl=[1,2,3,4].map(w=>`<tr><td>${w}</td><td>${c.tb[w][0]}</td><td>${f1(c.tb[w][1])}</td><td>${f1(c.tb[w][2])}</td></tr>`).join('');
+ $('#panel').innerHTML=`<p class="verdict ${cls}">${v} <span style="font-size:18px">+${pts}점</span></p>
+ <p class="note">${c.ok?`최적안 대비 추가 과부족 ${Math.round(r*100)}%`:c.why}${Math.abs(b.sur)/Math.max(b.Vc+b.Vf/C,300)>.05?` · 이 조건에선 최적안도 ${kd(b.sur)} ${fm(Math.abs(b.sur))}㎥가 남아요`:''}${R.combo>1?` · ${R.combo}연속 완벽`:''}</p>
+ <div class="res"><div><small>내 계획 FL ${F(c)}</small><b>${kd(c.sur)} ${fm(Math.abs(c.sur))}㎥</b><small>절토 ${fm(c.Vc)} · 성토 ${fm(c.Vf)}</small></div><div><small>최적 FL ${F(b)}</small><b style="color:var(--ok)">${kd(b.sur)} ${fm(Math.abs(b.sur))}㎥</b><small>절토 ${fm(b.Vc)} · 성토 ${fm(b.Vf)}</small></div></div>
+ <details class="calc"><summary>내 점고법 계산표 보기</summary><table><thead><tr><th>가중치</th><th>점 수</th><th>Σh 절토</th><th>Σh 성토</th></tr></thead><tbody>${tbl}</tbody></table><p class="note">절토 = 25 ÷ 4 × Σ(가중치 × Σh) = ${fm(c.Vc)}㎥ · 성토 = ${fm(c.Vf)}㎥</p></details>
+ <button class="btn" style="width:100%;font-size:16px;margin-bottom:8px" data-a="toggleBest">최적 절성토도 보기</button>
+ ${over?`<div class="alarm"><b>설계변경 발생</b><br>감리 지적이 3번 쌓였어요. 부지 계획을 다시 짜야 해요.</div><button class="go" data-a="retry">다시 도전</button>`
+ :`<button class="go" data-a="${last?'finishB':'next'}">${last?'결과 보기':'다음 구간 →'}</button>`}`;
+ if(over)R.state='over';
+}
+function tableP(){
+ $('#th').innerHTML='<tr><th>구간</th><th>계획고 FL</th><th>절토 (㎥)</th><th>성토 (㎥)</th><th>과부족 (㎥)</th></tr>';
+ $('#tEmpty').textContent='구간을 하나 끝낼 때마다 한 줄씩 채워져요. 괄호는 최적 계획 값이에요.';
+ const F=x=>x.fls.map(f=>f.toFixed(1)).join(' / ');
+ $('#tb').innerHTML=R.ans.map((a,k)=>`<tr><td>구간 ${k+1}</td><td>${F(a.c)} <small>(${F(a.b)})</small></td><td>${fm(a.c.Vc)} <small>(${fm(a.b.Vc)})</small></td><td>${fm(a.c.Vf)} <small>(${fm(a.b.Vf)})</small></td><td>${kd(a.c.sur)} ${fm(Math.abs(a.c.sur))} <small>(${fm(Math.abs(a.b.sur))})</small></td></tr>`).join('');
+ $('#tf').innerHTML='';
+}
+
+newRun(0);
+}
+</script>
+<section class="kbg-info">
+  <h2>토공량 산정이란 무엇인가요</h2>
+  <p>토공량 산정은 도로나 부지를 만들 때 깎아낼 흙(절토)과 채울 흙(성토)의 양을 계산하는 작업입니다. 일정 간격의 횡단면에서 절토·성토 면적을 구하고, 이웃한 두 단면의 평균 면적에 거리를 곱하는 평균단면법으로 부피를 구하는 방법이 널리 쓰입니다.</p>
+  <p>흙은 파내면 부풀고(L), 다지면 줄어들기(C) 때문에 운반할 덤프트럭 대수는 이 변화율을 반영해 계산합니다. 남는 흙(사토)이나 모자란 흙(반입)은 운반비가 되므로, 설계 단계에서 계획고를 조정해 절토와 성토가 균형을 이루도록 하는 것이 중요합니다.</p>
+  <p>이 게임의 수치와 규칙은 이해를 돕기 위해 단순화한 것입니다.</p>
+  <a class="kbg-more" href="/games/">다른 게임도 해 보기 &rarr;</a>
+</section>
+<script src="share.js" data-game="토공량 산정 챌린지"></script>
+</body>
+</html>

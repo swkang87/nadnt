@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교량 건설 챌린지 | 나든기술</title>
+<meta name="description" content="현장 조건에 맞는 교량 형식을 골라 트럭을 건너게 하는 교량 설계 게임.">
+<link rel="canonical" href="https://nadnt.com/games/bridge.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나든기술">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://nadnt.com/games/bridge.html">
+<meta property="og:title" content="교량 건설 챌린지">
+<meta property="og:description" content="현장 조건에 맞는 교량 형식을 골라 트럭을 건너게 하는 교량 설계 게임.">
+<meta property="og:image" content="https://nadnt.com/games/og/bridge.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="games.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f3,#101417);--card:light-dark(#fff,#1a2025);--ink:light-dark(#111518,#eef2f4);--mute:light-dark(#5b666e,#9aa6ae);--line:light-dark(#d3d9dd,#2c353c);--steel:#1c2226;--acc:#ffc400;--comp:#1e6fd9;--ten:#e5383b;--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Black Han Sans","Gothic A1",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="kbg-bar">
+  <a class="kbg-home" href="/"><img src="/logo.svg" alt=""><span>나든기술</span></a>
+  <a class="kbg-back" href="/games/">게임 목록</a>
+</nav>
+<style>
+header{background:var(--steel);color:#fff;border-bottom:6px solid var(--acc)}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:10px}
+header h1{font-size:clamp(26px,5vw,38px)}
+header h1 b{color:var(--acc);font-weight:400}
+header .sub{color:#b9c3ca;font-size:14px;flex:1 1 200px}
+#homeBtn{background:transparent;border:1px solid #4b565e;border-radius:8px;padding:8px 14px;min-height:44px;color:#fff}
+</style>
+<header><div class="wrap"><h1>교량 <b>건설</b> 챌린지</h1><span class="sub">현장에 맞는 다리 형식을 골라 트럭을 건너보내세요</span><button id="homeBtn" hidden>현장 목록</button></div></header>
+
+<style>
+#menu{padding-block:20px 40px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center;margin-bottom:22px}
+.hero svg{width:100%;height:auto;display:block;border-radius:14px}
+.hero p{margin:0 0 10px;font-size:17px}
+.hero h2{font-size:clamp(30px,5vw,46px);margin-bottom:12px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.stg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:76px}
+.stg:hover{border-color:var(--acc)}
+.stg .no{font-family:"Black Han Sans";font-size:30px;color:var(--mute);width:34px}
+.stg b{display:block;font-size:17px}
+.stg small{color:var(--mute);font-size:13px}
+.gr{font-family:"Black Han Sans";font-size:28px;width:40px;text-align:center}
+.gS{color:#e0a800}.gA{color:var(--ok)}.gB{color:var(--comp)}.gC{color:var(--mute)}.gD{color:var(--ten)}
+.types{margin-top:28px}
+.types h2{font-size:26px;margin-bottom:12px}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.tlist div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.tlist b{font-size:16px}
+</style>
+<main id="menu" class="wrap">
+<div class="hero">
+<svg viewBox="0 0 600 300" role="img" aria-label="바다를 건너는 현수교와 사장교 그림">
+<rect width="600" height="300" fill="#8fd0f0"/><circle cx="500" cy="60" r="28" fill="#fff3b0"/>
+<path d="M0 190 Q120 150 230 185 T600 175 V300 H0Z" fill="#6fa6c7"/>
+<rect y="215" width="600" height="85" fill="#2a78b8"/>
+<g stroke="#1c2226" stroke-width="6"><line x1="150" y1="60" x2="150" y2="250"/><line x1="450" y1="60" x2="450" y2="250"/></g>
+<path d="M10 200 Q80 140 150 62 Q300 205 450 62 Q520 140 590 200" fill="none" stroke="#e5383b" stroke-width="4"/>
+<g stroke="#e5383b" stroke-width="1.5" id="hg"></g>
+<rect x="0" y="196" width="600" height="9" fill="#38434a"/>
+<rect x="250" y="184" width="34" height="13" rx="2" fill="#ffc400"/><circle cx="258" cy="198" r="4" fill="#111"/><circle cx="277" cy="198" r="4" fill="#111"/>
+<path d="M330 245 h80 l-10 16 h-62z" fill="#fff"/><rect x="350" y="232" width="30" height="13" fill="#fff"/>
+</svg>
+<div><h2>여섯 현장, 여섯 다리</h2><p>소하천부터 해협까지, 현장마다 경간·지반·항로 조건이 달라요. 교량 형식마다 힘이 흐르는 방식과 맞는 경간이 다르니, 조건을 읽고 가장 경제적인 형식을 찾아보세요.</p><p style="color:var(--mute);font-size:14px">재하 시험 때 <b style="color:var(--comp)">파랑은 압축</b>, <b style="color:var(--ten)">빨강은 인장</b>이에요. 수치는 게임용으로 단순화했어요.</p></div>
+</div>
+<div class="stages" id="stages"></div>
+<section class="types"><h2>교량 형식 한눈에</h2><div class="tlist" id="tlist"></div></section>
+</main>
+
+<style>
+#play{padding-block:16px 40px}
+.brief{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:10px}
+.brief h2{font-size:clamp(26px,4.5vw,36px)}
+.brief .no{color:var(--mute)}
+.brief p{flex:1 1 100%;margin:0;color:var(--mute)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.facts span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.facts b{font-weight:800}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+#scene{width:100%;display:block;border-radius:14px;background:#8fd0f0;touch-action:pan-y}
+.scbox{position:relative}
+#stamp{position:absolute;inset:0;display:none;place-items:center;pointer-events:none}
+#stamp span{font-family:"Black Han Sans";font-size:clamp(28px,6vw,52px);color:var(--ten);border:5px solid var(--ten);padding:4px 18px;border-radius:10px;transform:rotate(-8deg);background:rgba(255,255,255,.85)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tb{background:var(--bg);border:2px solid transparent;border-radius:10px;padding:6px 4px 8px;min-height:64px;display:grid;justify-items:center;gap:2px;font-size:14px;font-weight:600}
+.tb svg{width:52px;height:24px}
+.tb[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fff8dc,#2d2a1c)}
+.tinfo{font-size:14px;margin:10px 0 4px;color:var(--ink)}
+.tinfo b{font-size:16px}
+.prm{margin-top:12px}
+.prm label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.prm output{font-weight:800;color:var(--comp)}
+input[type=range]{width:100%;height:44px;accent-color:#e0a800;margin:0}
+.read{display:grid;gap:8px;margin-top:10px;font-size:14px}
+.bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.go{width:100%;margin-top:14px;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#111;font-family:"Black Han Sans";font-size:22px}
+.go:disabled{opacity:.5;cursor:wait}
+</style>
+<main id="play" class="wrap" hidden>
+<div class="brief"><span class="no" id="bNo"></span><h2 id="bName"></h2><p id="bText"></p></div>
+<div class="facts" id="facts"></div>
+<div class="grid">
+<div><div class="scbox"><svg id="scene" role="img" aria-label="교량 측면도"></svg><div id="stamp"><span></span></div></div>
+<div id="result"></div></div>
+<div class="panel">
+<div class="tbtns" id="tbtns"></div>
+<div class="tinfo" id="tinfo"></div>
+<div id="prms"></div>
+<div class="read" id="read"></div>
+<button class="go" id="go">재하 시험 시작</button>
+</div>
+</div>
+</main>
+
+<style>
+#result:empty{display:none}
+.res{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px}
+.res .big{font-size:72px;grid-row:span 2}
+.res h3{margin:6px 0 0;font-size:20px}
+.res .msg{margin:0}
+.res .full{grid-column:1/-1}
+.chk{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px;font-size:14px}
+.chk li{display:grid;grid-template-columns:22px 110px minmax(0,1fr);gap:6px}
+.chk .o{color:var(--ok);font-weight:800}.chk .x{color:var(--ten);font-weight:800}
+.cost{display:grid;gap:4px;font-size:14px;margin:6px 0 10px}
+.cost div{display:grid;grid-template-columns:84px minmax(0,1fr) 70px;gap:8px;align-items:center}
+.cost i{display:block;height:12px;background:#7d8a93;border-radius:4px}
+.why{background:var(--bg);border-left:5px solid var(--acc);padding:10px 12px;border-radius:6px;font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts button{min-height:44px;border-radius:10px;padding:0 18px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.acts .pri{background:var(--steel);color:#fff;border-color:var(--steel)}
+</style>
+
+<script>
+const TYPES={
+girder:{name:'거더교',short:'보가 휘면서 버텨요',
+ info:'보(거더)가 휘면서 하중을 받아요. 위쪽은 눌리고(압축) 아래쪽은 늘어나요(인장). 값싸고 빠르지만 한 경간이 50m 정도까지라 교각이 많이 필요해요. 보가 깊을수록(형고↑) 길게 걸 수 있어요.',
+ params:[{k:'n',l:'교각 수',min:0,max:12,step:1,def:2,u:'개'},{k:'h',l:'거더 높이(형고)',min:1,max:3,step:.1,def:1.8,u:'m'}]},
+rahmen:{name:'라멘교',short:'상판·교각이 한 몸',
+ info:'상판과 교각을 받침 없이 하나로 붙여요. 모서리(우각부)가 힘을 나눠 가져서 같은 경간을 더 얇은 상판으로 걸 수 있어요. 대신 기초가 조금만 가라앉아도 우각부에 균열이 가서, 지반이 약한 곳엔 못 써요.',
+ params:[{k:'n',l:'교각 수',min:0,max:12,step:1,def:2,u:'개'},{k:'h',l:'상판 두께(형고)',min:.8,max:2.5,step:.1,def:1.4,u:'m'}]},
+truss:{name:'트러스교',short:'삼각형 부재로 나눠 받기',
+ info:'부재를 삼각형으로 엮어 하중을 당기는 힘(인장)과 누르는 힘(압축)으로 나눠 받아요. 높이가 높을수록 길게 걸 수 있어 100m 안팎 경간에 강해요. 강재가 많이 들어 m당 단가가 비싸요. 트러스가 상판 위에 있어서 다리 밑 높이를 잡아먹지 않아요.',
+ params:[{k:'n',l:'교각 수',min:0,max:8,step:1,def:1,u:'개'},{k:'h',l:'트러스 높이',min:4,max:16,step:.5,def:8,u:'m'}]},
+arch:{name:'아치교',short:'모두 압축으로 받기',
+ info:'곡선 아치가 하중을 거의 압축으로만 받아 양쪽 끝으로 흘려보내요. 콘크리트·돌처럼 압축에 강한 재료와 잘 맞아요. 대신 양 끝을 바깥으로 미는 힘(수평 추력)이 커서, 양쪽이 단단한 암반이어야 해요. 아치가 납작할수록 추력이 커져요.',
+ params:[{k:'f',l:'아치 높이(라이즈비 f/L)',min:.08,max:.33,step:.01,def:.15,u:''}]},
+cable:{name:'사장교',short:'주탑에서 케이블로 직접',
+ info:'주탑에서 뻗은 케이블이 상판을 비스듬히 직접 잡아줘요. 케이블은 인장, 주탑과 상판은 압축을 받아요. 200~1,000m 장경간에 쓰여요. 주탑이 낮으면 케이블이 눕혀져 상판을 제대로 못 받쳐요.',
+ params:[{k:'M',l:'주경간(주탑 사이)',min:150,max:1300,step:10,def:300,u:'m'},{k:'r',l:'주탑 높이 / 주경간',min:.1,max:.3,step:.01,def:.2,u:''}]},
+susp:{name:'현수교',short:'주케이블에 매달기',
+ info:'두 주탑에 걸친 주케이블에 상판을 행어로 매달아요. 가장 긴 경간(1,000m 이상)이 가능해요. 주케이블 끝은 거대한 콘크리트 덩어리(앵커리지)가 붙잡는데, 지반이 약하면 앵커리지가 끌려가요. 짧은 다리에 쓰기엔 앵커리지 비용이 너무 커요.',
+ params:[{k:'M',l:'주경간(주탑 사이)',min:300,max:2000,step:10,def:1200,u:'m'},{k:'s',l:'케이블 처짐비(새그비)',min:.07,max:.13,step:.005,def:.1,u:''}]}
+};
+const STAGES=[
+{name:'마을 앞 소하천',L:90,prof:[[0,-1],[12,-1],[22,-6],[68,-6],[78,-1],[90,-1]],water:-3,banks:['보통','보통'],zones:[],budget:24.5,top:22,answer:'girder',
+ brief:'폭 90m 하천을 건너는 마을 진입로예요. 물이 얕아 교각을 세우기 쉬워요.',
+ why:'경간이 짧고 물이 얕으면 교각 몇 개 세우고 거더를 얹는 게 가장 싸요. 국내 하천 교량 대부분이 이 형식이에요.'},
+{name:'도심 교차로 고가',L:120,prof:[[0,-8],[120,-8]],water:null,banks:['보통','보통'],zones:[[43,77,'아래 도로']],maxDepth:1.6,budget:33,top:22,answer:'rahmen',
+ brief:'아래 도로(가운데 34m)에는 교각을 못 세우고, 차가 지나갈 높이 때문에 상판 두께는 1.6m까지만 돼요.',
+ why:'형고 제한이 있는 도심에서는 같은 두께로 더 길게 걸 수 있는 라멘교가 유리해요. 지반이 괜찮으니 우각부 균열 걱정도 없어요.'},
+{name:'철도 횡단 큰 강',L:240,prof:[[0,-2],[20,-2],[35,-16],[205,-16],[220,-2],[240,-2]],water:-4,banks:['보통','연약'],zones:[],budget:87,top:26,answer:'truss',
+ brief:'수심 12m 강을 건너는 철도교예요. 물속 교각은 가물막이 때문에 하나당 비싸요. 오른쪽 강변은 연약지반이에요.',
+ why:'물속 교각이 비쌀수록 한 경간을 길게 잡는 게 이득이에요. 80m급 경간은 거더로는 무리라 트러스가 맞아요. 옛 한강철교가 대표적이에요.'},
+{name:'깊은 계곡',L:200,prof:[[0,0],[10,-6],[100,-85],[190,-6],[200,0]],water:null,banks:['암반','암반'],zones:[],budget:65,top:26,answer:'arch',
+ brief:'깊이 85m 계곡이에요. 양쪽 비탈이 단단한 암반이에요.',
+ why:'계곡이 깊으면 교각이 엄청 높아져 비싸요. 양쪽이 암반이면 아치의 추력을 그대로 받아줄 수 있어 교각 없이 한 번에 건너요.'},
+{name:'항만 입구',L:600,prof:[[0,-2],[30,-2],[60,-25],[540,-25],[570,-2],[600,-2]],water:-5,banks:['보통','보통'],zones:[[150,450,'선박 항로']],budget:395,top:190,answer:'cable',
+ brief:'큰 배가 드나드는 항로 300m에는 교각을 못 세워요. 바다 수심은 20m예요.',
+ why:'300~600m급 경간은 사장교가 가장 경제적이에요. 앵커리지가 필요 없어 현수교보다 싸요. 인천대교·부산항대교가 사장교예요.'},
+{name:'해협 횡단',L:1600,prof:[[0,0],[60,-5],[160,-45],[1440,-45],[1540,-5],[1600,0]],water:-5,banks:['암반','암반'],zones:[[200,1400,'국제 항로']],budget:1320,top:260,answer:'susp',
+ brief:'국제 항로 1,200m에는 교각을 못 세워요. 양안이 단단한 암반이에요.',
+ why:'1,000m를 넘는 경간은 현수교의 영역이에요. 암반이 앵커리지를 단단히 잡아줘요. 이순신대교(1,545m)·광안대교가 현수교예요.'}
+];
+function gAt(st,x){const p=st.prof;for(let i=1;i<p.length;i++)if(x<=p[i][0]){const[a,b]=[p[i-1],p[i]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]||1)}return p[p.length-1][1]}
+function supports(st,t,p){const L=st.L,s=[{x:0,k:'abut'}];
+ if(t==='girder'||t==='rahmen'||t==='truss'){for(let i=1;i<=p.n;i++)s.push({x:L*i/(p.n+1),k:'pier'})}
+ else if(t==='cable'||t==='susp'){const M=Math.min(p.M,L);const a=(L-M)/2;if(a>0.5){s.push({x:a,k:'pylon'},{x:L-a,k:'pylon'})}else{s[0].k='pylon';s.push({x:L,k:'pylon'});return s}}
+ s.push({x:L,k:'abut'});return s}
+function evaluate(st,t,p){
+ const L=st.L,sp=supports(st,t,p),checks=[],spans=[],cost=[];let fatal=null;
+ const deckLen=L;
+ // spans
+ for(let i=1;i<sp.length;i++){const a=sp[i-1].x,b=sp[i].x,len=b-a;if(len<.5)continue;let u,why;
+  if(t==='girder'){const lim=Math.min(20*p.h,50);u=len/lim;why=len>50?'거더 한 경간 한계(약 50m) 초과':'형고에 비해 경간이 길어 휨 파괴'}
+  else if(t==='rahmen'){const lim=Math.min(26*p.h,50);u=len/lim;why=len>50?'라멘 경간 한계 초과':'상판이 얇아 휨 파괴'}
+  else if(t==='truss'){const lim=Math.min(10*p.h,180);u=len/lim;why=len>180?'트러스 경간 한계(약 180m) 초과':'트러스 높이 부족으로 부재 좌굴'}
+  else if(t==='arch'){u=Math.max(len/350,.125/p.f);why=len>350?'아치 경간 한계 초과':'아치가 너무 납작해 추력 과다·좌굴'}
+  else if(t==='cable'){const M=Math.min(p.M,L);const main=Math.abs(len-M)<.5&&sp[i-1].k==='pylon';
+   if(main){u=Math.max(len/1100,.18/p.r);why=len>1100?'사장교 주경간 한계(약 1,100m) 초과':'주탑이 낮아 케이블 각도가 눕혀짐'}else{u=len/(.5*M);why='측경간이 너무 길어 케이블로 못 받침'}}
+  else{const M=Math.min(p.M,L);const main=sp[i-1].k==='pylon'&&sp[i].k==='pylon';
+   if(main){u=Math.max(len/2100,.095/p.s);why=len>2100?'현수교 경간 한계 초과':'처짐비가 작아 주케이블 장력 과다'}else{u=len/(.5*M);why='측경간이 너무 길어요'}}
+  spans.push({a,b,len,u,why})}
+ const maxSpan=Math.max(...spans.map(s=>s.len));
+ // zones
+ for(const s of sp){if(s.k==='abut')continue;for(const z of st.zones)if(s.x>z[0]+.01&&s.x<z[1]-.01){s.bad=1;if(!fatal)fatal={code:'zone',msg:`${s.k==='pylon'?'주탑':'교각'}이 ${z[2]} 구간에 들어가요. 인허가 반려!`}}}
+ checks.push({l:'교각 위치',ok:!sp.some(s=>s.bad),d:st.zones.length?st.zones.map(z=>`${z[2]} ${z[1]-z[0]}m 비움`).join(', '):'제약 없음'});
+ if(st.maxDepth&&(t==='girder'||t==='rahmen')){const ok=p.h<=st.maxDepth+1e-9;checks.push({l:'다리 밑 높이',ok,d:`형고 ${p.h.toFixed(1)}m / 한도 ${st.maxDepth}m`});if(!ok&&!fatal)fatal={code:'depth',msg:'상판이 두꺼워 아래로 차가 못 지나가요.'}}
+ // ground
+ const soft=st.banks.includes('연약'),rock=st.banks.every(b=>b==='암반');
+ if(t==='arch'){checks.push({l:'아치 추력 지반',ok:rock,d:`양안 ${st.banks.join('/')} — 암반 필요`});if(!rock&&!fatal)fatal={code:'thrust',msg:'아치가 양옆으로 미는 힘을 지반이 못 버텨 기초가 밀렸어요.'}}
+ if(t==='rahmen'){checks.push({l:'기초 침하',ok:!soft,d:soft?'연약지반 — 우각부 균열 위험':'지반 양호'});if(soft&&!fatal)fatal={code:'settle',msg:'연약지반이 가라앉으며 상판·교각 연결부(우각부)가 깨졌어요.'}}
+ if(t==='susp'){checks.push({l:'앵커리지 지반',ok:!soft,d:`양안 ${st.banks.join('/')}`});if(soft&&!fatal)fatal={code:'anchor',msg:'연약지반이라 앵커리지가 케이블에 끌려갔어요.'}}
+ const worst=spans.reduce((m,s)=>s.u>m.u?s:m,spans[0]);
+ checks.push({l:'하중 지지',ok:worst.u<=1,d:worst.u<=1?`최대 경간 ${Math.round(maxSpan)}m 안전`:worst.why});
+ // cost (억원)
+ const H=x=>Math.max(0,-gAt(st,x));const W=x=>st.water==null?0:Math.max(0,st.water-gAt(st,x));
+ let deck=0;
+ if(t==='girder')deck=L*.11*(.85+.15*p.h);
+ if(t==='rahmen')deck=L*.13*(.85+.15*p.h);
+ if(t==='truss')deck=L*(.16+.007*p.h);
+ if(t==='arch')deck=L*.2*(1+1.5*Math.abs(p.f-.17));
+ if(t==='cable')deck=L*.4;
+ if(t==='susp')deck=L*.42;
+ cost.push(['상부 구조',deck]);
+ let sub=0,pyl=0,anc=0;
+ for(const s of sp){const h=H(s.x),w=W(s.x);
+  if(s.k==='abut'){sub+=t==='arch'?9:2.5}
+  else if(s.k==='pier'){sub+=2+.12*h+.6*w+.012*h*h}
+  else{const M=Math.min(p.M,L),top=t==='cable'?p.r*M:p.s*M+15;pyl+=8+.3*top+.002*top*top+1.2*w}}
+ if(t==='susp')anc=2*(60+.06*Math.min(p.M,L));
+ cost.push(['교각·교대',sub]);if(pyl)cost.push(['주탑',pyl]);if(anc)cost.push(['앵커리지',anc]);
+ const total=cost.reduce((a,c)=>a+c[1],0);
+ const pass=!fatal&&worst.u<=1;const ratio=total/st.budget;
+ const grade=!pass?'D':ratio<=.9?'S':ratio<=.96?'A':ratio<=1.04?'B':'C';
+ return{sp,spans,checks,cost,total,fatal,worst,pass,grade,ratio,maxSpan}}
+if(typeof module!=='undefined')module.exports={TYPES,STAGES,evaluate,supports,gAt};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const ICON={girder:'<path d="M2 8h48" stroke-width="3"/><path d="M14 10v12M38 10v12"/>',rahmen:'<path d="M2 8h48" stroke-width="3"/><path d="M14 8v14M38 8v14" stroke-width="4"/><path d="M10 9l4 4 4-4M34 9l4 4 4-4"/>',truss:'<path d="M2 20h48M8 6h36M2 20L8 6l8 14 8-14 8 14 8-14 6 14" />',arch:'<path d="M2 6h48" stroke-width="3"/><path d="M4 22Q26 -4 48 22"/><path d="M14 6v6M26 6v3M38 6v6"/>',cable:'<path d="M2 18h48" stroke-width="3"/><path d="M26 2v20M26 3L6 18M26 3L14 18M26 3L46 18M26 3L38 18"/>',susp:'<path d="M2 18h48" stroke-width="3"/><path d="M12 2v20M40 2v20M12 3Q26 22 40 3M2 14L12 3M40 3L50 14"/>'};
+let LS={};try{LS=JSON.parse(localStorage.getItem('bridge-best')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('bridge-best',JSON.stringify(LS))}catch(e){}};
+const S={si:0,t:'girder',ps:{},anim:null,res:null};
+const fmt=v=>v>=100?Math.round(v).toLocaleString():v.toFixed(1);
+const rank={S:4,A:3,B:2,C:1,D:0};
+
+function menu(){
+ $('#stages').innerHTML=STAGES.map((st,i)=>{const g=LS[i];return `<button class="stg" data-i="${i}"><span class="no">${i+1}</span><span><b>${st.name}</b><small>총 길이 ${st.L.toLocaleString()}m · 양안 ${st.banks.join('/')}${st.zones.length?' · '+st.zones[0][2]:''}</small></span><span class="gr g${g||''}">${g||'–'}</span></button>`}).join('');
+ $('#tlist').innerHTML=Object.entries(TYPES).map(([k,t])=>`<div><svg viewBox="0 0 52 24" width="52" height="24" fill="none" stroke="currentColor" stroke-width="1.6">${ICON[k]}</svg><br><b>${t.name}</b> — ${t.info}</div>`).join('');
+ $('#menu').hidden=false;$('#play').hidden=true;$('#homeBtn').hidden=true;
+}
+function range(st,q){if(q.k!=='M')return{min:q.min,max:q.max};const max=Math.min(q.max,st.L);return{min:Math.min(q.min,Math.round(st.L*.4/10)*10),max}}
+function defs(st,t){const o={};for(const q of TYPES[t].params){const r=range(st,q);o[q.k]=Math.min(r.max,Math.max(r.min,q.k==='M'?Math.round(st.L*.5/10)*10:q.def))}return o}
+function open(i){S.si=i;window.KBG&&KBG.start(STAGES[i].name);S.ps={};S.res=null;S.t='girder';const st=STAGES[i];
+ $('#menu').hidden=true;$('#play').hidden=false;$('#homeBtn').hidden=false;
+ $('#bNo').textContent=`현장 ${i+1}`;$('#bName').textContent=st.name;$('#bText').textContent=st.brief;
+ const f=[['총 길이',st.L.toLocaleString()+'m'],['좌안',st.banks[0]],['우안',st.banks[1]],['예산',st.budget.toLocaleString()+'억']];
+ if(st.water!=null)f.push(['최대 수심',Math.round(st.water-Math.min(...st.prof.map(p=>p[1])))+'m']);
+ st.zones.forEach(z=>f.push([z[2],`${z[1]-z[0]}m 교각 금지`]));if(st.maxDepth)f.push(['형고 한도',st.maxDepth+'m']);
+ $('#facts').innerHTML=f.map(a=>`<span>${a[0]} <b>${a[1]}</b></span>`).join('');
+ $('#tbtns').innerHTML=Object.entries(TYPES).map(([k,t])=>`<button class="tb" data-t="${k}" aria-pressed="false"><svg viewBox="0 0 52 24" fill="none" stroke="currentColor" stroke-width="1.6">${ICON[k]}</svg>${t.name}</button>`).join('');
+ pick('girder');scrollTo({top:0});
+}
+function P(){const st=STAGES[S.si];return S.ps[S.t]||(S.ps[S.t]=defs(st,S.t))}
+function pick(t){S.t=t;S.res=null;$('#result').innerHTML='';$('#stamp').style.display='none';
+ document.querySelectorAll('.tb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+ const T=TYPES[t];$('#tinfo').innerHTML=`<b>${T.name}</b> · ${T.short}<br>${T.info}`;
+ const st=STAGES[S.si],p=P();
+ $('#prms').innerHTML=T.params.map(q=>{const r=range(st,q);return `<div class="prm"><label for="p-${q.k}">${q.l}<output id="o-${q.k}"></output></label><input type="range" id="p-${q.k}" data-k="${q.k}" min="${r.min}" max="${r.max}" step="${q.step}" value="${p[q.k]}" ${r.min>=r.max?'disabled':''}></div>`}).join('');
+ upd();
+}
+function pval(k,v,p,st){if(k==='n')return v+'개';if(k==='h')return v.toFixed(1)+'m';if(k==='f')return `1/${(1/v).toFixed(1)} · ${Math.round(v*st.L)}m`;if(k==='M')return Math.round(Math.min(v,st.L))+'m';if(k==='r')return `${v.toFixed(2)} · 주탑 ${Math.round(v*Math.min(p.M,st.L))}m`;if(k==='s')return `1/${(1/v).toFixed(1)}`;return v}
+function upd(){const st=STAGES[S.si],p=P();
+ for(const q of TYPES[S.t].params)$('#o-'+q.k).textContent=pval(q.k,p[q.k],p,st);
+ const r=evaluate(st,S.t,p);S.cur=r;
+ const pr=Math.min(100,r.total/st.budget*100);
+ $('#read').innerHTML=`<div>최대 경간 <b>${Math.round(r.maxSpan)}m</b> · 받침점 ${r.sp.length}곳</div><div>예상 공사비 <b>${fmt(r.total)}억</b> / 예산 ${st.budget.toLocaleString()}억<div class="bar"><i style="width:${pr}%;background:${r.total>st.budget?'var(--ten)':'var(--ok)'}"></i></div></div>`;
+ if(!S.anim)draw(0,null);
+}
+
+// ---------- drawing ----------
+const svg=$('#scene');
+function geo(){const st=STAGES[S.si],W=svg.clientWidth||800;const H=Math.round(Math.max(260,Math.min(480,W*(W<600?.72:.5))));
+ const bot=Math.min(...st.prof.map(p=>p[1]))-3,top=st.top;const mx=W<600?14:30;
+ const sx=(W-2*mx)/st.L,sy=(H-50)/(top-bot);return{W,H,st,X:x=>mx+x*sx,Y:e=>30+(top-e)*sy,sx,sy,mx,bot}}
+function draw(tk,fx){
+ const G=geo(),{W,H,st,X,Y,sx,sy}=G,t=S.t,p=P(),r=S.cur||evaluate(st,t,p);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ const L=st.L,fs=W<600?12:14;let o='';
+ // state of load
+ const xt=fx?fx.xt:null;
+ const dy=x=>{let d=0;if(xt==null)return 0;for(const s of r.spans){if(x<s.a-1e-6||x>s.b+1e-6)continue;
+   if(fx.fall&&fx.fall.all||fx.fall&&fx.fall.a===s.a){d=fx.fall.px*(fx.fall.all?1:1-.4*Math.abs((x-s.a)/s.len-.5));break}
+   if(xt>=s.a&&xt<=s.b){const k=Math.sin(Math.PI*(xt-s.a)/s.len);d=Math.min(s.u,1.15)*Math.min(18,s.len*sx*.08)*k*Math.sin(Math.PI*(x-s.a)/s.len)}}return d};
+ const D=x=>Y(0)+dy(x);
+ const lu=s=>{if(xt==null||xt<s.a||xt>s.b)return 0;return Math.min(1,.25+.75*Math.min(s.u,1))*Math.sin(Math.PI*(xt-s.a)/s.len)};
+ const spanAt=x=>r.spans.find(s=>x>=s.a&&x<=s.b)||r.spans[0];
+ // sky + far hills
+ o+=`<rect width="${W}" height="${H}" fill="#8fd0f0"/><path d="M0 ${Y(0)+20} Q${W*.2} ${Y(0)-40} ${W*.45} ${Y(0)+10} T${W} ${Y(0)-5} V${H} H0Z" fill="#b5dcef"/>`;
+ // water
+ if(st.water!=null)o+=`<rect x="0" y="${Y(st.water)}" width="${W}" height="${H-Y(st.water)}" fill="#2a78b8"/>`;
+ // ground
+ const pts=st.prof.map(q=>`${X(q[0])},${Y(q[1])}`);const gcol=b=>b==='암반'?'#7d7a73':b==='연약'?'#8a6f4d':'#b39a6b';
+ o+=`<path d="M0 ${Y(st.prof[0][1])} L${pts.join(' L')} L${W} ${Y(st.prof.at(-1)[1])} V${H} H0Z" fill="#b39a6b"/>`;
+ // bank material patches
+ [[0,0],[1,L]].forEach(([i,x])=>{const b=st.banks[i];const x0=i?X(L*.82):0,x1=i?W:X(L*.18);
+   o+=`<clipPath id="cb${i}"><path d="M0 ${Y(st.prof[0][1])} L${pts.join(' L')} L${W} ${Y(st.prof.at(-1)[1])} V${H} H0Z"/></clipPath><rect clip-path="url(#cb${i})" x="${x0}" y="0" width="${x1-x0}" height="${H}" fill="${gcol(b)}"/>`;
+   const tx=i?W-8:8;o+=`<text x="${tx}" y="${H-10}" text-anchor="${i?'end':'start'}" font-size="${fs}" font-weight="800" fill="#fff">${b==='연약'?'연약지반':b}</text>`});
+ // road under (city)
+ if(st.water==null&&st.prof.every(q=>q[1]===st.prof[0][1])){const gy=Y(st.prof[0][1]);o+=`<rect x="0" y="${gy}" width="${W}" height="6" fill="#4a4f55"/>`;
+   [[.42,'#e5383b'],[.58,'#fff']].forEach(([f,c],j)=>o+=`<rect x="${X(L*f)-14}" y="${gy-12}" width="28" height="12" rx="3" fill="${c}"/>`)}
+ // zones
+ for(const z of st.zones){const x0=X(z[0]),x1=X(z[1]),gy=Math.max(Y(st.water??-999),Y(gAt(st,(z[0]+z[1])/2)));
+   o+=`<rect x="${x0}" y="${Y(0)+10}" width="${x1-x0}" height="${Math.max(10,(st.water!=null?Y(st.water):gy)-Y(0)-10)}" fill="#e5383b" opacity=".13"/><line x1="${x0}" x2="${x0}" y1="${Y(0)+8}" y2="${gy}" stroke="#e5383b" stroke-dasharray="5 4"/><line x1="${x1}" x2="${x1}" y1="${Y(0)+8}" y2="${gy}" stroke="#e5383b" stroke-dasharray="5 4"/>`;
+   if(st.water!=null){const cx=(x0+x1)/2,wy=Y(st.water);o+=`<path d="M${cx-34} ${wy-2} h68 l-9 12 h-50z" fill="#fff"/><rect x="${cx-12}" y="${wy-16}" width="26" height="14" fill="#fff"/><rect x="${cx-6}" y="${wy-24}" width="6" height="8" fill="#e5383b"/>`}
+   o+=`<text x="${(x0+x1)/2}" y="${(st.water!=null?Y(st.water)+fs+22:Y(0)+30)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${st.water!=null?'#fff':'#b3161a'}">${z[2]} · 교각 금지</text>`}
+ // supports
+ const fallAll=fx&&fx.fall&&fx.fall.all;
+ const hpx=(t==='girder'||t==='rahmen')?Math.max(5,p.h*sy):6;
+ for(const s of r.sp){const x=X(s.x),gy=Y(gAt(st,s.x));const bad=s.bad?'#e5383b':null;
+  if(s.k==='abut'){const ab=t==='arch'?16:10;o+=`<path d="M${x-(s.x?0:ab)} ${Y(0)+hpx} h${ab} v${Math.max(6,gy-Y(0)-hpx+8)} h${-ab}z" fill="#8c959b"/>`}
+  else if(s.k==='pier'){const w=t==='rahmen'?Math.max(7,sx*1.6):Math.max(6,sx*1.2);const y0=D(s.x)+hpx;o+=`<rect x="${x-w/2}" y="${y0}" width="${w}" height="${Math.max(4,gy-y0+4)}" fill="${bad||'#9aa3a8'}" stroke="#5f686e"/>`;
+    if(t==='rahmen')o+=`<path d="M${x-w/2-8} ${y0} L${x-w/2} ${y0+10} V${y0} Z M${x+w/2+8} ${y0} L${x+w/2} ${y0+10} V${y0}Z" fill="#9aa3a8"/>`;
+    else o+=`<path d="M${x-5} ${y0+6} l5 -6 l5 6z" fill="#333"/>`}
+ }
+ // superstructure
+ const N=160,deckPath=(off,th)=>{let a=[],b=[];for(let i=0;i<=N;i++){const x=L*i/N;a.push(`${X(x)},${D(x)+off}`);b.unshift(`${X(x)},${D(x)+off+th}`)}return `M${a.join(' L')} L${b.join(' L')}Z`};
+ const seg=(x0,x1,th,col)=>{let a=[],b=[];for(let i=0;i<=24;i++){const x=x0+(x1-x0)*i/24;a.push(`${X(x)},${D(x)}`);b.unshift(`${X(x)},${D(x)+th}`)}return `<path d="M${a.join(' L')} L${b.join(' L')}Z" fill="${col}"/>`};
+ const C=(k,a)=>k>0?`rgba(30,111,217,${a})`:`rgba(229,56,59,${a})`;
+ if(t==='girder'||t==='rahmen'){o+=`<path d="${deckPath(0,hpx)}" fill="#c3c9cc" stroke="#6b757b"/>`;
+   for(const s of r.spans){const a=lu(s);if(a>0){const th=Math.max(2,hpx/2);o+=seg(s.a,s.b,th,C(1,a*.9));let pa=[],pb=[];for(let i=0;i<=24;i++){const x=s.a+s.len*i/24;pa.push(`${X(x)},${D(x)+hpx-th}`);pb.unshift(`${X(x)},${D(x)+hpx}`)}o+=`<path d="M${pa.join(' L')} L${pb.join(' L')}Z" fill="${C(-1,a*.9)}"/>`}}}
+ else{o+=`<path d="${deckPath(0,6)}" fill="#c3c9cc" stroke="#6b757b"/>`}
+ if(t==='truss'){const th=p.h*sy;for(const s of r.spans){const n=Math.max(2,Math.round(s.len/(p.h*1.15)));const a=lu(s);const w=s.len/n;
+   const top=[],bot=[];for(let i=0;i<=n;i++){const x=s.a+w*i;bot.push([X(x),D(x)]);}for(let i=0;i<n;i++){const x=s.a+w*(i+.5);top.push([X(x),D(x)-th])}
+   const col=k=>a>0?C(k,.35+.65*a):'#4a5560';
+   o+=`<polyline points="${top.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col(1)}" stroke-width="3.5"/>`;
+   o+=`<polyline points="${bot.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col(-1)}" stroke-width="3.5"/>`;
+   for(let i=0;i<n;i++){o+=`<line x1="${bot[i][0]}" y1="${bot[i][1]}" x2="${top[i][0]}" y2="${top[i][1]}" stroke="${col(1)}" stroke-width="2.2"/><line x1="${top[i][0]}" y1="${top[i][1]}" x2="${bot[i+1][0]}" y2="${bot[i+1][1]}" stroke="${col(-1)}" stroke-width="2.2"/>`}}}
+ if(t==='arch'){const fl=p.f*L;let xs=0;for(let x=0;x<L/2;x+=L/400){if(gAt(st,x)<=-fl){xs=x;break}}const es=xs?-fl:gAt(st,0);const span=L-2*xs;const ce=-2;
+   const ae=x=>es+(ce-es)*4*(x-xs)*(L-xs-x)/(span*span);const s0=r.spans[0];const a=lu(s0);const k=fallAll?fx.fall.px:0;
+   const rib=[];for(let i=0;i<=60;i++){const x=xs+span*i/60;rib.push(`${X(x)},${Y(ae(x))+dy(x)*.6+k}`)}
+   o+=`<polyline points="${rib.join(' ')}" fill="none" stroke="${a>0?C(1,.4+.6*a):'#9aa3a8'}" stroke-width="${Math.max(5,sy*1.6)}" stroke-linecap="round"/>`;
+   for(let i=1;i<12;i++){const x=L*i/12;if(x<xs||x>L-xs)continue;const ay=Y(ae(x))+dy(x)*.6+k;if(ay-D(x)<6)continue;o+=`<line x1="${X(x)}" x2="${X(x)}" y1="${D(x)+6}" y2="${ay}" stroke="${a>0?C(1,.3+.5*a):'#9aa3a8'}" stroke-width="3"/>`}
+   [xs,L-xs].forEach((x,j)=>{o+=`<rect x="${X(x)-10}" y="${Y(es)-6}" width="20" height="14" fill="#6b757b"/>`;if(a>.2)o+=`<path d="M${X(x)+(j?14:-14)} ${Y(es)} l${j?26:-26} 0 m0 0 l${j?-7:7} -6 m${j?7:-7} 6 l${j?-7:7} 6" stroke="#b3161a" stroke-width="3" fill="none"/><text x="${X(x)+(j?44:-44)}" y="${Y(es)-10}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#b3161a">추력</text>`})}
+ if(t==='cable'||t==='susp'){const M=Math.min(p.M,L),pyl=r.sp.filter(s=>s.k==='pylon');const topE=t==='cable'?p.r*M:p.s*M+5;const a=lu(spanAt(xt??L/2));const cc=a>0?C(-1,.4+.6*a):'#e5383b';
+   if(t==='susp'){const xa=[-L*.015,L*1.015];const p0=pyl[0].x,p1=pyl[1].x;
+     xa.forEach((x,j)=>{const px=j?p1:p0;o+=`<line x1="${X(px)}" y1="${Y(topE)}" x2="${X(x)}" y2="${Y(gAt(st,j?L:0))-6}" stroke="${cc}" stroke-width="3"/><rect x="${X(x)-12}" y="${Y(gAt(st,j?L:0))-12}" width="24" height="18" fill="#6b757b"/>`});
+     const ce=y=>{const u=(y-p0)/(p1-p0);return topE-4*(p.s*M)*u*(1-u)};const pts2=[];for(let i=0;i<=60;i++){const x=p0+(p1-p0)*i/60;pts2.push(`${X(x)},${Y(ce(x))+dy(x)*.8}`)}
+     o+=`<polyline points="${pts2.join(' ')}" fill="none" stroke="${cc}" stroke-width="3.5"/>`;
+     const nh=Math.max(6,Math.min(40,Math.round((p1-p0)*sx/14)));for(let i=1;i<nh;i++){const x=p0+(p1-p0)*i/nh;o+=`<line x1="${X(x)}" x2="${X(x)}" y1="${Y(ce(x))+dy(x)*.8}" y2="${D(x)}" stroke="${cc}" stroke-width="1.2"/>`}}
+   else{for(const s of pyl){const side=[-1,1];side.forEach(d=>{const lim=d<0?s.x-(s===pyl[0]?0:(pyl[0].x+pyl[1].x)/2):((s===pyl[1]?L:(pyl[0].x+pyl[1].x)/2))-s.x;const nc=9;for(let i=1;i<=nc;i++){const x=s.x+d*lim*i/nc*.97;const ty=Y(topE*(.72+.26*i/nc));o+=`<line x1="${X(s.x)}" y1="${ty}" x2="${X(x)}" y2="${D(x)}" stroke="${cc}" stroke-width="1.5"/>`}})}}
+   for(const s of pyl){const gy=Y(Math.min(gAt(st,s.x),0));const w=Math.max(6,Math.min(14,sx*6));o+=`<rect x="${X(s.x)-w/2}" y="${Y(topE)-4}" width="${w}" height="${gy-Y(topE)+10}" fill="${s.bad?'#e5383b':a>0?C(1,.5+.5*a):'#5f686e'}"/>`}}
+ // span labels
+ if(xt==null)for(const s of r.spans){const w=s.len*sx;if(w<38)continue;const tx=X(s.a+s.len/2);const ty=Y(0)-(t==='truss'?p.h*sy+8:10);o+=`<text x="${tx}" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#1c2226">${Math.round(s.len)}m</text>`}
+ // vehicle
+ if(xt!=null){const rail=S.si===2;const vw=Math.max(rail?40:22,(rail?24:10)*sx),vh=rail?13:11;const xx=X(xt),yy=D(xt)-vh-3+(fx.drop||0);
+   o+=`<g transform="rotate(${fx.rot||0} ${xx} ${yy})"><rect x="${xx-vw/2}" y="${yy}" width="${vw}" height="${vh}" rx="2" fill="${rail?'#e5383b':'#ffc400'}" stroke="#1c2226"/><circle cx="${xx-vw/3}" cy="${yy+vh+1}" r="3" fill="#111"/><circle cx="${xx+vw/3}" cy="${yy+vh+1}" r="3" fill="#111"/></g>`}
+ svg.innerHTML=o;
+}
+
+// ---------- test ----------
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function run(){if(S.anim)return;const st=STAGES[S.si],p=P(),r=evaluate(st,S.t,p);S.cur=r;$('#result').innerHTML='';$('#stamp').style.display='none';
+ if(r.fatal&&(r.fatal.code==='zone'||r.fatal.code==='depth')){draw(0,null);$('#stamp span').textContent='인허가 반려';$('#stamp').style.display='grid';return finish(r)}
+ const failSpan=r.pass?null:(r.fatal?{all:1,at:st.L*.45}:{s:r.worst,at:r.worst.a+r.worst.len*.5});
+ const dur=4200,L=st.L,start=performance.now();let fall=null,ft=0;$('#go').disabled=true;document.querySelectorAll('.tb,input[type=range]').forEach(e=>e.disabled=true);
+ const step=now=>{const k=Math.min(1,(now-start)/dur);let xt=-L*.04+L*1.08*k;
+   if(failSpan&&xt>=failSpan.at){xt=failSpan.at;if(!fall){fall={px:0,a:failSpan.s?failSpan.s.a:null,all:!!failSpan.all};ft=now}}
+   let fx={xt:Math.max(0,Math.min(L,xt))};
+   if(fall){const e=(now-ft)/1000;fall.px=Math.min(geo().H,600*e*e);fx.fall=fall;fx.drop=fall.px;fx.rot=Math.min(30,e*40);draw(0,fx);
+     if(e>1.1){S.anim=null;$('#stamp span').textContent=r.fatal?'기초 파괴':'붕괴';$('#stamp').style.display='grid';return finish(r)}}
+   else{draw(0,fx);if(k>=1){S.anim=null;draw(0,null);return finish(r)}}
+   S.anim=requestAnimationFrame(step)};
+ if(RM){draw(0,null);if(!r.pass){$('#stamp span').textContent=r.fatal?'기초 파괴':'붕괴';$('#stamp').style.display='grid'}return finish(r)}
+ S.anim=requestAnimationFrame(step);
+}
+function finish(r){const st=STAGES[S.si],i=S.si;S.anim=null;$('#go').disabled=false;document.querySelectorAll('.tb').forEach(e=>e.disabled=false);document.querySelectorAll('input[type=range]').forEach(e=>e.disabled=+e.min>=+e.max);
+ if(!LS[i]||rank[r.grade]>rank[LS[i]]){LS[i]=r.grade;save()}
+ const T=TYPES[S.t],ans=TYPES[st.answer];
+ let h,msg;
+ if(!r.pass){h='실패';msg=r.fatal?r.fatal.msg:`${Math.round(r.worst.len)}m 경간에서 무너졌어요. ${r.worst.why}.`}
+ else if(r.total>st.budget){h='통과 · 예산 초과';msg=`트럭은 건넜지만 예산을 ${fmt(r.total-st.budget)}억 넘었어요.`}
+ else{h={S:'최적 설계!',A:'우수',B:'통과'}[r.grade];msg=`예산의 ${Math.round(r.ratio*100)}%로 준공했어요.`}
+ const mx=Math.max(st.budget,r.total);
+ const why=`<div class="why full"><b>이 현장의 모범 형식: ${ans.name}</b><br>${S.t===st.answer?'':(r.pass?`${T.name}로도 건널 수는 있지만 더 경제적인 답이 있어요. `:'')}${st.why}</div>`;
+ $('#result').innerHTML=`<div class="res"><div class="big g${r.grade}">${r.grade}</div><h3>${h}</h3><p class="msg">${msg}</p>
+ <ul class="chk full">${r.checks.map(c=>`<li><span class="${c.ok?'o':'x'}">${c.ok?'✓':'✗'}</span><b>${c.l}</b><span>${c.d}</span></li>`).join('')}</ul>
+ <div class="cost full">${r.cost.map(c=>`<div><span>${c[0]}</span><i style="width:${c[1]/mx*100}%"></i><span>${fmt(c[1])}억</span></div>`).join('')}<div><b>합계</b><i style="width:${r.total/mx*100}%;background:${r.total>st.budget?'var(--ten)':'var(--ok)'}"></i><b>${fmt(r.total)}억</b></div><div><span>예산</span><i style="width:${st.budget/mx*100}%;background:var(--acc)"></i><span>${st.budget.toLocaleString()}억</span></div></div>
+ ${(r.pass||S.tries>0)?why:'<div class="why full">힌트: '+(r.fatal?'형식이 이 현장 지반·조건과 맞는지 보세요.':'교각을 늘리거나 형고·높이를 키워 보세요. 경간이 너무 길면 다른 형식이 필요해요.')+'</div>'}
+ <div class="acts full"><button data-a="retry">다시 설계</button>${i<STAGES.length-1?'<button class="pri" data-a="next">다음 현장</button>':'<button class="pri" data-a="home">현장 목록</button>'}</div></div>`;
+ S.tries=(S.tries||0)+1;
+ window.KBG&&KBG.end($('#result').querySelector('.acts'),{clear:r.pass,text:r.pass?st.name+' '+r.grade+'등급 · '+h:st.name+' — 다리가 무너졌어요!'});
+ $('#result').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});
+}
+
+// ---------- events ----------
+$('#stages').addEventListener('click',e=>{const b=e.target.closest('.stg');if(b){S.tries=0;open(+b.dataset.i)}});
+$('#homeBtn').addEventListener('click',()=>{if(S.anim){cancelAnimationFrame(S.anim);S.anim=null}menu()});
+$('#tbtns').addEventListener('click',e=>{const b=e.target.closest('.tb');if(b&&!S.anim)pick(b.dataset.t)});
+$('#prms').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;P()[k]=+e.target.value;S.res=null;$('#result').innerHTML='';$('#stamp').style.display='none';upd()});
+$('#go').addEventListener('click',run);
+$('#result').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(a==='retry'){$('#result').innerHTML='';$('#stamp').style.display='none';draw(0,null);$('#scene').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}if(a==='next'){S.tries=0;open(S.si+1)}if(a==='home')menu()});
+const ro=new ResizeObserver(()=>{if(!$('#play').hidden&&!S.anim)draw(0,null)});ro.observe(svg);
+{let h='';for(let i=1;i<20;i++){const x=150+i*15,y=62+(205-62)*4*(i/20)*(1-i/20)*-1+ (205-62)*0;}
+ const hg=$('#hg');let s='';for(let i=1;i<20;i++){const u=i/20,x=150+300*u,y=62+4*143*u*(1-u)*.98;s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="196"/>`}hg.innerHTML=s}
+menu();
+}
+</script>
+<section class="kbg-info">
+  <h2>교량 형식은 어떻게 고르나요</h2>
+  <p>교량은 다리 위 하중이 어떤 경로로 지반까지 전달되는지에 따라 거더교, 라멘교, 트러스교, 아치교, 사장교, 현수교 등으로 나뉩니다. 형식마다 경제적으로 놓을 수 있는 경간(교각 사이 거리)이 다르고, 경간이 길어질수록 더 복잡한 형식이 필요해집니다.</p>
+  <p>실제 설계에서는 하천이나 도로·항로를 막지 않아야 하는 조건, 교각을 세울 수 있는 지반, 공사비와 유지관리비를 함께 비교해 형식을 정합니다. 같은 현장이라도 교각 수와 형고에 따라 안전성과 비용이 크게 달라집니다.</p>
+  <p>이 게임의 수치와 규칙은 이해를 돕기 위해 단순화한 것입니다.</p>
+  <a class="kbg-more" href="/games/">다른 게임도 해 보기 &rarr;</a>
+</section>
+<script src="share.js" data-game="교량 건설 챌린지"></script>
+</body>
+</html>

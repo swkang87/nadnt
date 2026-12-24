@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>흙막이 굴착 챌린지 | 나든기술</title>
+<meta name="description" content="땅을 파 내려가며 제때 버팀보를 거는 흙막이 가시설 게임. 벽이 관리기준 이상 밀리면 무너집니다.">
+<link rel="canonical" href="https://nadnt.com/games/shoring.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나든기술">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://nadnt.com/games/shoring.html">
+<meta property="og:title" content="흙막이 굴착 챌린지">
+<meta property="og:description" content="땅을 파 내려가며 제때 버팀보를 거는 흙막이 가시설 게임. 벽이 관리기준 이상 밀리면 무너집니다.">
+<meta property="og:image" content="https://nadnt.com/games/og/shoring.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="games.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece8df,#121314);--ink:light-dark(#1c1d1f,#e9e7e2);--mute:light-dark(#5a5852,#a9a69f);--box:#22262a;--boxink:#eceae4;--acc:#ffc400;--hot:#ff4d2e;--warn:#ffb020;--ok:#7bd88f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="kbg-bar">
+  <a class="kbg-home" href="/"><img src="/logo.svg" alt=""><span>나든기술</span></a>
+  <a class="kbg-back" href="/games/">게임 목록</a>
+</nav>
+<style>
+header{max-width:600px;margin:0 auto;padding:22px 16px 12px}
+header h1{font-size:clamp(32px,7vw,46px)}
+header p{margin:6px 0 0;color:var(--mute)}
+</style>
+<header>
+  <h1>흙막이 굴착 챌린지</h1>
+  <p>파고, 받치고, 또 파세요. 버팀보가 늦으면 벽이 밀리고, <b>관리기준을 넘으면 무너져요.</b></p>
+</header>
+
+<style>
+.con{max-width:600px;margin:0 auto 18px;background:var(--box);color:var(--boxink);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #0004}
+.haz{height:12px;background:repeating-linear-gradient(-45deg,var(--acc) 0 14px,#1a1a1a 14px 28px)}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 12px 6px}
+.hud div{background:#ffffff0d;border-radius:10px;padding:5px 8px}
+.hud small{display:block;font-size:12px;color:#b9b6ae}
+.hud b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 12px 8px}
+.mt.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.m{font-size:13px}
+.m span{display:flex;justify-content:space-between;gap:4px}
+.m i{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700}
+.bar{position:relative;height:10px;background:#ffffff1a;border-radius:5px;margin-top:3px;overflow:hidden}
+.bar u{position:absolute;inset:0 auto 0 0;width:0;background:var(--ok);border-radius:5px}
+.bar s{position:absolute;top:0;bottom:0;width:2px;background:#fff9}
+.wrap{position:relative;background:#111}
+canvas{display:block;width:100%;touch-action:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:10px;padding:16px;background:#14161ae8;text-align:center;overflow:auto}
+.ov[hidden]{display:none}
+.ov h2{font-size:clamp(28px,6vw,40px);color:var(--acc)}
+.ov p{margin:0;max-width:42ch;color:#d6d3cb}
+.stg{display:grid;gap:8px;width:min(100%,420px)}
+.stg button{text-align:left;background:#ffffff10;border:1px solid #ffffff22;border-radius:12px;padding:10px 12px;min-height:44px}
+.stg button:hover{border-color:var(--acc)}
+.stg b{display:flex;justify-content:space-between;gap:8px}
+.stg em{font-style:normal;color:var(--acc)}
+.stg small{display:block;color:#b9b6ae;font-size:13px;line-height:1.45}
+.stg .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stg .lab{color:var(--acc);font-size:13px;text-align:left;margin-top:2px}
+.wrap:has(#ovStart:not([hidden])),.wrap:has(#ovEnd:not([hidden])){min-height:820px}
+.stg .big{background:var(--acc);color:#1a1a1a;text-align:center;border:0}.stg .ghost{text-align:center;background:transparent}
+.big{background:var(--acc);color:#1a1a1a;border:0;border-radius:12px;padding:10px 20px;font-weight:700;min-height:44px}
+.ghost{background:transparent;border:1px solid #ffffff44;border-radius:12px;padding:10px 18px;min-height:44px}
+.grade{font-family:'Black Han Sans';font-size:72px;line-height:1;color:var(--acc)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:15px}
+.res span{color:#b9b6ae;text-align:right}.res b{text-align:left;font-variant-numeric:tabular-nums}
+.scene{display:flex;justify-content:center;align-items:flex-end;gap:6px;width:min(100%,460px);padding:10px 6px 6px;border-radius:14px}
+.who{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.who small{font-size:12px;color:#b9b6ae;line-height:1.3}
+.bub{background:#fff;color:#1a1a1a;border-radius:12px;padding:6px 9px;font-size:13px;line-height:1.35;font-weight:700;position:relative;opacity:0;animation:pop .35s var(--d) forwards}
+.bub::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.ch{width:84px;height:116px;overflow:visible}
+.stampm{position:absolute;top:58%;left:50%;border:3px solid var(--c);color:var(--c);background:#ffffffdd;font-weight:700;padding:2px 8px;border-radius:8px;font-size:15px;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) rotate(-12deg);animation:stamp .35s var(--d) cubic-bezier(.2,1.6,.5,1) forwards}
+.late{opacity:0;animation:pop .4s var(--d,2s) forwards}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes stamp{from{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(2.6)}to{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
+.jump{animation:jump .45s infinite alternate ease-in}@keyframes jump{to{transform:translateY(-14px)}}
+.bob{animation:bob .5s infinite alternate}@keyframes bob{to{transform:translateY(-4px)}}
+.shake{animation:shake .12s infinite}@keyframes shake{0%{transform:translate(-2px,0) rotate(-2deg)}50%{transform:translate(2px,0) rotate(2deg)}}
+.tilt{animation:tilt 1.4s infinite alternate}@keyframes tilt{to{transform:rotate(-5deg)}}
+.walkin{animation:walk 1s ease-out both}@keyframes walk{from{transform:translateX(140px);opacity:0}}
+.steam circle{fill:#fff;animation:steam 1s infinite}.steam circle+circle{animation-delay:.5s}
+@keyframes steam{from{transform:translateY(6px);opacity:.9}to{transform:translateY(-12px);opacity:0}}
+.siren{animation:siren .5s infinite}@keyframes siren{0%,100%{background:#ff2a2a40}50%{background:#2a6bff40}}
+.clap .arms{animation:clap .25s infinite alternate;transform-origin:40px 60px}@keyframes clap{to{transform:scaleX(.8)}}
+@media (prefers-reduced-motion:reduce){.bub,.late,.stampm{opacity:1}}
+.msg{min-height:30px;padding:6px 12px;font-size:15px;font-weight:500;text-align:center;background:#0006}
+.msg.bad{color:#ffd0c4;background:#5a1a10}.msg.warn{color:#1a1a1a;background:var(--warn)}
+.pad{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pad button{touch-action:none;border:0;border-radius:50%;font-weight:700;-webkit-tap-highlight-color:transparent}
+.dir{display:flex;gap:10px}
+.dir button{width:64px;height:64px;background:#3a4047;font-size:24px;box-shadow:0 4px 0 #15181b}
+.act{display:flex;gap:10px;align-items:flex-end}
+.act button{width:70px;height:70px;font-size:15px;line-height:1.1;box-shadow:0 4px 0 #0008}
+#bA{background:var(--acc);color:#1a1a1a;width:78px;height:78px}
+#bB{background:#e2572f;color:#fff}
+#bC{background:#2f7fd0;color:#fff}
+.pad button:active,.pad button.on{transform:translateY(3px);box-shadow:0 1px 0 #0008}
+.tools{display:flex;justify-content:space-between;gap:8px;padding:0 12px 12px;font-size:13px;color:#b9b6ae}
+.tools button{background:none;border:1px solid #ffffff2a;border-radius:8px;padding:6px 10px;min-height:36px}
+</style>
+<main class="con">
+  <div class="haz"></div>
+  <div class="hud">
+    <div><small>공기</small><b id="hDay">0일</b></div>
+    <div><small>공사비</small><b id="hCost">0억</b></div>
+    <div><small>굴착</small><b id="hDep">0/8m</b></div>
+    <div><small>지지</small><b id="hSt">0단</b></div>
+  </div>
+  <div class="mt" id="mt">
+    <div class="m"><span>좌측벽 경사계 <i id="vL">0.0mm</i></span><div class="bar"><u id="gL"></u><s id="tL1"></s><s id="tL2"></s></div></div>
+    <div class="m"><span>우측벽 경사계 <i id="vR">0.0mm</i></span><div class="bar"><u id="gR"></u><s id="tR1"></s><s id="tR2"></s></div></div>
+    <div class="m" id="mB" hidden><span>보일링 위험 <i id="vB">0%</i></span><div class="bar"><u id="gB"></u></div></div>
+  </div>
+  <div class="wrap" id="wrap">
+    <canvas id="cv" aria-label="흙막이 굴착 단면 게임 화면"></canvas>
+    <div class="ov" id="ovStart">
+      <h2>현장 선택</h2>
+      <p>양쪽 벽 바로 옆을 깊게 팔수록 벽이 밀려요. 전 구간을 고르게 판 뒤 버팀보를 걸고 다시 내려가세요.</p>
+      <div class="stg" id="stg"></div>
+    </div>
+    <div class="ov" id="ovEnd" hidden></div>
+  </div>
+  <div class="msg" id="msg">현장을 고르면 시작해요.</div>
+  <div class="pad">
+    <div class="dir">
+      <button id="bL" aria-label="왼쪽으로">◀</button>
+      <button id="bR" aria-label="오른쪽으로">▶</button>
+    </div>
+    <div class="act">
+      <button id="bC" hidden>C<br>차수</button>
+      <button id="bB">B<br>버팀보</button>
+      <button id="bA">A<br>파기</button>
+    </div>
+  </div>
+  <div class="tools">
+    <span>키보드: ← → 이동 · Z 파기 · X 버팀보 · C 차수</span>
+    <span><button id="bSnd">소리 켜짐</button> <button id="bMenu">현장 선택</button></span>
+  </div>
+</main>
+
+<style>
+.rules{max-width:600px;margin:0 auto;padding:4px 16px 40px}
+.rules h2{font-size:26px;margin:14px 0 8px}
+.rules ul{margin:0;padding-left:20px}
+.rules li{margin:4px 0}
+.rules p{color:var(--mute);font-size:14px}
+</style>
+<section class="rules">
+  <h2>현장 규칙</h2>
+  <ul>
+    <li>굴착기는 복공판 위에서 움직이고, A를 누를 때마다 그 칸을 1m씩 파요.</li>
+    <li>벽 바로 옆 두 칸이 벽을 흔들어요. 지지 안 된 높이가 클수록 벽이 빠르게 밀리고, 밀린 만큼은 되돌아오지 않아요.</li>
+    <li>B는 커서가 있는 쪽 벽의 지지를 시공해요. 게이지가 나오면 초록 구간에서 A나 B를 누르세요. 경보가 클수록 구간이 좁아져요.</li>
+  </ul>
+  <h2>벽체</h2>
+  <ul>
+    <li><b>H-pile+토류판:</b> 싸고 빠르지만 물을 못 막아요.</li>
+    <li><b>시트파일:</b> 물을 막지만 잘 휘어요.</li>
+    <li><b>CIP:</b> 잘 안 밀리지만 물은 C 차수 그라우팅으로 따로 막아야 해요.</li>
+    <li><b>SCW:</b> 잘 안 밀리고 물도 막아요.</li>
+    <li><b>슬러리월:</b> 강성과 차수 모두 최강이에요. 가장 비싸고 시공 10일이 걸려요.</li>
+    <li><b>소일네일링:</b> 벽체 없이 1m 팔 때마다 그쪽 벽에 바로 네일을 박아요. 지하수나 인접 건물이 있는 현장에선 못 써요.</li>
+  </ul>
+  <h2>지지</h2>
+  <ul>
+    <li><b>버팀보:</b> 전 구간이 그 깊이보다 1m 더 파였을 때 걸 수 있고, 2m 간격이에요. 프리로딩을 켜면 잭 게이지를 한 번 더 맞춰 변위를 15% 되돌려요.</li>
+    <li><b>탑다운:</b> 슬래브가 받쳐서 벽이 절반 가까이 덜 밀려요. 3m 간격으로 타설하고, 슬래브 아래라 파는 속도가 절반이에요.</li>
+    <li><b>어스앵커:</b> 그 벽 옆 두 칸만 파면 시공돼요. 인접 건물 쪽에는 못 박아요.</li>
+    <li><b>레이커:</b> 가운데 4칸을 바닥까지 파면 기초가 타설되고, 그 기초에서 벽 쪽으로 받쳐요. 앵커와 섞어 쓸 수 있어요.</li>
+  </ul>
+  <p>토압과 변위는 게임용으로 단순화한 계산이에요. 숫자의 크기는 실무 감각에 맞췄지만 설계 검토용은 아니에요.</p>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const STAGES=[
+ {name:'1. 풍화토 · 지하 2층',target:8,k:.35,free:1.5,lim:[20,32,45],par:46,budget:4500,
+  layers:[[1.5,'#8b6b47','매립토'],[5.5,'#b5874f','풍화토'],[99,'#8e8479','풍화암']],
+  desc:'튜토리얼 현장. 지반이 단단한 편이에요.'},
+ {name:'2. 매립층 · 지하수 · 10m',target:10,k:.42,free:1.5,lim:[20,32,45],par:64,wl:3,budget:14000,noNail:1,
+  layers:[[3.5,'#7b6449','매립층'],[8,'#cba86b','모래층'],[99,'#8f8577','풍화토']],
+  desc:'지하수위 GL-3m. 차수 안 되는 벽체로 6m 아래를 파면 보일링 위험이 차올라요.'},
+ {name:'3. 연약 점토 · 인접 건물 · 12m',target:12,k:.38,free:1.2,lim:[18,28,40],par:82,bldg:[0,1],rain:1.5,budget:12000,noAnchor:[0,1],noNail:1,
+  layers:[[2,'#7b6449','매립토'],[9,'#6c6a5d','연약 점토'],[99,'#a27d53','풍화토']],
+  desc:'벽이 빨리 밀리고 오른쪽 건물 쪽 기준이 엄격해요. 오른쪽은 앵커 불가. 집중호우 주의.'},
+ {name:'4. 넓은 부지 · 얕은 굴착 6m',target:6,k:.33,free:1.5,lim:[20,32,45],par:32,budget:2800,
+  layers:[[1,'#8b6b47','표토'],[4.5,'#b98a52','풍화토'],[99,'#8e8479','풍화암']],
+  desc:'얕고 넓은 현장인데 예산이 빠듯해요. 싸고 빠른 공법을 찾아보세요.'},
+ {name:'5. 도심 지하 4층 · 16m',target:16,k:.4,free:1.2,lim:[18,28,40],par:125,wl:4,bldg:[1,1],noAnchor:[1,1],noNail:1,budget:30000,
+  layers:[[2.5,'#7b6449','매립토'],[7,'#c4a36a','모래층'],[12,'#7c7466','점토층'],[99,'#9a8f80','풍화암']],
+  desc:'양쪽이 건물이라 앵커 금지. 지하수위 GL-4m. 깊고 비싼 현장이에요.'}
+];
+const WALLS=[
+ {n:'H-pile+토류판',s:1,wt:0,cost:0,days:0,d:'가장 싸고 빨라요. 물은 못 막아요.'},
+ {n:'시트파일',s:1.35,wt:1,cost:2000,days:2,d:'물을 막아 보일링 걱정이 없어요. 대신 잘 휘어요.'},
+ {n:'CIP',s:.6,wt:0,cost:6000,days:6,d:'콘크리트 말뚝벽이라 잘 안 밀려요. 물은 따로 막아야 해요.'},
+ {n:'SCW',s:.55,wt:1,cost:9000,days:8,d:'잘 안 밀리고 물도 막아요. 비싸고 오래 걸려요.'},
+ {n:'슬러리월',s:.38,wt:1,cost:16000,days:10,d:'지하연속벽. 강성과 차수 모두 최강이지만 가장 비싸고 오래 걸려요.'},
+ {n:'소일네일링',s:1.5,wt:0,cost:0,days:0,free:.8,nail:1,d:'벽체 없이 파면서 바로 네일을 박아요. 1m마다 박아야 하고, 한 박자만 늦어도 위험해요. 네일당 0.02억.'}
+];
+const SUPS=[
+ {n:'버팀보',t:['strut','strut'],x:'양쪽을 한 번에',d:'전 구간을 파야 걸 수 있어요. 단당 0.15억.'},
+ {n:'탑다운',t:['td','td'],x:'슬래브로 받침 · 느림',d:'지하 슬래브가 받쳐서 벽이 절반 가까이 덜 밀려요. 슬래브 아래라 파는 속도가 절반이고, 3m마다 타설해요. 층당 0.25억.'},
+ {n:'어스앵커',t:['anc','anc'],x:'벽마다 따로 · 빠름',d:'그 벽 옆 두 칸만 파면 바로 시공돼요. 굴착 공간이 비어 파기도 빨라요. 개당 0.08억.'},
+ {n:'레이커',t:['rak','rak'],x:'가운데 먼저 · 순서 퍼즐',d:'가운데 4칸을 바닥까지 파면 기초가 타설되고, 거기서 벽 쪽으로 비스듬히 받쳐요. 개당 0.1억.'},
+ {n:'좌 앵커 + 우 레이커',t:['anc','rak'],x:'혼합',d:'왼쪽은 앵커, 오른쪽은 가운데 기초에서 레이커로 받쳐요.'},
+ {n:'좌 레이커 + 우 앵커',t:['rak','anc'],x:'혼합',d:'왼쪽은 레이커, 오른쪽은 앵커로 받쳐요.'}
+];
+const KN={strut:'버팀보',td:'슬래브',anc:'앵커',rak:'레이커',nail:'네일',pre:'프리로딩'};
+const GAP={strut:2,td:3,anc:2,rak:2,nail:1};
+const DUR={strut:1.3,anc:1,rak:1.1,td:2.5,nail:.5};
+const COST={strut:1500,anc:800,rak:1000,td:2500,nail:200};
+let st=STAGES[0],S=null,best={},pick={st:0,w:0,s:0,pre:false};
+try{best=JSON.parse(localStorage.getItem('shoring-best')||'{}')}catch(e){}
+
+const cv=$('cv'),cx=cv.getContext('2d');let W=360,H=400,sc=22.5,y0=54;
+const X=m=>m*sc,Y=z=>y0+z*sc;
+function size(){W=cv.clientWidth||360;const dpr=Math.min(2,window.devicePixelRatio||1);sc=W/16;y0=2.4*sc;H=Math.round(y0+(st.target+2.2)*sc);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';cx.setTransform(dpr,0,0,dpr,0,0)}
+const sizeObs=new ResizeObserver(()=>{size();draw()});sizeObs.observe($('wrap'));
+
+const speck=[];for(let i=0;i<620;i++)speck.push([Math.random()*16,Math.random()*20,Math.random()*.06+.02,Math.random()<.5]);
+const bl=s=>!!(st.bldg&&st.bldg[s]);
+
+function init(i){st=STAGES[i];window.KBG&&KBG.start(st.name);const wl=WALLS[pick.w],typ=wl.nail?['nail','nail']:SUPS[pick.s].t;
+ S={i,wall:wl,w:pick.w,sp:wl.nail?-1:pick.s,pre:!wl.nail&&pick.s===0&&pick.pre,typ,d:Array(8).fill(0),cur:3,struts:[],slabs:typ[0]==='td'?[0]:[],rakers:[],lv:[[],[]],n:0,base:false,bp:0,
+  t:wl.days,cost:wl.cost,dL:0,dR:0,maxDel:0,cool:0,mode:'play',g:null,inst:null,boil:0,grout:!!wl.wt,gro:0,rain:0,rainAt:st.rain?22+Math.random()*18:-1,comp:[0,0],parts:[],beep:0,col:null,pour:0,shake:0,lastB:''};
+ const wet=st.wl!==undefined&&!wl.wt;$('mB').hidden=!wet;$('mt').classList.toggle('three',wet);$('bC').hidden=!wet;
+ for(const s of ['L','R']){$('t'+s+'1').style.left=(st.lim[0]/st.lim[2]*100)+'%';$('t'+s+'2').style.left=(st.lim[1]/st.lim[2]*100)+'%'}
+ size();$('ovStart').hidden=true;$('ovEnd').hidden=true;
+ say(typ.includes('rak')?'레이커: 가운데 4칸(3~6번째)을 먼저 바닥까지 파세요. 벽 옆은 남겨 두고요.':typ[0]==='nail'?'1m 팔 때마다 그쪽 벽에 바로 네일(B)! 커서가 있는 쪽 벽에 박혀요.':typ[0]==='td'?'1층 슬래브는 쳐져 있어요. 전 구간을 4m 파서 지하 1층 슬래브(3m)를 치세요.':wet?'지하수위 아래로 깊게 파기 전에 차수(C)를 고민하세요.':typ.includes('anc')?'앵커는 커서가 있는 쪽 벽에 박혀요. 벽 옆 두 칸을 2m 파면 첫 앵커!':'가운데부터 2m까지 고르게 판 뒤 첫 버팀보를 걸어보세요.');}
+
+function edge(s){return s?Math.max(S.d[6],S.d[7]):Math.max(S.d[0],S.d[1])}
+function edgeMin(s){return s?Math.min(S.d[6],S.d[7]):Math.min(S.d[0],S.d[1])}
+function lastLv(s){let m=GAP[S.typ[s]]===1?-.5:0;for(const l of S.lv[s])if(l>m)m=l;return m}
+function hu(s){const e=edge(s);let last=0;for(const l of S.lv[s])if(l<e&&l>last)last=l;return[e,e-last]}
+function rate(s){const[e,h]=hu(s);const he=Math.max(0,h-(S.wall.free||st.free));let r=st.k*S.wall.s*(S.typ[s]==='td'?.45:1)*he*he+(he>0?.06:e>0?.004:0);if(S.rain>0)r*=st.rain;if(st.wl!==undefined&&!S.grout&&e>st.wl)r*=1.2;return r}
+function lvl(v){return v>=st.lim[1]?2:v>=st.lim[0]?1:0}
+
+let msgT=0;function say(t,c=''){const m=$('msg');m.textContent=t;m.className='msg '+c;msgT=3.5}
+
+let ac=null,mute=false;
+function snd(f,d=.08,type='square',v=.05){if(!ac||mute)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const t=ac.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function rumble(){if(!ac||mute)return;const n=ac.sampleRate*1.4,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=260;g.gain.value=.5;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start()}
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+
+function dirt(x,z,n,c){for(let i=0;i<n;i++)S.parts.push({x,z,vx:(Math.random()-.5)*2,vz:-Math.random()*2,l:.8+Math.random()*.5,c})}
+function layerC(z){for(const l of st.layers)if(z<l[0])return l[1];return st.layers[st.layers.length-1][1]}
+
+function move(dx){if(!S||S.mode!=='play')return;S.cur=Math.max(0,Math.min(7,S.cur+dx))}
+function checkDone(){if(S.mode!=='play')return;
+ if(S.typ.includes('rak')&&!S.base&&[2,3,4,5].every(i=>S.d[i]>=st.target)){S.mode='base';S.bp=0;say('가운데 바닥 도달! 레이커 받침 기초 타설 중…');return}
+ if(S.d.every(v=>v>=st.target)){S.mode='pour';S.pour=0;say('목표 굴착고 도달! 바닥 콘크리트 타설 중…')}}
+function dig(){if(!S||S.mode!=='play'||S.cool>0)return;const i=S.cur;
+ if(S.d[i]>=st.target){say('이 칸은 목표 깊이까지 다 팠어요.');S.cool=.3;return}
+ const wet=st.wl!==undefined&&!S.grout&&S.d[i]>=st.wl;let cd=S.typ.includes('strut')?.22:.17;if(S.slabs.length)cd=.34;if(wet)cd=Math.max(cd,.38);
+ S.d[i]+=1;S.cool=cd;dirt(4+i+.5,S.d[i]-.1,6,layerC(S.d[i]-.5));snd(90,.09,'triangle',.12);checkDone()}
+function support(){if(!S||S.mode!=='play')return;const side=S.cur<4?0:1,t=S.typ[side],nm=side?'오른쪽':'왼쪽',lv=Math.max(lvl(S.dL),lvl(S.dR)),gap=GAP[t],span=t==='strut'||t==='td';
+ const last=lastLv(side);let L;
+ if(span){L=Math.floor(Math.min(...S.d))-1;const need=last+gap;
+  if(L<need){say(`다음 ${KN[t]} 위치는 ${need}m예요. 전 구간을 ${need+1}m까지 파세요.`,'warn');return}}
+ else{if(t==='rak'&&!S.base){say('먼저 가운데 4칸을 목표 깊이까지 파서 기초를 치세요. 레이커는 기초에서 받쳐요.','warn');return}
+  L=t==='nail'?edgeMin(side)-.5:Math.floor(edgeMin(side))-1;const need=last+gap;
+  if(L<need){say(`${nm} 다음 ${KN[t]} 위치는 ${need}m예요. 그 벽 옆 두 칸을 ${need+(t==='nail'?.5:1)}m까지 파세요.`,'warn');return}}
+ if(t==='td'||t==='nail'){S.mode='inst';S.inst={k:t,L,s:span?-1:side,t:0};say(t==='td'?`지하 ${L}m 슬래브 타설 중…`:`${nm} ${L}m 네일 시공`);return}
+ S.mode='gauge';S.g={k:t,L,s:span?-1:side,p:0,dir:1,w:.24-lv*.07,c:.2+Math.random()*.6,lock:0};say(`${span?'':nm+' '}${L}m ${KN[t]} 시공 중. 초록 구간에서 A!`)}
+function hit(){const g=S.g;if(!g||g.lock>0)return;const ok=g.p>=g.c-g.w/2&&g.p<=g.c+g.w/2;
+ if(g.k==='pre'){S.g=null;S.mode='play';S.cost+=400;if(ok){S.dL*=.85;S.dR*=.85;snd(880,.12);say('프리로딩 성공! 벽이 조금 되돌아왔어요.')}else{snd(140,.2,'sawtooth',.06);say('프리로딩 실패. 비용만 나갔어요.','bad')}return}
+ if(ok){S.mode='inst';S.inst={k:g.k,L:g.L,s:g.s,t:0};S.g=null;snd(660,.08);say('성공! 정착 중…')}
+ else{g.lock=.7;snd(140,.2,'sawtooth',.06);say('빗나갔어요! 다시 맞추는 중…','bad')}}
+function grout(){if(!S||S.mode!=='play'||st.wl===undefined)return;if(S.grout){say('차수는 이미 되어 있어요.');return}
+ S.mode='grout';S.gro=0;S.cost+=8000;say('차수 그라우팅 시공 중… 굴착 중지 (공사비 +0.8억)','warn')}
+
+function collapse(side,why){S.mode='collapse';S.col={side,t:0,why};rumble();S.shake=1}
+
+function update(dt){if(!S)return;
+ for(const k of ['L','R'])if(held[k]){rep[k]-=dt;if(rep[k]<=0){move(k==='L'?-1:1);rep[k]=.11}}
+ if(held.A&&S.mode==='play'&&S.cool<=0)dig();
+ S.cool=Math.max(0,S.cool-dt);
+ for(const p of S.parts){p.vz+=9*dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.l-=dt}S.parts=S.parts.filter(p=>p.l>0);
+ S.shake=Math.max(0,S.shake-dt*1.5);
+ if(msgT>0){msgT-=dt;if(msgT<=0&&S.mode==='play')$('msg').className='msg'}
+ if(S.mode==='collapse'){S.col.t+=dt;S.shake=Math.max(S.shake,.6);if(Math.random()<.5)dirt(S.col.side?12:4,Math.random()*edge(S.col.side?1:0),2,'#9a7a55');if(S.col.t>1.6&&!S.endShown)end(false);return}
+ if(S.mode==='win')return;
+ S.t+=dt;
+ S.dL+=rate(0)*dt;S.dR+=rate(1)*dt;S.maxDel=Math.max(S.maxDel,S.dL,S.dR);
+ const wn=S.wall.nail?'사면':'흙막이벽';
+ if(S.dL>=st.lim[2])return collapse(0,bl(0)?`좌측 ${wn} 붕괴, 인접 건물 피해`:`좌측 ${wn} 붕괴`);
+ if(S.dR>=st.lim[2])return collapse(1,bl(1)?`우측 ${wn} 붕괴, 인접 건물 피해`:`우측 ${wn} 붕괴`);
+ const lv=Math.max(lvl(S.dL),lvl(S.dR));
+ if(lv){S.beep-=dt;if(S.beep<=0){snd(lv>1?1250:880,.12,'square',.05);S.beep=lv>1?.35:1;if(lv>1)S.shake=Math.max(S.shake,.25)}
+  for(const s of [0,1]){const l=lvl(s?S.dR:S.dL);if(l&&Math.random()<l*2.5*dt){const e=edge(s),z=Math.random()*e;dirt(s?12-off(s,z)-.1:4+off(s,z)+.1,z,1,layerC(z))}}}
+ if(st.wl!==undefined){const mx=Math.max(...S.d);
+  if(!S.grout&&mx>st.wl+2)S.boil+=(mx-st.wl-1)*1.15*dt;else S.boil=Math.max(0,S.boil-6*dt);
+  if(S.boil>=100)return collapse(2,'굴착 바닥 보일링 발생');}
+ if(S.rainAt>0&&S.t>=S.rainAt){S.rain=12;S.rainAt=-1;say('집중호우! 12초 동안 토압이 크게 늘어나요.','bad')}
+ if(S.rain>0)S.rain-=dt;
+ for(const s of [0,1])if(bl(s)&&!S.comp[s]&&(s?S.dR:S.dL)>=st.lim[0]){S.comp[s]=1;S.cost+=3000;say(`${s?'오른쪽':'왼쪽'} 건물 균열 민원 접수! 공사비 +0.3억`,'bad')}
+ if(S.mode==='gauge'){const g=S.g;g.lock=Math.max(0,g.lock-dt);g.p+=g.dir*dt*1.25;if(g.p>1){g.p=1;g.dir=-1}if(g.p<0){g.p=0;g.dir=1}}
+ if(S.mode==='inst'){const I=S.inst;I.t+=dt;if(I.t>=DUR[I.k]){
+  if(I.s<0){S.lv[0].push(I.L);S.lv[1].push(I.L);(I.k==='td'?S.slabs:S.struts).push(I.L)}else{S.lv[I.s].push(I.L);if(I.k==='rak')S.rakers.push([I.s,I.L])}
+  S.cost+=COST[I.k];S.n++;S.inst=null;snd(220,.2,'square',.07);
+  if(I.k==='strut'&&S.pre){S.mode='gauge';S.g={k:'pre',L:I.L,s:-1,p:0,dir:1,w:.16,c:.2+Math.random()*.6,lock:0};say('버팀보 거치 완료. 잭으로 선행하중! 초록에서 A')}
+  else{S.mode='play';say(`${KN[I.k]} 설치 완료. 다시 파세요!`);checkDone()}}}
+ if(S.mode==='grout'){S.gro+=dt;if(S.gro>=5){S.grout=true;S.mode='play';say('차수 완료. 보일링 걱정은 끝!')}}
+ if(S.mode==='base'){S.bp+=dt;if(S.bp>=1.4){S.base=true;S.mode='play';say('기초 완료! 이제 벽 쪽을 파면서 레이커(B)를 거세요.');checkDone()}}
+ if(S.mode==='pour'){S.pour+=dt;if(S.pour>=1.6){S.mode='win';end(true)}}
+}
+
+function off(s,z){if(!S)return 0;const e=edge(s),del=s===1?S.dR:S.dL,zc=Math.max(1,e*.72),w=Math.max(1.6,e*.45);let o=del*(.75/45)*Math.exp(-(((z-zc)/w)**2));if(S.col&&S.col.side===s)o+=Math.min(1,S.col.t/1.2)*1.6*Math.min(1,z/Math.max(1,e));return o}
+const wx=(s,z)=>s?12-off(1,z):4+off(0,z);
+
+function bldg(s,crack){const c=cx,x0=s?12.7:-.1;c.fillStyle='#c9c3b8';c.fillRect(X(x0),Y(-2.5),X(3.4),X(2.5));c.fillStyle='#7f7a72';c.fillRect(X(x0),Y(0),X(3.4),X(1.3));
+ c.fillStyle='#5d7890';for(let r=0;r<2;r++)for(let k=0;k<4;k++)c.fillRect(X(x0+.3+k*.8),Y(-2.2+r*1.05),X(.5),X(.6));
+ c.fillStyle='#fff';c.fillText('인접 건물',X(x0+.3),Y(-.15));
+ if(crack>=st.lim[0]){const a=s?x0+.4:x0+2.9;c.strokeStyle='#3b2a1f';c.lineWidth=1.5;c.beginPath();c.moveTo(X(a),Y(-2.4));c.lineTo(X(a+.3),Y(-1.8));c.lineTo(X(a+.1),Y(-1.2));c.lineTo(X(a+.5),Y(-.5));if(crack>=st.lim[1]){const b=s?x0+2.9:x0+.5;c.moveTo(X(b),Y(-2.3));c.lineTo(X(b-.4),Y(-1.6));c.lineTo(X(b-.1),Y(-.9))}c.stroke()}}
+
+function draw(){const c=cx;c.save();c.clearRect(0,0,W,H);
+ if(S&&S.shake>0)c.translate((Math.random()-.5)*S.shake*10,(Math.random()-.5)*S.shake*6);
+ const sky=c.createLinearGradient(0,0,0,y0);sky.addColorStop(0,S&&S.rain>0?'#6d7a84':'#9fc7dc');sky.addColorStop(1,S&&S.rain>0?'#a3aeb4':'#e3eef0');c.fillStyle=sky;c.fillRect(-10,-10,W+20,y0+10);
+ let top=0;for(const l of st.layers){c.fillStyle=l[1];c.fillRect(-10,Y(top),W+20,X(Math.min(l[0],40)-top)+20);top=l[0]}
+ for(const p of speck){c.fillStyle=p[3]?'#0000002a':'#ffffff1c';c.beginPath();c.arc(X(p[0]),Y(p[1]),X(p[2]),0,7);c.fill()}
+ c.font='600 12px "Noto Sans KR"';c.fillStyle='#ffffffd0';top=0;
+ for(const l of st.layers){const m=Math.max(bl(0)?1.8:.4,Math.min((top+Math.min(l[0],st.target+2))/2,st.target+1.6));c.fillText(l[2],X(.25),Y(m)+4);top=l[0]}
+ if(st.wl!==undefined){c.strokeStyle='#3aa0ff';c.setLineDash([6,4]);c.lineWidth=2;c.beginPath();c.moveTo(0,Y(st.wl));c.lineTo(X(4),Y(st.wl));c.moveTo(X(12),Y(st.wl));c.lineTo(W,Y(st.wl));c.stroke();c.setLineDash([]);c.fillStyle='#bfe2ff';c.fillText('▽ 지하수위',X(.25),Y(st.wl)-4)}
+ for(const s of [0,1])if(bl(s))bldg(s,S?(s?S.dR:S.dL):0);
+ const d=S?S.d:Array(8).fill(0),typ=S?S.typ:['strut','strut'],wt=S?S.w:0;
+ c.fillStyle='#2b2926';for(let i=0;i<8;i++)if(d[i]>0)c.fillRect(X(4+i)-.5,Y(0),X(1)+1,X(d[i]));
+ c.strokeStyle='#ffffff10';c.lineWidth=1;for(let i=1;i<8;i++){c.beginPath();c.moveTo(X(4+i),Y(0));c.lineTo(X(4+i),Y(Math.min(d[i-1],d[i])));c.stroke()}
+ if(S&&st.wl!==undefined&&!S.grout)for(let i=0;i<8;i++)if(d[i]>st.wl){c.fillStyle='#2f8fe0aa';c.fillRect(X(4+i),Y(d[i]-.22),X(1),X(.22));if(S.boil>40&&Math.random()<S.boil/200){c.fillStyle='#d9c08a';c.beginPath();c.arc(X(4+i+Math.random()),Y(d[i]-.15),X(.07),0,7);c.fill()}}
+ if(S&&S.pour>0){c.fillStyle='#a9a9a4';c.fillRect(X(4),Y(st.target-.4*Math.min(1,S.pour/1.4)),X(8),X(.4))}
+ if(S&&(S.base||S.mode==='base')){const p=S.base?1:Math.min(1,S.bp/1.2);c.fillStyle='#a9a9a4';c.fillRect(X(6),Y(st.target-.5*p),X(4),X(.5*p));c.strokeStyle='#777';c.strokeRect(X(6),Y(st.target-.5*p),X(4),X(.5*p))}
+ c.strokeStyle='#ffc40088';c.setLineDash([5,5]);c.lineWidth=1.5;c.beginPath();c.moveTo(X(4),Y(st.target));c.lineTo(X(12),Y(st.target));c.stroke();c.setLineDash([]);
+ c.fillStyle='#ffc400';c.fillText(`목표 -${st.target}m`,X(8)-28,Y(st.target)+15);
+ c.fillStyle='#ffffffb0';for(let z=2;z<=st.target;z+=2){c.fillRect(W-X(.35),Y(z)-1,X(.35),2);c.fillText('-'+z,W-X(.35)-22,Y(z)+4)}
+ if(typ.includes('strut')||typ.includes('td')){c.strokeStyle='#58606a';c.lineWidth=Math.max(2,X(typ[0]==='td'?.16:.08));c.beginPath();c.moveTo(X(8),Y(0));c.lineTo(X(8),Y(st.target+2));c.stroke()}
+ if(S){for(const s of [0,1]){if(typ[s]==='anc')for(const L of S.lv[s])anchor(s,L,1);if(typ[s]==='nail')for(const L of S.lv[s])nail(s,L,1)}
+  if(S.inst&&S.inst.k==='anc')anchor(S.inst.s,S.inst.L,Math.min(1,S.inst.t/.8));
+  if(S.inst&&S.inst.k==='nail')nail(S.inst.s,S.inst.L,Math.min(1,S.inst.t/.4))}
+ for(const s of [0,1]){const e=S?edge(s):0,dir=s?-1:1,bx=s?12:4;
+  for(let z=0;z<e;z+=.25){const o=off(s,z+.12);c.fillStyle=layerC(z);c.fillRect(X(bx+(s?-o:0)),Y(z),X(o)+1,X(.25)+.5)}
+  const path=(z0=-.3,z1=st.target+2.2)=>{c.beginPath();for(let z=z0;z<=z1;z+=.25){const xx=X(bx+dir*off(s,z));z<z0+.1?c.moveTo(xx,Y(z)):c.lineTo(xx,Y(z))}};
+  const lag=s?d[7]:d[0];
+  if(wt===0){for(let z=.1;z<lag;z+=.3){const o=off(s,z);c.fillStyle=(z*10|0)%2?'#a8743c':'#bb8547';c.fillRect(X(bx+dir*o)+(s?-X(.16):0),Y(z),X(.16),X(.26))}
+   c.strokeStyle='#353c44';c.lineWidth=Math.max(3,X(.16));path();c.stroke()}
+  else if(wt===1){c.strokeStyle='#3e5566';c.lineWidth=Math.max(2,X(.06));c.beginPath();let k=0;for(let z=-.3;z<=st.target+2.2;z+=.2){const xx=X(bx+dir*off(s,z))+((k++%2)?X(.12):-X(.12));z<-.2?c.moveTo(xx,Y(z)):c.lineTo(xx,Y(z))}c.stroke()}
+  else if(wt===5){if(lag>0){c.strokeStyle='#b8b8b2';c.lineWidth=Math.max(3,X(.14));path(0,lag);c.stroke()}}
+  else{const th=[0,0,.42,.55,.7][wt],col=['','','#8d9096','#b9ab92','#6f7377'][wt],jt=[0,0,.5,.8,2][wt];c.lineCap='butt';c.strokeStyle=col;c.lineWidth=X(th);c.save();c.translate(-dir*X(th/2-.08),0);path();c.stroke();
+   c.strokeStyle='#00000035';c.lineWidth=wt===4?2:1;for(let z=0;z<st.target+2;z+=jt){const xx=X(bx+dir*off(s,z));c.beginPath();c.moveTo(xx-X(th/2),Y(z));c.lineTo(xx+X(th/2),Y(z));c.stroke()}c.restore()}}
+ const beam=(L,yy)=>{const xl=X(wx(0,L))+X(.08),xr=X(wx(1,L))-X(.08),h=Math.max(5,X(.32));c.fillStyle='#f0b400';c.fillRect(xl,yy-h/2,xr-xl,h);c.strokeStyle='#6e5200';c.lineWidth=1;c.strokeRect(xl,yy-h/2,xr-xl,h);c.fillStyle='#d79c00';c.fillRect(xl,yy-h/2,X(.25),h);c.fillRect(xr-X(.25),yy-h/2,X(.25),h);c.fillStyle='#6e5200';for(let x=xl+X(1);x<xr-X(.5);x+=X(1))c.fillRect(x,yy-h/2,1.5,h)};
+ const slab=(L,p=1)=>{const xl=X(wx(0,L)),xr=X(wx(1,L)),h=X(.4)*p;c.fillStyle='#9c9e9f';c.fillRect(xl,Y(L)-h/2,xr-xl,h);c.fillStyle='#7d8082';c.fillRect(xl,Y(L)+h/2-2,xr-xl,2)};
+ if(S){for(const L of S.struts)beam(L,Y(L));for(const L of S.slabs)if(L>0)slab(L);for(const [s,L] of S.rakers)raker(s,L,1);
+  const I=S.inst;if(I&&I.k==='strut'){const p=Math.min(1,I.t/1),e=1-(1-p)**3;beam(I.L,Y(-1.5+(I.L+1.5)*e))}
+  if(I&&I.k==='td')slab(I.L,Math.min(1,I.t/2.3));if(I&&I.k==='rak')raker(I.s,I.L,Math.min(1,I.t/.9));
+  for(const s of [0,1])if(typ[s]==='anc'||typ[s]==='rak')for(const L of S.lv[s]){const xx=X(wx(s,L)),dir=s?-1:1;c.fillStyle='#f0b400';c.fillRect(xx+(s?-X(.3):0),Y(L)-X(.22),X(.3),X(.44));c.fillStyle='#555';c.fillRect(xx+dir*X(.3)+(s?-X(.12):0),Y(L)-X(.1),X(.12),X(.2))}}
+ if(typ[0]==='td'){c.fillStyle='#9c9e9f';c.fillRect(X(4),Y(0)-X(.25),X(8),X(.4))}
+ else{c.fillStyle='#6b7178';c.fillRect(X(4),Y(0)-X(.2),X(8),X(.2));c.fillStyle='#8c939b';for(let x=4;x<12;x+=.5)c.fillRect(X(x),Y(0)-X(.2),X(.04),X(.2))}
+ for(const [a,b] of [[bl(0)?3.4:2.6,3.9],[12.1,bl(1)?12.6:13.4]]){for(let x=a;x<b;x+=.3){c.fillStyle=((x*10|0)%6<3)?'#ffc400':'#222';c.fillRect(X(x),Y(-.5),X(.3),X(.12))}c.fillStyle='#444';c.fillRect(X(a),Y(-.5),X(.05),X(.5));c.fillRect(X(b-.05),Y(-.5),X(.05),X(.5))}
+ if(S){const cc=4+S.cur+.5;c.strokeStyle='#ffc400';c.setLineDash([4,3]);c.lineWidth=1.5;c.strokeRect(X(4+S.cur)+1,Y(0)+1,X(1)-2,X(Math.max(d[S.cur],.4))-2);c.setLineDash([]);excav(cc,d[S.cur])}
+ for(const p of S?S.parts:[]){c.fillStyle=p.c;c.fillRect(X(p.x)-2,Y(p.z)-2,4,4)}
+ if(S&&S.col){const s=S.col.side,p=Math.min(1,S.col.t/1.2),e=Math.max(2,edge(s===2?0:s));
+  if(s===2){c.fillStyle='#c9a86bdd';const mx=Math.max(...d);c.fillRect(X(4),Y(mx-p*3),X(8),X(p*3))}
+  else{const dir=s?-1:1,bx=s?12:4;c.fillStyle='#8f6e48';c.beginPath();c.moveTo(X(bx-dir*e*.45),Y(0));c.lineTo(X(bx+dir*p*2.4),Y(e*.45*p));c.lineTo(X(bx+dir*p*5),Y(e));c.lineTo(X(bx),Y(e));c.closePath();c.fill()}}
+ if(S&&S.rain>0){c.strokeStyle='#dfe9f2aa';c.lineWidth=1;c.beginPath();for(let i=0;i<70;i++){const x=Math.random()*W,y=Math.random()*H;c.moveTo(x,y);c.lineTo(x-4,y+12)}c.stroke()}
+ c.restore();
+ if(S){const lv=Math.max(lvl(S.dL),lvl(S.dR));if(lv===2||S.mode==='collapse'){const a=.18+.12*Math.sin(performance.now()/90);const gr=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.8);gr.addColorStop(0,'#ff000000');gr.addColorStop(1,`rgba(255,40,20,${a})`);c.fillStyle=gr;c.fillRect(0,0,W,H)}}
+ if(S&&S.mode==='gauge')gauge();
+ if(S&&S.mode==='grout')panel('차수 그라우팅',S.gro/5,'#2f7fd0');
+ if(S&&S.mode==='base')panel('레이커 받침 기초 타설',S.bp/1.4,'#a9a9a4');
+ if(S&&S.inst&&S.inst.k==='td')panel(`지하 ${S.inst.L}m 슬래브 타설`,S.inst.t/2.5,'#a9a9a4');
+ if(S&&S.mode==='pour')panel('바닥 콘크리트 타설',S.pour/1.6,'#a9a9a4');
+}
+function anchor(s,L,p){const c=cx,dir=s?1:-1,x0=wx(s,L),len=5.6*p,a=.36,x1=x0+dir*Math.cos(a)*len,z1=L+Math.sin(a)*len;
+ c.strokeStyle='#c9ccd1';c.lineWidth=Math.max(1.5,X(.05));c.beginPath();c.moveTo(X(x0),Y(L));c.lineTo(X(x1),Y(z1));c.stroke();
+ if(len>3.4){const b=3.4,xb=x0+dir*Math.cos(a)*b,zb=L+Math.sin(a)*b;c.strokeStyle='#9a9a94';c.lineCap='round';c.lineWidth=Math.max(4,X(.22));c.beginPath();c.moveTo(X(xb),Y(zb));c.lineTo(X(x1),Y(z1));c.stroke();c.lineCap='butt'}}
+function nail(s,L,p){const c=cx,dir=s?1:-1,x0=wx(s,L),len=3*p,a=.26;c.strokeStyle='#d6d8dc';c.lineWidth=Math.max(1.5,X(.06));c.beginPath();c.moveTo(X(x0),Y(L));c.lineTo(X(x0+dir*Math.cos(a)*len),Y(L+Math.sin(a)*len));c.stroke();c.fillStyle='#888';c.fillRect(X(x0)-X(.1),Y(L)-X(.1),X(.2),X(.2))}
+function raker(s,L,p){const c=cx,fx=s?9.7:6.3,fz=st.target-.5,tx=wx(s,L),x=fx+(tx-fx)*p,z=fz+(L-fz)*p;c.lineCap='butt';c.strokeStyle='#f0b400';c.lineWidth=Math.max(5,X(.28));c.beginPath();c.moveTo(X(fx),Y(fz));c.lineTo(X(x),Y(z));c.stroke();c.strokeStyle='#6e5200';c.lineWidth=1;c.stroke()}
+function excav(cc,dd){const c=cx,bx=Math.max(1.2,cc-1.4),lift=S.cool>0?S.cool*1.5:0;
+ c.fillStyle='#2b2b2b';c.fillRect(X(bx-.95),Y(-.4)-X(.2),X(1.9),X(.4));c.fillStyle='#555';for(let i=0;i<4;i++){c.beginPath();c.arc(X(bx-.7+i*.47),Y(-.4),X(.12),0,7);c.fill()}
+ c.fillStyle='#f5b800';c.fillRect(X(bx-.85),Y(-1.15)-X(.2),X(1.55),X(.75));c.fillRect(X(bx-.85),Y(-1.8)-X(.2),X(.7),X(.7));c.fillStyle='#9fd3f0';c.fillRect(X(bx-.75),Y(-1.7)-X(.2),X(.5),X(.42));
+ const P=[X(bx+.5),Y(-1.2)],E=[X(cc+.35),Y(-2.05)],B=[X(cc),Y(Math.max(dd,.3)-.25-lift)];
+ c.lineCap='round';c.strokeStyle='#e0a500';c.lineWidth=Math.max(4,X(.24));c.beginPath();c.moveTo(...P);c.lineTo(...E);c.stroke();c.lineWidth=Math.max(3,X(.15));c.beginPath();c.moveTo(...E);c.lineTo(...B);c.stroke();c.lineCap='butt';
+ c.fillStyle='#3a3a3a';c.beginPath();c.moveTo(B[0]-X(.25),B[1]);c.lineTo(B[0]+X(.25),B[1]);c.lineTo(B[0]+X(.1),B[1]+X(.32));c.lineTo(B[0]-X(.3),B[1]+X(.25));c.closePath();c.fill()}
+function box(h){const w=Math.min(W-30,330),x=(W-w)/2,y=Math.max(10,y0*.25);cx.fillStyle='#14161aee';cx.fillRect(x,y,w,h);cx.strokeStyle='#ffc400';cx.lineWidth=2;cx.strokeRect(x,y,w,h);return[x,y,w]}
+function gauge(){const g=S.g,[x,y,w]=box(70),c=cx;c.fillStyle='#fff';c.font='700 14px "Noto Sans KR"';
+ const tt={strut:'버팀보 크레인 거치',anc:'앵커 천공',rak:'레이커 거치',pre:'프리로딩 잭 가압'}[g.k];c.fillText(`${g.s<0?'':g.s?'우측 ':'좌측 '}${g.L}m ${tt} — 초록에서 A`,x+12,y+22);
+ const bx=x+12,bw=w-24,by=y+34;c.fillStyle='#3a3f45';c.fillRect(bx,by,bw,22);c.fillStyle=g.lock>0?'#555':g.k==='pre'?'#4db3ff':'#3ecf6a';c.fillRect(bx+bw*(g.c-g.w/2),by,bw*g.w,22);c.fillStyle=g.lock>0?'#ff6a4d':'#fff';c.fillRect(bx+bw*g.p-3,by-5,6,32);c.font='12px "Noto Sans KR"'}
+function panel(t,p,col){const[x,y,w]=box(56),c=cx;c.fillStyle='#fff';c.font='700 14px "Noto Sans KR"';c.fillText(t,x+12,y+22);c.fillStyle='#3a3f45';c.fillRect(x+12,y+32,w-24,14);c.fillStyle=col;c.fillRect(x+12,y+32,(w-24)*Math.min(1,p),14);c.font='12px "Noto Sans KR"'}
+
+function hud(){if(!S)return;$('hDay').textContent=Math.floor(S.t)+'일';$('hCost').textContent=(S.cost/10000).toFixed(2)+'억';$('hDep').textContent=Math.min(...S.d)+'/'+st.target+'m';$('hSt').textContent=S.n+'개';
+ const bt=KN[S.typ[S.cur<4?0:1]];if(bt!==S.lastB){S.lastB=bt;$('bB').innerHTML='B<br>'+bt}
+ for(const [s,v] of [['L',S.dL],['R',S.dR]]){$('v'+s).textContent=v.toFixed(1)+'mm';const u=$('g'+s),l=lvl(v);u.style.width=Math.min(100,v/st.lim[2]*100)+'%';u.style.background=l===2?'var(--hot)':l?'var(--warn)':'var(--ok)'}
+ if(st.wl!==undefined){$('vB').textContent=S.grout?'차수 완료':Math.floor(S.boil)+'%';$('gB').style.width=Math.min(100,S.boil)+'%';$('gB').style.background=S.boil>60?'var(--hot)':S.boil>30?'var(--warn)':'#3a9ff0'}}
+
+
+function ch(o){const sk=o.angry?'#ef7a63':'#f2c9a0',b=o.body;
+ const A={down:'M24 56L16 82M56 56L64 82',up:'M24 56L10 30M56 56L70 30',cross:'M24 60L56 68M56 60L24 68',thumb:'M24 56L16 82M56 56L68 42',head:'M24 56L20 26M56 56L60 26',clip:'M24 56L16 82M56 56L58 74',clap:'M24 56L38 70M56 56L42 70',slam:'M24 56L16 82M56 56L72 34'}[o.pose];
+ const E={happy:'<path d="M30 31q3-4 6 0M44 31q3-4 6 0" stroke="#222" stroke-width="2.2" fill="none"/><path d="M31 37q9 10 18 0z" fill="#7a1f1f"/>',
+  smile:'<circle cx="33" cy="30" r="2"/><circle cx="47" cy="30" r="2"/><path d="M33 38q7 6 14 0" stroke="#222" stroke-width="2.2" fill="none"/>',
+  sigh:'<path d="M30 31h6M44 31h6M34 40h12" stroke="#222" stroke-width="2.2"/>',
+  angry:'<path d="M29 24l8 4M51 24l-8 4" stroke="#222" stroke-width="2.6"/><circle cx="34" cy="31" r="2"/><circle cx="46" cy="31" r="2"/><rect x="33" y="37" width="14" height="7" rx="2" fill="#5a1010"/>',
+  serious:'<path d="M30 26l6 1M50 26l-6 1" stroke="#222" stroke-width="2"/><circle cx="33" cy="31" r="2"/><circle cx="47" cy="31" r="2"/><path d="M34 40q6-3 12 0" stroke="#222" stroke-width="2.2" fill="none"/>',
+  shock:'<circle cx="33" cy="30" r="3.4" fill="#fff" stroke="#222" stroke-width="1.6"/><circle cx="47" cy="30" r="3.4" fill="#fff" stroke="#222" stroke-width="1.6"/><ellipse cx="40" cy="40" rx="4" ry="5" fill="#5a1010"/>'}[o.face];
+ return `<svg viewBox="0 0 80 110" class="ch ${o.cls||''}" aria-hidden="true">${o.steam?'<g class="steam"><circle cx="28" cy="6" r="5"/><circle cx="52" cy="4" r="6"/></g>':''}
+ <rect x="27" y="86" width="10" height="20" rx="3" fill="#2b2b2b"/><rect x="43" y="86" width="10" height="20" rx="3" fill="#2b2b2b"/>
+ <rect x="22" y="48" width="36" height="42" rx="10" fill="${b}"/>${o.vest?'<rect x="22" y="48" width="36" height="42" rx="10" fill="#ff8a1e"/><rect x="22" y="64" width="36" height="5" fill="#eef3f3"/>':''}
+ ${o.tie?'<path d="M40 50l-4 6 4 18 4-18z" fill="#c0392b"/>':''}${o.band?'<rect x="19" y="58" width="11" height="8" rx="1" fill="#ffd400"/>':''}
+ <g class="arms"><path d="${A}" stroke="${o.vest?'#ff8a1e':b}" stroke-width="8" stroke-linecap="round" fill="none"/>${o.pose==='thumb'?'<rect x="64" y="28" width="6" height="12" rx="3" fill="'+sk+'"/>':''}${o.pose==='clip'?'<rect x="50" y="64" width="20" height="24" rx="2" fill="#9c6b3c"/><rect x="53" y="68" width="14" height="17" fill="#fff"/><path d="M55 73h10M55 77h10M55 81h7" stroke="'+(o.red?'#d22':'#999')+'" stroke-width="1.5"/>':''}</g>
+ <circle cx="40" cy="31" r="16" fill="${sk}"/>${o.hat?`<path d="M23 28a17 17 0 0 1 34 0z" fill="${o.hat}"/><rect x="21" y="26" width="38" height="4" rx="2" fill="${o.hat}"/>`:o.hair?'<path d="M24 26a16 16 0 0 1 32 0q-6-6-16-5t-16 5z" fill="#2b2b2b"/>':''}
+ ${o.glasses?'<circle cx="33" cy="30" r="5" fill="none" stroke="#333" stroke-width="1.5"/><circle cx="47" cy="30" r="5" fill="none" stroke="#333" stroke-width="1.5"/><path d="M38 30h4" stroke="#333" stroke-width="1.5"/>':''}
+ <g fill="#222">${E}</g></svg>`}
+function who(name,svg,bub,d,extra=''){return `<div class="who">${bub?`<div class="bub" style="--d:${d}s">${bub}</div>`:''}${svg}${extra}<small>${name}</small></div>`}
+function siren(){let k=0;const t=setInterval(()=>{snd(k%2?720:960,.22,'sawtooth',.04);if(++k>9)clearInterval(t)},250)}
+function scene(win){const nc=S.comp[0]+S.comp[1];
+ if(!win){siren();return `<div class="scene siren">`
+  +who('사업주',ch({body:'#2c3e50',tie:1,hair:1,glasses:1,pose:'head',face:'shock',cls:'shake'}),'아니 이게 무슨…!',.6)
+  +who('국토안전관리원 점검관',ch({body:'#2f4a6d',vest:1,hat:'#f4f4f4',pose:'down',face:'serious'}),'',0,'<div class="stampm" style="--c:#e0281c;--d:1.6s">작업중지</div>')
+  +who('고용노동부 근로감독관',ch({body:'#1f2a44',band:1,pose:'clip',red:1,face:'serious',cls:'walkin'}),'중대재해처벌법 위반 혐의로 조사 들어갑니다. 전면 작업중지입니다.',1.1)+'</div>'}
+ const r=S.cost/st.budget,over=((S.cost-st.budget)/10000).toFixed(2);
+ const boss=r<.85?[{pose:'up',face:'happy',cls:'jump'},'이렇게 싸게요? 다음 현장도 맡깁시다!']:r<=1?[{pose:'clap',face:'smile',cls:'clap bob'},'예산 안에서 끝냈네요. 좋습니다.']:r<=1.15?[{pose:'cross',face:'sigh',cls:'tilt'},'조금 넘었네요… 설명 좀 해 보세요.']:[{pose:'slam',face:'angry',angry:1,steam:1,cls:'shake'},`예산을 ${over}억이나 넘겨요?! 이게 말이 됩니까!`];
+ const safe=S.maxDel<st.lim[0]&&!nc,warn=!safe&&S.maxDel<st.lim[1]&&!nc;
+ const insp=safe?[{pose:'thumb',face:'smile'},'계측 관리가 아주 우수합니다.','<div class="stampm" style="--c:#1d8f4e;--d:1.5s">모범 현장</div>']:warn?[{pose:'clip',face:'serious',cls:'tilt'},'계측 경보가 있었네요. 관리 강화 바랍니다.','']:[{pose:'clip',red:1,face:'serious'},'개선 조치 계획서 제출하세요.','<div class="stampm" style="--c:#e0281c;--d:1.5s">개선 요구</div>'];
+ return `<div class="scene">`+who('사업주',ch(Object.assign({body:'#2c3e50',tie:1,hair:1,glasses:1},boss[0])),boss[1],.3)
+  +who('국토안전관리원 점검관',ch(Object.assign({body:'#2f4a6d',vest:1,hat:'#f4f4f4'},insp[0])),insp[1],.9,insp[2])+'</div>'}
+function comboName(){return S.wall.nail?S.wall.n:S.wall.n+' + '+SUPS[S.sp].n+(S.pre?'(프리로딩)':'')}
+function end(win){S.endShown=1;const o=$('ovEnd');let html;const combo=comboName(),nc=S.comp[0]+S.comp[1];
+ if(win){let p=100-32*(S.maxDel/st.lim[0])-Math.max(0,S.t-st.par)*1.5-Math.max(0,S.cost-st.budget)/1000*3-nc*10;
+  const g=p>=85?'S':p>=70?'A':p>=55?'B':p>=40?'C':'D';const k='s'+S.i,order='DCBAS',old=bestOf(S.i);if(!old||order.indexOf(g)>order.indexOf(old.g)){best[k]={g,m:combo};try{localStorage.setItem('shoring-best',JSON.stringify(best))}catch(e){}}
+  snd(523,.15);setTimeout(()=>snd(784,.25),150);
+  html=`<h2>굴착 완료</h2>${scene(true)}<div class="grade late" style="--d:1.9s">${g}</div><p class="late" style="--d:2s">${combo}</p><div class="res late" style="--d:2.1s"><span>공기</span><b>${Math.floor(S.t)}일 (기준 ${st.par}일)</b><span>최대 변위</span><b>${S.maxDel.toFixed(1)}mm (1차 ${st.lim[0]}mm)</b><span>지지</span><b>${S.n}개</b><span>공사비</span><b>${(S.cost/10000).toFixed(2)}억 (예산 ${(st.budget/10000).toFixed(2)}억)</b>${nc?`<span>민원</span><b>${nc}건</b>`:''}</div>`}
+ else html=`<h2 style="color:var(--hot)">중대재해 발생 · 작업중지</h2>${scene(false)}<p class="late" style="--d:2.2s"><b>${S.col.why}</b></p><p class="late" style="--d:2.3s">${S.col.side===2?'지하수 아래로 깊게 파기 전에 차수(C)를 하거나, 물을 막는 벽체를 고르세요.':S.wall.nail?'네일은 1m 팔 때마다 바로 박아야 해요. 양쪽 벽을 번갈아 챙기세요.':'벽 옆 두 칸을 너무 깊게 판 채 지지가 늦었어요. 가운데부터 파고, 벽 쪽은 파자마자 받치세요.'}</p><div class="res late" style="--d:2.4s"><span>공법</span><b>${combo}</b><span>버틴 시간</span><b>${Math.floor(S.t)}일</b><span>도달 깊이</span><b>${Math.max(...S.d)}m</b></div>`;
+ o.innerHTML=html+`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="big" id="again">다시 하기</button><button class="ghost" id="reM">공법 바꾸기</button><button class="ghost" id="toMenu">현장 선택</button></div>`;o.hidden=false;
+ window.KBG&&KBG.end($('again').parentNode,{clear:win,text:win?'굴착 완료 '+o.querySelector('.grade').textContent+'등급 ('+st.name.replace(/^\d+\.\s*/,'')+')':'붕괴! 중대재해 발생 · 작업중지'});
+ $('again').onclick=()=>{audio();init(S.i)};$('reM').onclick=()=>methods(S.i);$('toMenu').onclick=menu}
+function bestOf(i){const b=best['s'+i];return !b?null:typeof b==='string'?{g:b,m:''}:b}
+function menu(){$('ovEnd').hidden=true;$('ovStart').querySelector('h2').textContent='현장 선택';$('ovStart').querySelector('p').textContent='양쪽 벽 바로 옆을 깊게 팔수록 벽이 밀려요. 현장에 맞는 공법을 고르고, 고르게 파 내려가세요.';
+ $('stg').innerHTML=STAGES.map((s,i)=>{const b=bestOf(i);return`<button data-i="${i}"><b>${s.name}<em>${b?'최고 '+b.g:''}</em></b><small>${s.desc} 관리기준 ${s.lim[0]}/${s.lim[1]}mm, 붕괴 ${s.lim[2]}mm${b&&b.m?' · 최고 기록: '+b.m:''}</small></button>`}).join('');$('ovStart').hidden=false;if(S)S.mode='win'}
+const supOk=(s,j)=>!SUPS[j].t.some((t,k)=>t==='anc'&&s.noAnchor&&s.noAnchor[k]);
+function methods(i){$('ovEnd').hidden=true;if(S)S.mode='win';pick.st=i;const s=STAGES[i];
+ if(s.noNail&&WALLS[pick.w].nail)pick.w=0;if(!supOk(s,pick.s))pick.s=0;
+ $('ovStart').querySelector('h2').textContent='공법 선택';$('ovStart').querySelector('p').textContent=`${s.name} · 예산 ${(s.budget/10000).toFixed(2)}억 · 기준 공기 ${s.par}일`;
+ const card=(t,k,j,x,on,dis)=>`<button data-k="${k}" data-j="${j}" ${dis?'disabled':''} style="${dis?'opacity:.4;':''}${on?'border-color:var(--acc);background:#ffc40022':''}"><b>${t}<em>${on?'선택':''}</em></b><small>${x}</small></button>`;
+ const W0=WALLS[pick.w],U0=SUPS[pick.s],nl=!!W0.nail;
+ $('stg').innerHTML='<div class="lab">벽체</div><div class="two">'+WALLS.map((w,j)=>card(w.n,'w',j,w.nail&&s.noNail?'이 현장 불가':w.nail?'벽체 겸 지지 · 아주 쌈':`강성 ${w.s<.5?'최강':w.s<1?'강함':w.s>1?'약함':'보통'} · 차수 ${w.wt?'○':'✗'}<br>${(w.cost/10000).toFixed(2)}억 · ${w.days}일`,pick.w===j,w.nail&&s.noNail)).join('')+'</div>'
+  +'<div class="lab">지지</div><div class="two">'+SUPS.map((u,j)=>{const no=!supOk(s,j);return card(u.n,'s',j,nl?'네일이 지지를 겸해요':no?'건물 부지라 앵커 불가':u.x,!nl&&pick.s===j,nl||no)}).join('')+'</div>'
+  +(!nl&&pick.s===0?`<button data-k="pre" style="${pick.pre?'border-color:var(--acc);background:#ffc40022':''}"><b>프리로딩 추가<em>${pick.pre?'켜짐':'꺼짐'}</em></b><small>버팀보를 건 뒤 잭 게이지를 한 번 더 맞춰요. 성공하면 벽 변위가 15% 되돌아와요. 회당 0.04억.</small></button>`:'')
+  +`<small>${W0.d} ${nl?'':U0.d}</small>`
+  +'<button class="big" data-k="go">이 공법으로 시작</button><button class="ghost" data-k="back">현장 다시 고르기</button>';$('ovStart').hidden=false;$('ovStart').scrollTop=0}
+$('stg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audio();const k=b.dataset.k;
+ if(b.dataset.i!==undefined)methods(+b.dataset.i);else if(k==='w'||k==='s'){pick[k]=+b.dataset.j;const sc=$('ovStart').scrollTop;methods(pick.st);$('ovStart').scrollTop=sc}
+ else if(k==='pre'){pick.pre=!pick.pre;const sc=$('ovStart').scrollTop;methods(pick.st);$('ovStart').scrollTop=sc}else if(k==='go')init(pick.st);else if(k==='back')menu()});
+$('bMenu').onclick=menu;$('bSnd').onclick=()=>{mute=!mute;$('bSnd').textContent=mute?'소리 꺼짐':'소리 켜짐'};
+
+const held={L:0,R:0,A:0},rep={L:0,R:0};
+function press(k){audio();if(!S)return;if((k==='A'||k==='B')&&S.mode==='gauge')return hit();
+ if(k==='A'){held.A=1;dig()}else if(k==='B')support();else if(k==='C')grout();else{held[k]=1;rep[k]=.28;move(k==='L'?-1:1)}}
+function release(k){held[k]=0}
+for(const [id,k] of [['bL','L'],['bR','R'],['bA','A'],['bB','B'],['bC','C']]){const b=$(id);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');press(k)});
+ for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{b.classList.remove('on');release(k)});
+ b.addEventListener('contextmenu',e=>e.preventDefault())}
+cv.addEventListener('pointerdown',()=>{if(S&&S.mode==='gauge')hit()});
+const KEYS={ArrowLeft:'L',ArrowRight:'R',z:'A',Z:'A',a:'A',A:'A',' ':'A',x:'B',X:'B',b:'B',B:'B',c:'C',C:'C'};
+addEventListener('keydown',e=>{const k=KEYS[e.key];if(!k||e.repeat)return;e.preventDefault();press(k)});
+addEventListener('keyup',e=>{const k=KEYS[e.key];if(k)release(k)});
+
+menu();size();
+let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();hud();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+}
+</script>
+<section class="kbg-info">
+  <h2>흙막이 가시설은 왜 필요한가요</h2>
+  <p>건물 지하층을 만들려고 땅을 깊게 파면 주변 흙이 파낸 쪽으로 밀려 들어오려는 힘(토압)이 생깁니다. 흙막이 가시설은 벽체와 버팀보·앵커 같은 지지 구조로 이 힘을 받아 굴착면이 무너지지 않게 하는 임시 구조물입니다.</p>
+  <p>굴착 현장에서는 경사계 등 계측기로 벽체가 얼마나 움직이는지 계속 확인하고, 관리기준을 넘기 전에 지지 구조를 설치합니다. 지하수가 높은 모래층에서는 물과 흙이 함께 솟는 보일링, 연약한 점토에서는 바닥이 부풀어 오르는 히빙 같은 현상도 함께 검토해야 합니다.</p>
+  <p>이 게임의 수치와 규칙은 이해를 돕기 위해 단순화한 것입니다.</p>
+  <a class="kbg-more" href="/games/">다른 게임도 해 보기 &rarr;</a>
+</section>
+<script src="share.js" data-game="흙막이 굴착 챌린지"></script>
+</body>
+</html>

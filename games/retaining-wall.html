@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>옹벽 설계 게임 | 나든기술</title>
+<meta name="description" content="옹벽의 형식·치수·콘크리트 강도·철근을 정해 무너지지 않으면서 가장 싸게 짓는 설계 게임.">
+<link rel="canonical" href="https://nadnt.com/games/retaining-wall.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나든기술">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://nadnt.com/games/retaining-wall.html">
+<meta property="og:title" content="옹벽 설계 게임">
+<meta property="og:description" content="옹벽의 형식·치수·콘크리트 강도·철근을 정해 무너지지 않으면서 가장 싸게 짓는 설계 게임.">
+<meta property="og:image" content="https://nadnt.com/games/og/retaining-wall.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="games.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15171a);--panel:light-dark(#ffffff,#1f2226);--ink:light-dark(#1c1d1f,#eceae4);--mute:light-dark(#62656b,#a3a7ad);--line:light-dark(#dcd6ca,#33373d);--acc:light-dark(#e8590c,#ff8a3d);--ok:light-dark(#1864ab,#74b3f0);--bad:light-dark(#c92a2a,#ff6b6b);--sky:light-dark(#d8e6ee,#17242e);--soil:light-dark(#c39a62,#9c7a4b);--found:light-dark(#8d6c47,#6b5236);--conc:light-dark(#b7babd,#8f9499);--water:#3b8fe0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="kbg-bar">
+  <a class="kbg-home" href="/"><img src="/logo.svg" alt=""><span>나든기술</span></a>
+  <a class="kbg-back" href="/games/">게임 목록</a>
+</nav>
+
+<style>
+header{background:#2b2d30;color:#f4f1ea;padding:14px 16px 0}
+.hd{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:end;gap:8px 20px;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,36px);font-weight:700}
+header p{margin:2px 0 0;color:#c9c5bb;font-size:14px}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+.tabs button{border:0;background:#3a3d41;color:#d9d5cc;padding:10px 14px;min-height:44px;border-radius:8px 8px 0 0;white-space:nowrap;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+.tabs small{color:var(--acc);margin-left:4px;letter-spacing:1px}
+</style>
+<header>
+  <div class="hd">
+    <div>
+      <h1>옹벽 설계 게임</h1>
+      <p>무너지지 않으면서 가장 싸게. 흙을 채우기 전에 설계를 끝내세요.</p>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="스테이지"></nav>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:16px}.work{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.work{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.left{position:sticky;top:12px}}
+.brief{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:10px}
+.brief h2{font-size:clamp(22px,3vw,28px)}
+.brief p{margin:0;color:var(--mute);font-size:15px;flex-basis:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.chips li{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
+.chips b{font-weight:700}
+.scene{background:var(--sky);border-radius:14px;overflow:hidden;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+@media(max-width:899px){.left{display:contents}.brief,.chips{margin:0}.scenewrap{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}.scene svg{max-height:42vh}}
+.badge{position:absolute;top:8px;right:8px;background:rgba(28,29,31,.82);color:#fff;border-radius:8px;padding:4px 10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.costbar{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.total{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1}
+.total small{font-size:15px;font-weight:500;color:var(--mute)}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:8px;background:var(--line)}
+.split i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+</style>
+<main>
+<div class="work">
+<section class="left">
+  <div class="brief"><h2 id="stName"></h2><p id="stDesc"></p></div>
+  <ul class="chips" id="chips"></ul>
+  <div class="scenewrap">
+    <div class="scene"><div class="badge" id="badge"></div><svg id="svg" viewBox="0 0 800 500" role="img" aria-label="옹벽 단면 그림"></svg></div>
+  </div>
+  <div class="costbar">
+    <div><div style="font-size:13px;color:var(--mute)">공사비 (연장 20m 기준)</div><div class="total" id="total">0<small> 만원</small></div></div>
+    <div style="font-size:13px;color:var(--mute);text-align:end"><div id="bud" style="font-weight:700"></div><div id="qty"></div></div>
+  </div>
+  <div class="split" id="split"></div>
+  <div class="legend" id="legend"></div>
+  <p style="font-size:13px;color:var(--mute);margin:6px 0 0">단가는 게임용 대략값입니다. 계산은 랭킨 주동토압과 강도설계법을 단순화했습니다.</p>
+</section>
+
+<style>
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:18px}
+.grp h3{font-size:15px;margin-bottom:8px;color:var(--mute);font-weight:500}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--bg);padding:4px;border-radius:10px}
+.seg button{border:0;background:none;min-height:44px;border-radius:7px;font-size:15px;padding:4px 2px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);font-weight:700}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:4px 6px;align-items:center;margin-bottom:10px}
+.sl label{font-size:15px;grid-column:1;grid-row:1}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums;margin-left:6px}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.sl button{grid-row:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;height:40px;font-size:20px;line-height:1}
+.tg{display:flex;gap:8px;flex-wrap:wrap}
+.tg button{flex:1 1 140px;border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:48px;padding:6px 10px;text-align:start;font-size:14px}
+.tg button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.tg b{display:block;font-size:15px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.go{display:flex;gap:8px}
+.go button{flex:1;min-height:54px;border-radius:12px;border:0;font-size:17px;font-weight:700}
+#run{background:var(--acc);color:#fff}
+#reset{flex:0 0 auto;padding:0 16px;background:var(--bg);border:1px solid var(--line);font-weight:500}
+</style>
+<section class="panel" aria-label="설계">
+  <div class="grp"><h3>옹벽 형식</h3><div class="seg" id="types"></div><p class="note" id="typeNote"></p></div>
+  <div class="grp"><h3>치수</h3><div id="dims"></div></div>
+  <div class="grp"><h3>옵션</h3><div class="tg" id="opts"></div></div>
+  <div class="grp"><h3>콘크리트 강도 (MPa)</h3><div class="seg" id="fck"></div></div>
+  <div class="grp" id="rebarGrp"><h3>벽체 주철근</h3>
+    <div class="seg" id="bar" style="margin-bottom:8px"></div>
+    <div class="seg" id="sp"></div>
+    <p class="note" id="rebarNote"></p>
+  </div>
+  <div class="go"><button id="run">뒤채움 시작</button><button id="reset">다시 설계</button></div>
+</section>
+</div>
+
+<style>
+.result{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:none}
+.result.show{display:block}
+.boss{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.boss svg{flex:none;background:var(--bg);border-radius:50%}
+.bubble{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px;max-width:62ch}
+.bubble::before{content:"";position:absolute;left:-8px;top:18px;border:8px solid transparent;border-left:0;border-right-color:var(--line)}
+.bubble b{font-size:13px;color:var(--mute)}
+.bubble p{margin:2px 0 0;font-size:17px;font-weight:500}
+.bubble .ex{font-size:15px;color:var(--mute);font-weight:400;margin-top:6px}
+.verdict{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:6px}
+.verdict h2{font-size:clamp(24px,3.4vw,32px)}
+.stars{font-size:28px;letter-spacing:2px;color:var(--acc)}
+.stars .off{color:var(--line)}
+.why{margin:4px 0 14px;max-width:70ch}
+.checks{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.ck{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ck .top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.ck .top em{font-style:normal;font-size:14px}
+.ck .meter{height:8px;border-radius:4px;background:var(--line);margin:6px 0 4px;position:relative;overflow:hidden}
+.ck .meter i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.ck .meter s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);left:50%}
+.ck p{margin:0;font-size:13px;color:var(--mute)}
+.tips{margin:14px 0 0;padding-left:1.2em;max-width:75ch}
+.tips li{margin-bottom:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.actions button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 16px}
+.actions .pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+</style>
+<section class="result" id="result" aria-live="polite"></section>
+</main>
+
+<script>
+// 옹벽 게임 계산 엔진 (단위: kN, m, MPa) — 브라우저/노드 공용
+const ENG = (() => {
+  const GC = 24, GW = 9.81, FY = 400, COVER = 0.08, TOP = 0.3, LEN = 20;
+  const FCK = [21, 24, 27, 30];
+  const CPRICE = { 21: 128000, 24: 136000, 27: 145000, 30: 156000 }; // 원/m³ (재료+타설)
+  const BARS = { D13: 126.7, D16: 198.6, D19: 286.5, D22: 387.1, D25: 506.7 }; // mm²
+  const SPACE = [300, 250, 200, 150, 125];
+  const SPRICE = 1650000; // 원/t (재료+가공조립)
+  const FPRICE = 52000;   // 원/m² 거푸집
+  const DPRICE = 35000;
+  const RCBASE = 120000; // 원/m 철근콘크리트 옹벽 배근 기본비(인력 투입·운반·검측)   // 원/m(높이) 배수공+배수층, 연장 1m당
+  const KEYD = 0.6, KEYW = 0.4, DF = 1.0;
+  const rad = d => d * Math.PI / 180;
+
+  function geom(s, d) {
+    // d: {type, toe, heel, t, tb, B(gravity), key, drain, fck, bar, sp}
+    const H = s.H;
+    if (d.type === 'grav') {
+      const B = d.B, top = 0.4;
+      const A = (top + B) / 2 * H;
+      // 배면 연직, 전면 경사. x=0 전면 하단(앞굽 끝), 배면 x=B
+      const Arect = top * H, Atri = (B - top) * H / 2;
+      const xr = B - top / 2, xt = (B - top) * 2 / 3;
+      const W = GC * A, xw = (Arect * xr + Atri * xt) / A;
+      return { H, B, h: H, tb: 0, parts: [{ W, x: xw, n: '벽체' }], conc: A, formA: H + Math.hypot(H, B - top), steel: 0 };
+    }
+    const toe = d.type === 'L' ? 0 : d.toe;
+    const t = d.t, tb = d.tb, heel = d.heel, B = toe + t + heel, h = H - tb;
+    const Aw_r = TOP * h, Aw_t = (t - TOP) * h / 2;
+    const xr = toe + t - TOP / 2, xt = toe + (t - TOP) * 2 / 3;
+    const parts = [
+      { W: GC * Aw_r, x: xr, n: '벽체' },
+      { W: GC * Aw_t, x: xt, n: '벽체' },
+      { W: GC * B * tb, x: B / 2, n: '저판' },
+      { W: s.g * heel * h, x: toe + t + heel / 2, n: '뒷굽 위 흙' },
+    ];
+    let conc = Aw_r + Aw_t + B * tb, formA = h + Math.hypot(h, t - TOP) + 2 * tb;
+    if (d.key) { conc += KEYD * KEYW; formA += 2 * KEYD; parts.push({ W: GC * KEYD * KEYW, x: toe + t - KEYW / 2, n: '전단키' }); }
+    return { H, B, h, tb, toe, t, heel, parts, conc, formA };
+  }
+
+  function loads(s, d) {
+    const Ka = Math.tan(rad(45 - s.phi / 2)) ** 2;
+    const H = s.H;
+    const P1 = 0.5 * Ka * s.g * H * H, P2 = Ka * s.q * H;
+    const Hw = (s.hw && !d.drain) ? s.hw : 0;
+    const Pw = 0.5 * GW * Hw * Hw;
+    return { Ka, P1, y1: H / 3, P2, y2: H / 2, Pw, yw: Hw / 3, Hw };
+  }
+
+  function stability(s, d) {
+    const g = geom(s, d), L = loads(s, d);
+    const V = g.parts.reduce((a, p) => a + p.W, 0);
+    const Mr = g.parts.reduce((a, p) => a + p.W * p.x, 0);
+    const Hs = L.P1 + L.P2 + L.Pw;
+    const Mo = L.P1 * L.y1 + L.P2 * L.y2 + L.Pw * L.yw;
+    let Rk = 0;
+    if (d.key && d.type !== 'grav') {
+      const Kp = Math.tan(rad(45 + s.phiF / 2)) ** 2;
+      Rk = 0.5 * Kp * s.gF * ((DF + KEYD) ** 2 - DF ** 2);
+    }
+    const FSs = (V * s.mu + Rk) / Hs;
+    const xR = (Mr - Mo) / V, B = g.B, e = B / 2 - xR;
+    const FSo = Mr / Mo;
+    let qmax;
+    if (xR <= 0) qmax = Infinity;
+    else if (Math.abs(e) <= B / 6) qmax = V / B * (1 + 6 * Math.abs(e) / B);
+    else qmax = 2 * V / (3 * xR);
+    return { g, L, V, Hs, Mr, Mo, FSs, FSo, e, eLim: B / 6, qmax, qa: s.qa,
+      okS: FSs >= 1.5, okO: e <= B / 6 && FSo >= 2.0, okB: qmax <= s.qa };
+  }
+
+  // 벽체 하단 단면 검토 (강도설계, 하중계수 1.6)
+  function member(s, d) {
+    if (d.type === 'grav') return null;
+    const L = loads(s, d), h = s.H - d.tb, Ka = L.Ka;
+    const hw = Math.max(0, L.Hw - d.tb);
+    const Vu = 1.6 * (0.5 * Ka * s.g * h * h + Ka * s.q * h + 0.5 * GW * hw * hw);
+    const Mu = 1.6 * (Ka * s.g * h ** 3 / 6 + Ka * s.q * h * h / 2 + GW * hw ** 3 / 6);
+    const fck = d.fck, As = BARS[d.bar] * 1000 / d.sp; // mm²/m
+    const dd = d.t * 1000 - COVER * 1000; // mm
+    const a = As * FY / (0.85 * fck * 1000);
+    const phiMn = 0.85 * As * FY * (dd - a / 2) / 1e6;
+    const phiVc = 0.75 * Math.sqrt(fck) / 6 * 1000 * dd / 1000;
+    const rho = As / (1000 * dd);
+    const rmin = Math.max(0.25 * Math.sqrt(fck) / FY, 1.4 / FY);
+    const b1 = fck <= 28 ? 0.85 : Math.max(0.65, 0.85 - 0.007 * (fck - 28));
+    const rmax = 0.75 * 0.85 * b1 * fck / FY * 600 / (600 + FY);
+    return { Mu, Vu, phiMn, phiVc, As, rho, rmin, rmax, d: dd,
+      okM: phiMn >= Mu, okV: phiVc >= Vu, okMin: rho >= rmin, okMax: rho <= rmax };
+  }
+
+  function cost(s, d) {
+    const g = geom(s, d);
+    const c = g.conc * CPRICE[d.fck];
+    let steelT = 0;
+    if (d.type !== 'grav') {
+      const As = BARS[d.bar] * 1000 / d.sp / 1e6; // m²/m
+      // 주철근: 벽체 높이 + 정착, 저판 전폭 (상·하 중 하나), 배력철근 25%
+      const len = (g.h + 0.6) + g.B;
+      steelT = As * len * 7.85 * 1.25;
+    }
+    const st = steelT * SPRICE + (d.type !== 'grav' ? RCBASE : 0);
+    const f = g.formA * FPRICE;
+    const dr = d.drain ? DPRICE * s.H : 0;
+    return { conc: c * LEN, steel: st * LEN, form: f * LEN, drain: dr * LEN,
+      total: (c + st + f + dr) * LEN, concV: g.conc * LEN, steelT: steelT * LEN };
+  }
+
+  function evaluate(s, d) {
+    const st = stability(s, d), m = member(s, d), c = cost(s, d);
+    const checks = [
+      { k: 'slide', n: '활동', ok: st.okS, r: st.FSs / 1.5, txt: `안전율 ${st.FSs.toFixed(2)} (기준 1.5 이상)` },
+      { k: 'over', n: '전도', ok: st.okO, r: Math.min(st.eLim / Math.max(st.e, 1e-6), st.FSo / 2), txt: `편심 ${st.e.toFixed(2)}m (한계 B/6=${st.eLim.toFixed(2)}m)` },
+      { k: 'bear', n: '지지력', ok: st.okB, r: st.qa / st.qmax, txt: `최대 지반반력 ${isFinite(st.qmax) ? st.qmax.toFixed(0) : '∞'} kN/m² (허용 ${st.qa})` },
+    ];
+    if (m) {
+      checks.push(
+        { k: 'flex', n: '벽체 휨', ok: m.okM, r: m.phiMn / m.Mu, txt: `설계휨강도 ${m.phiMn.toFixed(0)} / 작용 ${m.Mu.toFixed(0)} kN·m` },
+        { k: 'shear', n: '벽체 전단', ok: m.okV, r: m.phiVc / m.Vu, txt: `설계전단강도 ${m.phiVc.toFixed(0)} / 작용 ${m.Vu.toFixed(0)} kN` },
+        { k: 'rmin', n: '최소철근', ok: m.okMin, r: m.rho / m.rmin, warn: true, txt: `철근비 ${(m.rho * 100).toFixed(3)}% (최소 ${(m.rmin * 100).toFixed(3)}%)` },
+        { k: 'rmax', n: '최대철근', ok: m.okMax, r: m.rmax / m.rho, txt: `철근비 ${(m.rho * 100).toFixed(2)}% (최대 ${(m.rmax * 100).toFixed(2)}%)` },
+      );
+    }
+    const pass = checks.every(c => c.ok || c.warn);
+    return { st, m, c, checks, pass };
+  }
+
+  // 최적(최저 공사비) 탐색 — 철근은 (t,tb,fck)마다 통과하는 최소 철근량만 사용
+  function optimize(s) {
+    let best = null;
+    const r1 = x => Math.round(x * 100) / 100;
+    const tryD = d => {
+      const e = evaluate(s, d);
+      if (e.checks.every(c => c.ok) && (!best || e.c.total < best.cost)) best = { cost: e.c.total, d: { ...d } };
+    };
+    for (let B = 1.0; B <= 7.0001; B += 0.1) for (const fck of FCK) for (const drain of s.hw ? [false, true] : [false])
+      tryD({ type: 'grav', B: r1(B), fck, drain, key: false, bar: 'D13', sp: 300, toe: 0, heel: 0, t: 0.4, tb: 0.5 });
+    const memo = {};
+    const rebar = (t, tb, fck, drain) => {
+      const k = [t, tb, fck, drain].join();
+      if (k in memo) return memo[k];
+      let b = null;
+      for (const bar in BARS) for (const sp of SPACE) {
+        const m = member(s, { type: 'T', t, tb, fck, bar, sp, drain });
+        if (m.okM && m.okV && m.okMin && m.okMax && (!b || m.As < b.As)) b = { bar, sp, As: m.As };
+      }
+      return memo[k] = b;
+    };
+    for (const type of ['T', 'L']) for (let toe = 0; toe <= (type === 'L' ? 0 : 3.0001); toe += 0.1)
+      for (let heel = 0; heel <= 5.0001; heel += 0.1) for (let t = 0.3; t <= 1.2001; t += 0.1) for (let tb = 0.5; tb <= 1.2001; tb += 0.1)
+        for (const key of [false, true]) for (const drain of s.hw ? [false, true] : [false]) {
+          const base = { type, toe: r1(toe), heel: r1(heel), t: r1(t), tb: r1(tb), key, drain, fck: 24, bar: 'D13', sp: 300 };
+          const st = stability(s, base);
+          if (!(st.okS && st.okO && st.okB)) continue;
+          for (const fck of FCK) { const rb = rebar(base.t, base.tb, fck, drain); if (rb) tryD({ ...base, fck, bar: rb.bar, sp: rb.sp }); }
+        }
+    return best;
+  }
+
+  return { evaluate, optimize, geom, loads, FCK, BARS, SPACE, CPRICE, SPRICE, LEN, TOP, KEYD, KEYW };
+})();
+
+{
+const STAGES = [
+  { name: '택지 경계 옹벽', desc: '주택 단지 경계에 세우는 낮은 옹벽입니다. 낮을 때는 어떤 형식이 가장 싼지 찾아보세요.', H: 2.5, phi: 30, g: 18, q: 0, qa: 300, mu: 0.55, phiF: 30, gF: 18 },
+  { name: '절토부 높은 옹벽', desc: '산을 깎은 자리에 6m 높이로 세웁니다. 높이가 2배가 되면 토압은 4배가 됩니다.', H: 6, phi: 30, g: 18, q: 0, qa: 400, mu: 0.55, phiF: 30, gF: 18 },
+  { name: '도로변 옹벽', desc: '옹벽 위로 도로가 지나가 차량 하중(상재하중)이 흙을 통해 옹벽을 더 밉니다.', H: 5, phi: 30, g: 18, q: 20, qa: 350, mu: 0.55, phiF: 30, gF: 18 },
+  { name: '장마철 옹벽', desc: '비가 오면 배면에 지하수가 3.5m까지 차오릅니다. 물을 빼줄지, 수압까지 버틸지 정하세요.', H: 5, phi: 32, g: 19, q: 10, qa: 350, mu: 0.55, phiF: 30, gF: 18, hw: 3.5 },
+  { name: '연약지반 위 옹벽', desc: '기초 지반이 약한 점토입니다. 허용지지력이 낮고 바닥 마찰도 작습니다.', H: 5, phi: 30, g: 18, q: 10, qa: 150, mu: 0.45, phiF: 26, gF: 17, soft: true },
+];
+const OPT = [{"c":11160286},{"c":30521770},{"c":27211564},{"c":28635750},{"c":26382724}];
+const TYPES = [['grav', '중력식'], ['T', '역T형'], ['L', 'L형']];
+const TYPE_NOTE = { grav: '철근 없이 콘크리트 무게로 버팁니다. 낮은 옹벽에 유리합니다.', T: '앞굽과 뒷굽이 있는 철근콘크리트 옹벽. 뒷굽 위 흙 무게까지 활용합니다.', L: '앞굽 없이 뒷굽만 있는 형식. 앞쪽에 경계선이 붙어 있을 때 씁니다.' };
+const DIMS = {
+  grav: [['B', '저판 폭', 1.0, 7.0]],
+  T: [['toe', '앞굽 길이', 0, 3.0], ['heel', '뒷굽 길이', 0, 5.0], ['t', '벽체 하단 두께', 0.3, 1.2], ['tb', '저판 두께', 0.5, 1.2]],
+  L: [['heel', '뒷굽 길이', 0, 5.0], ['t', '벽체 하단 두께', 0.3, 1.2], ['tb', '저판 두께', 0.5, 1.2]],
+};
+const DEF = () => ({ type: 'T', toe: 0.8, heel: 1.6, t: 0.4, tb: 0.6, B: 2.0, key: false, drain: false, fck: 24, bar: 'D16', sp: 200 });
+const $ = id => document.getElementById(id);
+const won = v => Math.round(v / 10000).toLocaleString('ko-KR');
+const BUDGET = () => Math.ceil(OPT[si].c * 1.25 / 1e6) * 1e6;
+
+let save = { stars: {}, designs: {} };
+try { save = JSON.parse(localStorage.getItem('retwall-v1')) || save; } catch (e) {}
+const persist = () => { try { localStorage.setItem('retwall-v1', JSON.stringify(save)); } catch (e) {} };
+
+let si = 0, D = DEF(), busy = false, raf = 0;
+
+function S() { return STAGES[si]; }
+
+function renderTabs() {
+  $('tabs').innerHTML = STAGES.map((s, i) => {
+    const n = save.stars[i] || 0;
+    return `<button role="tab" aria-selected="${i === si}" data-i="${i}">${i + 1}. ${s.name}${n ? `<small>${'★'.repeat(n)}</small>` : ''}</button>`;
+  }).join('');
+}
+
+function renderBrief() {
+  const s = S();
+  $('stName').textContent = `${si + 1}단계 · ${s.name}`;
+  $('stDesc').textContent = s.desc;
+  const c = [['높이', s.H + 'm'], ['뒤채움 내부마찰각', s.phi + '°'], ['흙 단위중량', s.g + ' kN/m³'], ['상재하중', s.q ? s.q + ' kN/m²' : '없음'], ['허용지지력', s.qa + ' kN/m²'], ['바닥 마찰계수', s.mu]];
+  if (s.hw) c.push(['지하수위', '바닥에서 ' + s.hw + 'm']);
+  c.push(['설계예산', won(BUDGET()) + '만원']);
+  $('chips').innerHTML = c.map(([a, b]) => `<li>${a} <b>${b}</b></li>`).join('');
+}
+
+function segHTML(items, cur, attr, dis) {
+  return items.map(([v, l]) => `<button aria-pressed="${String(v) === String(cur)}" data-${attr}="${v}" ${dis ? 'disabled' : ''}>${l}</button>`).join('');
+}
+
+function renderControls() {
+  $('types').innerHTML = segHTML(TYPES, D.type, 'type');
+  $('typeNote').textContent = TYPE_NOTE[D.type];
+  $('dims').innerHTML = DIMS[D.type].map(([k, l, mn, mx]) => `
+    <div class="sl"><label for="r-${k}">${l}<output id="o-${k}">${D[k].toFixed(1)} m</output></label>
+    <button data-step="${k}" data-d="-1" aria-label="${l} 줄이기">−</button><button data-step="${k}" data-d="1" aria-label="${l} 늘리기">+</button>
+    <input type="range" id="r-${k}" data-k="${k}" min="${mn}" max="${mx}" step="0.1" value="${D[k]}"></div>`).join('');
+  const rc = D.type !== 'grav';
+  $('opts').innerHTML =
+    `<button data-opt="key" aria-pressed="${D.key && rc}" ${rc ? '' : 'disabled'}><b>전단키</b>저판 아래 돌출부, 수동토압으로 활동 저항</button>` +
+    `<button data-opt="drain" aria-pressed="${D.drain}"><b>배수공 + 배수층</b>배면 물을 빼서 수압 제거</button>`;
+  $('fck').innerHTML = segHTML(ENG.FCK.map(f => [f, f]), D.fck, 'fck');
+  $('bar').innerHTML = segHTML(Object.keys(ENG.BARS).map(b => [b, b]), D.bar, 'bar', !rc);
+  $('sp').innerHTML = segHTML(ENG.SPACE.map(s => [s, '@' + s]), D.sp, 'sp', !rc);
+  $('rebarGrp').style.opacity = rc ? 1 : .5;
+  $('rebarNote').textContent = rc ? `${D.bar}@${D.sp} → 철근량 ${Math.round(ENG.BARS[D.bar] * 1000 / D.sp).toLocaleString()} mm²/m. 굵을수록, 간격이 좁을수록 많아집니다.` : '중력식은 무근 콘크리트라 철근이 없습니다.';
+}
+
+function updateCost() {
+  const c = ENG.evaluate(S(), D).c;
+  $('total').innerHTML = `${won(c.total)}<small> 만원</small>`;
+  const bg = BUDGET(), over = c.total > bg;
+  $('badge').textContent = `${won(c.total)} / 예산 ${won(bg)}만원`;
+  $('badge').style.background = over ? 'rgba(201,42,42,.9)' : 'rgba(28,29,31,.82)';
+  $('bud').textContent = `설계예산 ${won(bg)}만원 · ${over ? won(c.total - bg) + '만원 초과' : won(bg - c.total) + '만원 남음'}`;
+  $('bud').style.color = over ? 'var(--bad)' : 'var(--ok)';
+  $('qty').textContent = `콘크리트 ${c.concV.toFixed(1)} m³ · 철근 ${c.steelT.toFixed(2)} t`;
+  const parts = [['콘크리트', c.conc, '#868e96'], ['철근', c.steel, '#c92a2a'], ['거푸집', c.form, '#c39a62'], ['배수', c.drain, '#3b8fe0']].filter(p => p[1] > 0);
+  $('split').innerHTML = parts.map(p => `<i style="width:${p[1] / c.total * 100}%;background:${p[2]}"></i>`).join('');
+  $('legend').innerHTML = parts.map(p => `<span style="--c:${p[2]}">${p[0]} ${won(p[1])}만원</span>`).join('');
+}
+
+/* ---------- 그림 ---------- */
+const VW = 800, VH = 500;
+function draw(fill, fail, prog) {
+  const s = S(), g = ENG.geom(s, D), L = ENG.loads(s, D);
+  const front = 2.2, back = 3.6, below = 1.8, above = 1.0;
+  const ww = front + g.B + back, wh = below + s.H + above;
+  const k = Math.min(VW / ww, VH / wh);
+  const ox = (VW - ww * k) / 2 + front * k, oy = VH - (VH - wh * k) / 2 - below * k;
+  const X = x => (ox + x * k).toFixed(1), Y = y => (oy - y * k).toFixed(1);
+  const P = pts => pts.map(([x, y]) => X(x) + ',' + Y(y)).join(' ');
+  const B = g.B, H = s.H, xb = B + back, xf = -front;
+  const cw = $('svg').clientWidth || VW, F = Math.round(Math.max(13, 12.5 * VW / cw));
+  let o = '';
+  // 기초지반
+  o += `<rect x="0" y="${Y(0)}" width="${VW}" height="${VH}" fill="${s.soft ? '#7c7a6d' : 'var(--found)'}"/>`;
+  if (s.soft) for (let i = 0; i < 9; i++) o += `<path d="M${(i * 95 + 20)} ${+Y(-0.5) + (i % 3) * 12} q12 -6 24 0 t24 0" stroke="#5f5d52" fill="none" stroke-width="2"/>`;
+  o += `<text x="12" y="${+Y(0) + F + 8}" fill="#f4f1ea" font-size="${F}">${s.soft ? '연약 점토' : '기초 지반'} · 허용지지력 ${s.qa} kN/m²</text>`;
+  // 앞쪽 지면
+  const gf = Math.min(0.6, H * 0.15);
+  o += `<rect x="0" y="${Y(gf)}" width="${X(0)}" height="${(gf * k).toFixed(1)}" fill="var(--found)"/>`;
+  // 뒤채움
+  const xw = D.type === 'grav' ? B : g.toe + g.t; // 배면 위치(벽체 상단쪽)
+  const fl = Math.max(0, Math.min(H, fill));
+  if (fl > 0) {
+    o += `<polygon points="${P([[D.type === 'grav' ? B : g.toe + g.t, D.type === 'grav' ? 0 : g.tb], [xb, D.type === 'grav' ? 0 : g.tb], [xb, fl], [xw, fl]])}" fill="var(--soil)"/>`;
+    if (D.type !== 'grav') o += `<polygon points="${P([[B, 0], [xb, 0], [xb, g.tb], [B, g.tb]])}" fill="var(--soil)"/>`;
+    for (let i = 0; i < 26; i++) { const px = xw + 0.3 + ((i * 37) % 97) / 97 * (xb - xw - 0.4), py = ((i * 53) % 89) / 89 * fl; o += `<circle cx="${X(px)}" cy="${Y(py)}" r="2" fill="#8a6a40" opacity=".5"/>`; }
+    if (L.Hw > 0) { const wl = Math.min(fl, L.Hw); o += `<rect x="${X(xw)}" y="${Y(wl)}" width="${((xb - xw) * k).toFixed(1)}" height="${(wl * k).toFixed(1)}" fill="var(--water)" opacity=".38"/>`; }
+    else if (s.hw && D.drain) o += `<text x="${X(xw + 0.3)}" y="${Y(0.4)}" font-size="${F}" fill="#1c5fa8">배수층으로 물이 빠짐</text>`;
+  }
+  // 상재하중 (도로)
+  if (s.q && fl >= H - 0.01) {
+    o += `<rect x="${X(xw + 0.4)}" y="${+Y(H) - 10}" width="${((xb - xw - 0.4) * k).toFixed(1)}" height="10" fill="#495057"/>`;
+    const cx = +X(xw + (xb - xw) * 0.6);
+    o += `<g transform="translate(${cx},${+Y(H) - 10})"><rect x="-34" y="-26" width="58" height="20" rx="3" fill="#f08c00"/><rect x="24" y="-20" width="16" height="14" rx="2" fill="#e67700"/><circle cx="-20" cy="-4" r="6" fill="#212529"/><circle cx="28" cy="-4" r="6" fill="#212529"/></g>`;
+    o += `<text x="${X(xw + 0.5)}" y="${+Y(H) - 16}" font-size="${F}" fill="var(--ink)">상재하중 ${s.q} kN/m²</text>`;
+  }
+  // 옹벽 (실패 시 변형)
+  let tf = '', crack = '';
+  const p = prog || 0;
+  if (fail === 'slide') tf = `translate(${(-0.7 * k * p).toFixed(1)},0)`;
+  if (fail === 'over') tf = `rotate(${(-14 * p).toFixed(2)} ${X(0)} ${Y(0)})`;
+  if (fail === 'bear') tf = `translate(0 ${(0.35 * k * p).toFixed(1)}) rotate(${(-7 * p).toFixed(2)} ${X(B)} ${Y(0)})`;
+  let wall = '', stem = '';
+  if (D.type === 'grav') {
+    wall = `<polygon points="${P([[0, 0], [B, 0], [B, H], [B - 0.4, H]])}" fill="var(--conc)" stroke="#5c6166" stroke-width="1.5"/>`;
+  } else {
+    const t = g.t, tb = g.tb, toe = g.toe;
+    wall = `<polygon points="${P([[0, 0], [B, 0], [B, tb], [0, tb]])}" fill="var(--conc)" stroke="#5c6166" stroke-width="1.5"/>`;
+    if (D.key) wall += `<polygon points="${P([[toe + t - ENG.KEYW, 0], [toe + t, 0], [toe + t, -ENG.KEYD], [toe + t - ENG.KEYW, -ENG.KEYD]])}" fill="var(--conc)" stroke="#5c6166" stroke-width="1.5"/>`;
+    // 철근 표시
+    const dia = { D13: 1.5, D16: 2, D19: 2.5, D22: 3, D25: 3.6 }[D.bar];
+    const cv = 0.08;
+    const rb = `<polyline points="${P([[toe + t - cv, H - 0.1], [toe + t - cv, cv], [B - 0.1, cv]])}" fill="none" stroke="#c92a2a" stroke-width="${dia}"/>` +
+      `<polyline points="${P([[0.1, tb - cv], [B - 0.1, tb - cv]])}" fill="none" stroke="#c92a2a" stroke-width="${dia * .7}" opacity=".7"/>`;
+    stem = `<polygon points="${P([[toe, tb], [toe + t, tb], [toe + t, H], [toe + t - ENG.TOP, H]])}" fill="var(--conc)" stroke="#5c6166" stroke-width="1.5"/>`;
+    let stf = '';
+    if (fail === 'flex') { stf = `rotate(${(-9 * p).toFixed(2)} ${X(toe)} ${Y(tb)})`; crack = `<path d="M${X(toe + t)} ${Y(tb + 0.05)} l${(-t * k * .45).toFixed(1)} ${(-0.08 * k).toFixed(1)} l${(-t * k * .3).toFixed(1)} ${(0.06 * k).toFixed(1)}" stroke="#c92a2a" stroke-width="3" fill="none" opacity="${p}"/>`; }
+    if (fail === 'shear') crack = `<path d="M${X(toe + t)} ${Y(tb + 0.1)} L${X(toe + t * .2)} ${Y(tb + t * 1.1)}" stroke="#c92a2a" stroke-width="3" fill="none" stroke-dasharray="6 3" opacity="${p}"/>`;
+    stem = `<g transform="${stf}">${stem}${rb}${crack}</g>`;
+  }
+  o += `<g transform="${tf}">${wall}${stem}</g>`;
+  // 토압 화살표
+  if (fl > 0.2 && !fail) {
+    const Ka = L.Ka, pmax = Ka * s.g * fl + Ka * s.q;
+    const sc = 1.6 / Math.max(Ka * s.g * H + Ka * s.q + (L.Hw ? 9.81 * L.Hw : 0), 1);
+    const xa = B + 0.02;
+    o += `<line x1="${X(xa)}" y1="${Y(0)}" x2="${X(xa)}" y2="${Y(H)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".5"/>`;
+    for (let y = 0.2; y < fl; y += Math.max(0.35, H / 12)) {
+      let pr = Ka * s.g * (fl - y) + Ka * s.q;
+      if (L.Hw > y) pr += 9.81 * (L.Hw - y);
+      const len = pr * sc;
+      o += `<line x1="${X(xa + len)}" y1="${Y(y)}" x2="${X(xa)}" y2="${Y(y)}" stroke="var(--acc)" stroke-width="2.5" marker-end="url(#ah)"/>`;
+    }
+    o += `<text x="${X(xa + 0.15)}" y="${Y(-0.35)}" font-size="${F}" fill="#f4f1ea">토압 ${Math.round((Ka * s.g * fl * fl / 2 + Ka * s.q * fl)) } kN/m</text>`;
+  }
+  // 치수
+  const dy = -below * 0.82;
+  o += `<line x1="${X(0)}" y1="${Y(dy)}" x2="${X(B)}" y2="${Y(dy)}" stroke="#f4f1ea" stroke-width="1.5" marker-start="url(#tk)" marker-end="url(#tk)"/><text x="${X(B / 2)}" y="${+Y(dy) - 6}" text-anchor="middle" font-size="${F}" fill="#f4f1ea">B = ${B.toFixed(1)} m</text>`;
+  o += `<line x1="${X(-1.2)}" y1="${Y(0)}" x2="${X(-1.2)}" y2="${Y(H)}" stroke="var(--ink)" stroke-width="1.5" marker-start="url(#tk)" marker-end="url(#tk)"/><text x="${X(-1.35)}" y="${Y(H / 2)}" text-anchor="end" font-size="${F}" fill="var(--ink)">H ${H}m</text>`;
+  const defs = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="tk" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M5 0V10" stroke="currentColor" stroke-width="2"/></marker></defs>`;
+  $('svg').innerHTML = defs + o;
+}
+
+/* ---------- 결과 ---------- */
+const FAIL = {
+  slide: ['옹벽이 앞으로 밀려났습니다', '토압(수평력)이 바닥 마찰 저항보다 큽니다. 저판을 넓히거나 뒷굽을 늘려 무게를 키우고, 전단키를 달면 앞쪽 흙의 수동토압이 함께 막아 줍니다.'],
+  over: ['옹벽이 앞으로 넘어졌습니다', '모든 힘의 합력이 저판 가운데 1/3(편심 B/6 이내)을 벗어났습니다. 뒷굽을 길게 하면 그 위의 흙 무게가 뒤에서 옹벽을 눌러 잡아 줍니다.'],
+  bear: ['앞굽 쪽 지반이 꺼졌습니다', '앞굽 끝에 몰린 지반반력이 허용지지력을 넘었습니다. 저판을 넓혀 힘을 넓게 펴고, 편심을 줄여 반력을 고르게 만드세요.'],
+  flex: ['벽체가 밑동에서 꺾였습니다', '벽체 하단이 받는 휨모멘트를 철근이 못 버팁니다. 철근을 굵게 하거나 간격을 좁히세요. 벽체를 두껍게 하면 유효깊이 d가 커져 같은 철근으로도 더 버팁니다.'],
+  shear: ['벽체 하단에 사선 균열이 생겼습니다', '옹벽 벽체는 보통 전단철근 없이 콘크리트만으로 전단을 버팁니다. 벽체를 두껍게 하거나 콘크리트 강도를 높이세요.'],
+  rmax: ['철근이 너무 많습니다', '철근비가 최대 한계를 넘으면 철근이 늘어나기 전에 콘크리트가 먼저 부서지는 취성파괴가 일어납니다. 철근을 줄이고 벽체를 두껍게 하세요.'],
+};
+
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const SAY = {
+  fail: [
+    '이대로는 착공 못 합니다. 다시 설계해 주세요.',
+    '이거 구조검토서 그대로 올라가면 제가 징계받아요.',
+    '흙 넣자마자 이러면 민원이 아니라 뉴스에 나옵니다. 재설계 부탁드립니다.',
+    '안전점검 나오면 바로 지적입니다. 보완해서 다시 주세요.',
+    '설계사무소 이름 걸고 이걸 내시겠다고요? 다시 봐 주세요.',
+    '시공사가 이 도면 보고 전화 왔어요. 이거 진짜 이대로 짓냐고.',
+  ],
+  over: [
+    '예산 초과라 과장님께 보고드려야겠네요…',
+    '내 돈은 아니지만 공사비가 너무 비싸요.',
+    '이 금액이면 설계변경 증액인데, 감사 나오면 뭐라고 하죠?',
+    '튼튼한 건 알겠는데 예산이 정해져 있어서요. 다시 설계해 주세요.',
+    '이거 예산 맞추려면 다른 공종을 빼야 해요. 좀 줄여 주세요.',
+    '계약심사에서 바로 깎일 금액입니다.',
+  ],
+  mid: [
+    '튼튼하긴 한데, 조금만 줄일 수 없을까요?',
+    '예산 안에는 들어오네요. 근데 좀 넉넉하게 잡으신 것 같은데요?',
+    '일단 통과는 시키는데, 다음엔 좀 더 다듬어 주세요.',
+    '나쁘지 않네요. 다만 계약심사 때 한 소리 들을 수도 있어요.',
+    '안전한 건 좋은데 여기서 몇 백은 더 뺄 수 있을 것 같아요.',
+  ],
+  best: [
+    '깔끔하네요. 이대로 발주 올리겠습니다.',
+    '이 정도면 감사 나와도 문제없겠어요.',
+    '아이구 예산이 남았는데, 다른 설계 서비스 하나만 해 주세요.',
+    '감사합니다! 어? 설계비 감액해야 돼요. 감사 지적이 나와서…',
+    '예산이 남아서 과장님이 좋아하시겠네요. 남은 걸로 배수로 정비도 될까요?',
+    '와, 예산 아꼈다고 위에서 칭찬받겠는데요. 커피 한잔 사겠습니다.',
+  ],
+};
+function remarks(ev, tier) {
+  const out = [], ok = ev.checks.filter(x => x.ok && !['rmin', 'rmax'].includes(x.k));
+  if (tier === 'fail') {
+    if (S().hw && !D.drain) out.push('그리고 물구멍은 왜 없어요? 장마 오면 저 밤에 잠 못 잡니다.');
+    return out;
+  }
+  const minR = Math.min(...ok.map(x => x.r));
+  if (minR < 1.05) out.push('기준은 넘는데 여유가 너무 없네요. 시공 오차 생기면요…?');
+  if (tier !== 'best' && ok.some(x => x.r >= 3 && x.k !== 'bear')) out.push('이건 옹벽이 아니라 댐인데요?');
+  if (ev.checks.some(x => x.k === 'rmin' && !x.ok)) out.push('철근이 너무 적어요. 나중에 균열 민원 들어오면 어떡합니까.');
+  if (D.fck >= 30 && D.type !== 'grav') out.push('30MPa요? 레미콘 수급은 확인해 보셨어요?');
+  if (D.type === 'grav' && S().H >= 5) out.push('이 높이에 무근 콘크리트를 이만큼 붓는다고요? 레미콘 차가 몇 대예요…');
+  return out.slice(0, 1);
+}
+const BOSS = `<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="32" cy="38" r="17" fill="#f1c9a0"/><path d="M13 31a19 17 0 0 1 38 0z" fill="#f2c200"/><rect x="10" y="29" width="44" height="5" rx="2.5" fill="#e0a800"/><rect x="29" y="15" width="6" height="12" rx="2" fill="#e0a800"/><circle cx="26" cy="40" r="2" fill="#333"/><circle cx="38" cy="40" r="2" fill="#333"/><path d="M26 48q6 3 12 0" stroke="#333" stroke-width="2" fill="none"/></svg>`;
+
+function starsFor(cost, opt) {
+  const r = cost / opt;
+  return r <= 1.05 ? 3 : r <= 1.25 ? 2 : 1;
+}
+
+function showResult(ev) {
+  const s = S(), opt = OPT[si].c, c = ev.c.total;
+  const failed = ev.checks.filter(x => !x.ok && !x.warn);
+  const warnMin = ev.checks.find(x => x.k === 'rmin' && !x.ok);
+  let head, why, stars = 0;
+  if (failed.length) {
+    const worst = failed.slice().sort((a, b) => a.r - b.r)[0];
+    head = FAIL[worst.k][0]; why = FAIL[worst.k][1];
+    if (s.hw && !D.drain && ['slide', 'over', 'bear', 'flex'].includes(worst.k)) why += ' 배수공이 없어 수압이 토압에 더해졌습니다.';
+    why += ` (이 단계 최저공사비 ${won(opt)}만원)`;
+  } else {
+    stars = starsFor(c, opt); if (warnMin) stars = Math.min(stars, 2);
+    const pct = Math.round((c / opt - 1) * 100), bgt = BUDGET();
+    head = stars === 3 ? '완벽한 설계입니다' : '옹벽이 버텼습니다';
+    why = `공사비 ${won(c)}만원 · 설계예산 ${won(bgt)}만원 · 이 단계 최저공사비 ${won(opt)}만원. ` + (pct <= 0 ? '최저공사비를 달성했습니다.' : `최저공사비보다 ${pct}% 비쌉니다. ${stars < 3 ? '여유가 큰 항목을 줄여 보세요. 안전율이 기준보다 훨씬 높으면 과설계입니다.' : ''}`);
+    if (warnMin) why += ' 단, 최소철근량이 부족해 건조수축·온도 균열이 생길 수 있어 별 하나를 뺐습니다.';
+    if ((save.stars[si] || 0) < stars) { save.stars[si] = stars; persist(); renderTabs(); }
+  }
+  const rows = ev.checks.map(x => {
+    const r = Math.max(0, x.r), w = Math.min(100, r / 2 * 100);
+    const col = x.ok ? 'var(--ok)' : x.warn ? 'var(--acc)' : 'var(--bad)';
+    const lab = x.ok ? (r > 1.6 ? '여유 큼' : '통과') : x.warn ? '경고' : '불합격';
+    return `<div class="ck"><div class="top">${x.n}<em style="color:${col}">${lab} · ${r.toFixed(2)}배</em></div><div class="meter"><i style="width:${w}%;background:${col}"></i><s></s></div><p>${x.txt}</p></div>`;
+  }).join('');
+  const tips = [];
+  if (!failed.length) {
+    const big = ev.checks.filter(x => x.ok && x.r > 1.6 && !['rmin', 'rmax'].includes(x.k)).map(x => x.n);
+    if (big.length) tips.push(`${big.join(', ')} 쪽 여유가 큽니다. 그만큼 줄일 수 있는지 보세요.`);
+    if (D.fck > 21) tips.push('고강도 콘크리트는 m³당 단가가 올라갑니다. 강도가 정말 필요한 항목(전단, 최대철근)이 아니라면 낮춰 보세요.');
+  }
+  if (s.hw && D.drain) tips.push('배수공을 두면 수압이 사라집니다. 실제 옹벽에 물구멍(배수공)이 있는 이유입니다.');
+  const bg = BUDGET();
+  const tier = failed.length ? 'fail' : c > bg ? 'over' : stars === 3 ? 'best' : 'mid';
+  const extra = remarks(ev, tier);
+  $('result').innerHTML = `
+    <div class="boss">${BOSS}<div class="bubble"><b>현장 공사감독</b><p>${pick(SAY[tier])}</p>${extra.map(t => `<p class="ex">${t}</p>`).join('')}</div></div>
+    <div class="verdict"><h2 style="color:${failed.length ? 'var(--bad)' : 'var(--ok)'}">${head}</h2>
+    ${failed.length ? '' : `<div class="stars" aria-label="별 ${stars}개">${'★'.repeat(stars)}<span class="off">${'★'.repeat(3 - stars)}</span></div>`}</div>
+    <p class="why">${why}</p>
+    <div class="checks">${rows}</div>
+    ${tips.length ? `<ul class="tips">${tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+    <div class="actions">
+      <button class="pri" data-act="again">설계 고치기</button>
+      ${!failed.length && si < STAGES.length - 1 ? '<button data-act="next">다음 단계</button>' : ''}
+    </div>`;
+  $('result').classList.add('show');
+  window.KBG&&KBG.end($('result').querySelector('[data-act="again"]').parentNode, { clear: !failed.length, text: failed.length ? STAGES[si].name + ' — ' + head : STAGES[si].name + ' 설계 통과 · 별 ' + stars + '개' });
+  $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function run() {
+  if (busy) return;
+  window.KBG&&KBG.start(STAGES[si].name);
+  busy = true; $('run').disabled = true;
+  $('result').classList.remove('show');
+  const ev = ENG.evaluate(S(), D), H = S().H;
+  const failed = ev.checks.filter(x => !x.ok && !x.warn).sort((a, b) => a.r - b.r);
+  const fk = failed.length ? (failed[0].k === 'rmax' ? 'flex' : failed[0].k) : null;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T1 = reduce ? 1 : 1800, T2 = reduce ? 1 : 900;
+  let t0 = null;
+  const step = ts => {
+    if (t0 === null) t0 = ts;
+    const e = ts - t0;
+    if (e < T1) { draw(H * (e / T1)); raf = requestAnimationFrame(step); return; }
+    if (fk && e < T1 + T2) { const p = (e - T1) / T2; draw(H, fk, 1 - (1 - p) ** 3); raf = requestAnimationFrame(step); return; }
+    draw(H, fk, 1);
+    busy = false; $('run').disabled = false;
+    showResult(ev);
+  };
+  raf = requestAnimationFrame(step);
+}
+
+function stopAnim() { cancelAnimationFrame(raf); busy = false; $('run').disabled = false; }
+
+function changed() {
+  stopAnim();
+  $('result').classList.remove('show');
+  save.designs[si] = D; persist();
+  updateCost(); draw(0);
+}
+
+function loadStage(i) {
+  si = i;
+  D = Object.assign(DEF(), save.designs[i] || {});
+  renderTabs(); renderBrief(); renderControls(); changed();
+}
+
+const clamp = (k, v) => {
+  const dm = DIMS[D.type].find(d => d[0] === k);
+  return Math.round(Math.min(dm[3], Math.max(dm[2], v)) * 10) / 10;
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const ds = b.dataset;
+  if (ds.i !== undefined) return loadStage(+ds.i);
+  if (ds.type) { D.type = ds.type; if (D.type === 'L') D.toe = 0; renderControls(); return changed(); }
+  if (ds.fck) { D.fck = +ds.fck; renderControls(); return changed(); }
+  if (ds.bar) { D.bar = ds.bar; renderControls(); return changed(); }
+  if (ds.sp) { D.sp = +ds.sp; renderControls(); return changed(); }
+  if (ds.opt) { D[ds.opt] = !D[ds.opt]; renderControls(); return changed(); }
+  if (ds.step) { const k = ds.step; D[k] = clamp(k, D[k] + 0.1 * ds.d); $('r-' + k).value = D[k]; $('o-' + k).textContent = D[k].toFixed(1) + ' m'; return changed(); }
+  if (b.id === 'run') return run();
+  if (b.id === 'reset') { D = DEF(); renderControls(); return changed(); }
+  if (ds.act === 'again') { $('result').classList.remove('show'); draw(0); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (ds.act === 'next') { loadStage(si + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  D[k] = clamp(k, +e.target.value); $('o-' + k).textContent = D[k].toFixed(1) + ' m'; changed();
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('[role=tablist]') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    const n = (si + (e.key === 'ArrowRight' ? 1 : -1) + STAGES.length) % STAGES.length; loadStage(n); $('tabs').children[n].focus();
+  }
+});
+
+loadStage(0);
+}
+</script>
+<section class="kbg-info">
+  <h2>옹벽 설계에서는 무엇을 검토하나요</h2>
+  <p>옹벽은 높이 차이가 나는 땅에서 뒤쪽 흙이 무너지지 않도록 받치는 구조물입니다. 설계할 때는 옹벽이 앞으로 밀리는지(활동), 넘어지는지(전도), 바닥 지반이 무게를 견디는지(지지력)를 안정 검토로 확인합니다.</p>
+  <p>철근콘크리트 옹벽은 벽체가 토압에 부러지지 않도록 콘크리트 강도와 철근의 굵기·간격도 함께 정합니다. 튼튼하게 만들수록 공사비가 늘기 때문에, 기준을 만족하면서 가장 경제적인 단면을 찾는 것이 설계의 핵심입니다. 뒤채움 흙에 물이 고이면 수압이 더해지므로 배수 시설도 중요합니다.</p>
+  <p>이 게임의 수치와 규칙은 이해를 돕기 위해 단순화한 것입니다.</p>
+  <a class="kbg-more" href="/games/">다른 게임도 해 보기 &rarr;</a>
+</section>
+<script src="share.js" data-game="옹벽 설계 게임"></script>
+</body>
+</html>

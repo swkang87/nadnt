@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>드론 측량 챌린지 | 나든기술</title>
+<meta name="description" content="드론을 조종해 부지 전체를 사진이 겹치게 찍는 측량 게임. 고도를 높이면 넓게 찍히지만 150m를 넘기면 단속에 걸립니다.">
+<link rel="canonical" href="https://nadnt.com/games/drone-survey.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나든기술">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://nadnt.com/games/drone-survey.html">
+<meta property="og:title" content="드론 측량 챌린지">
+<meta property="og:description" content="드론을 조종해 부지 전체를 사진이 겹치게 찍는 측량 게임. 고도를 높이면 넓게 찍히지만 150m를 넘기면 단속에 걸립니다.">
+<meta property="og:image" content="https://nadnt.com/games/og/drone-survey.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="games.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9efe6,#0f1512);--ink:light-dark(#18201b,#e6eee8);--box:#1b2420;--boxink:#e8f0ea;--mute:light-dark(#4f5c55,#a5b3ab);--acc:#c6f05a;--hot:#ff6a3d;--card:light-dark(#ffffff,#18201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,.stick:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="kbg-bar">
+  <a class="kbg-home" href="/"><img src="/logo.svg" alt=""><span>나든기술</span></a>
+  <a class="kbg-back" href="/games/">게임 목록</a>
+</nav>
+<style>
+header{max-width:1100px;margin:0 auto;padding:24px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:0;color:var(--mute);max-width:62ch}
+</style>
+<header>
+  <h1>드론 측량 챌린지</h1>
+  <p>노란 선 안 부지를 <b>모든 곳이 사진 <span id="needTxt">2</span>장 이상 겹치게</b> 찍으면 완료예요. 노멀 2장, 나이트메어 3장, 헬 4장이에요. 높이 올라갈수록 한 장에 넓게 찍히지만, <b>150m를 넘기면 경찰 단속</b>에 걸릴 수 있어요.</p>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:0 16px 40px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.rig{flex:999 1 520px;background:var(--box);color:var(--boxink);border-radius:20px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.screen{position:relative;width:100%;max-width:720px;margin:0 auto;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#3c5a36}
+canvas{display:block;width:100%;height:100%}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.warn{position:absolute;inset:0;pointer-events:none;border:0 solid transparent;display:none}
+.warn.on{display:block;animation:siren .5s steps(1) infinite}
+@keyframes siren{0%{box-shadow:inset 0 0 0 8px #ff2b2b}50%{box-shadow:inset 0 0 0 8px #2b6bff}}
+.alt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;max-width:720px;margin:0 auto 8px;background:#26302b;border-radius:10px;padding:6px 12px;font-size:14px;line-height:1.3}
+.alt b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:22px}
+.alt.hi{background:rgba(160,20,20,.85)}
+.nfw{position:absolute;left:50%;top:12px;translate:-50% 0;display:none;background:#d62828;color:#fff;font-weight:700;font-size:15px;padding:6px 14px;border-radius:999px;white-space:nowrap;animation:blink .5s steps(1) infinite}
+.nfw.on{display:block}
+@keyframes blink{50%{background:#1e4fd6}}
+.over{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,16,13,.78);text-align:center;padding:20px}
+.over.on{display:grid}
+.over h2{font-size:clamp(34px,6vw,54px);color:var(--acc)}
+.over.cop h2{color:#ff5a4a}
+.over.cop{animation:copbg .6s steps(1) infinite}
+@keyframes copbg{0%{background:rgba(70,10,10,.85)}50%{background:rgba(10,20,70,.85)}}
+.over p{margin:8px 0 16px;font-size:17px}
+.copman{display:none;flex-direction:column;align-items:center;margin-bottom:6px}
+.over.cop .copman{display:flex;animation:pop .35s ease-out}
+.copman svg{max-width:38vw;height:auto}
+.say{background:#fff;color:#111;font-weight:700;font-size:15px;padding:6px 12px;border-radius:14px;margin-top:-6px}
+@keyframes pop{from{transform:translateY(30px) scale(.8);opacity:0}}
+.pad,.pad *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.pad{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;justify-content:space-between;max-width:720px;margin:14px auto 0}
+.tools{display:flex;justify-content:center;gap:8px;margin:10px auto 0}
+.stick{position:relative;flex:none;width:clamp(100px,30vw,132px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2d3832 0 58%,#252e29 59%);border:2px solid #3a4740}
+.stick i{position:absolute;left:50%;top:50%;width:42%;height:42%;transform-origin:center;translate:-50% -50%;border-radius:50%;background:#56645c;box-shadow:0 4px 0 #2a332e;pointer-events:none}
+.stick span{position:absolute;font-size:11px;color:#a5b3ab;pointer-events:none}
+.mid{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ab{flex:none;width:clamp(68px,20vw,88px);height:clamp(68px,20vw,88px);border-radius:50%;border:0;background:var(--hot);color:#1b0d07;font-family:'Black Han Sans',sans-serif;font-size:22px;box-shadow:0 5px 0 #b8421f}
+.ab:active{transform:translateY(3px);box-shadow:0 2px 0 #b8421f}
+.sm{border:0;border-radius:10px;background:#2d3832;color:var(--boxink);padding:8px 12px;min-height:40px;font-size:13px}
+.keys{color:#a5b3ab;font-size:13px;text-align:center;margin:10px 0 0}
+</style>
+<style>
+.stages{max-width:1100px;margin:0 auto;padding:0 16px 12px;display:flex;flex-wrap:wrap;gap:8px}
+.stg{border:2px solid light-dark(#c9d3cc,#33403a);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font-size:15px}
+.stg[aria-pressed=true]{background:var(--box);color:var(--acc);border-color:var(--box)}
+.mode[data-m="1"][aria-pressed=true]{color:#ffb44d}.mode[data-m="2"][aria-pressed=true]{color:#ff5a4a}
+</style>
+<nav class="stages" aria-label="모드 선택">
+  <button class="stg mode" data-m="0" aria-pressed="true">노멀 · 2중첩</button>
+  <button class="stg mode" data-m="1" aria-pressed="false">나이트메어 · 3중첩</button>
+  <button class="stg mode" data-m="2" aria-pressed="false">헬 · 4중첩</button>
+</nav>
+<nav class="stages" aria-label="단계 선택">
+  <button class="stg" data-s="0" aria-pressed="true">1단계 정사각형</button>
+  <button class="stg" data-s="1" aria-pressed="false">2단계 9각형 부지</button>
+  <button class="stg" data-s="2" aria-pressed="false">3단계 도로 선형</button>
+  <button class="stg" data-s="3" aria-pressed="false">4단계 저수지 제방</button>
+  <button class="stg" data-s="4" aria-pressed="false">5단계 비행금지구역</button>
+</nav>
+<main>
+  <section class="rig" aria-label="게임 화면">
+    <div class="alt" id="altbox"><span>고도 <b id="altv">100</b>m</span><span id="fp">촬영 범위 2.0×2.0</span></div>
+    <div class="screen">
+      <canvas id="cv" role="img" aria-label="드론 측량 지도"></canvas>
+      <div class="flash" id="flash"></div>
+      <div class="nfw" id="nfw" role="alert">비행금지구역 침범 · 즉시 벗어나세요</div>
+      <div class="warn" id="warn"></div>
+      <div class="over" id="over">
+        <div>
+          <div class="copman" aria-hidden="true">
+            <svg viewBox="0 0 200 210" width="170" height="178">
+              <path d="M28 210 C30 160 55 140 100 138 C145 140 170 160 172 210 Z" fill="#1f2d4f"/>
+              <path d="M78 140 L100 168 L122 140 Z" fill="#dfe6f2"/><path d="M95 150 L105 150 L108 190 L100 198 L92 190 Z" fill="#11182c"/>
+              <rect x="128" y="160" width="22" height="26" rx="4" fill="#e3b341"/><circle cx="139" cy="171" r="6" fill="#1f2d4f"/>
+              <rect x="44" y="162" width="40" height="13" rx="3" fill="#11182c"/><text x="64" y="172" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" font-family="Noto Sans KR,sans-serif">경찰</text>
+              <path d="M40 200 C60 182 140 182 160 200 L160 210 L40 210 Z" fill="#2a3a63"/>
+              <path d="M44 196 C70 186 96 190 112 200" stroke="#14203d" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <ellipse cx="62" cy="196" rx="16" ry="10" fill="#d99b7a"/><ellipse cx="138" cy="196" rx="16" ry="10" fill="#d99b7a"/>
+              <rect x="80" y="112" width="40" height="32" rx="10" fill="#d0906f"/>
+              <ellipse cx="100" cy="74" rx="50" ry="56" fill="#e0a482"/>
+              <ellipse cx="82" cy="36" rx="14" ry="7" fill="#fff" opacity=".55" transform="rotate(-20 82 36)"/>
+              <path d="M122 28 L134 44 M126 30 L122 36 M130 36 L126 42" stroke="#a5583f" stroke-width="2.5" stroke-linecap="round"/>
+              <ellipse cx="50" cy="80" rx="8" ry="12" fill="#d0906f"/><ellipse cx="150" cy="80" rx="8" ry="12" fill="#d0906f"/>
+              <path d="M62 60 L92 68 M138 60 L108 68" stroke="#3a2418" stroke-width="7" stroke-linecap="round"/>
+              <path d="M62 70 H96 V84 C96 92 66 92 64 84 Z M104 70 H138 V84 C136 92 106 92 104 84 Z" fill="#0e0f12"/><path d="M96 74 H104" stroke="#0e0f12" stroke-width="4"/>
+              <path d="M70 74 L80 74" stroke="#fff" stroke-width="2.5" opacity=".6" stroke-linecap="round"/>
+              <path d="M96 90 L94 100 L102 100" stroke="#b9765a" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M80 112 Q100 104 120 112" stroke="#5a2e20" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M62 100 Q100 136 138 100 L138 104 Q100 142 62 104 Z" fill="#8b5a45" opacity=".35"/>
+              <circle cx="58" cy="94" r="3" fill="#e3b341"/>
+            </svg>
+            <span class="say">거기 드론, 당장 내려와.</span>
+          </div>
+          <h2 id="ot">측량 완료</h2>
+          <p id="os"></p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="sm" id="again" style="background:#2d3832;padding:10px 18px">다시 하기</button>
+            <button class="sm" id="next" hidden style="background:var(--acc);color:#16200a;font-weight:700;padding:10px 18px">다음 단계 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pad">
+      <button class="ab" id="shoot" aria-label="촬영">촬영</button>
+      <div class="stick" id="sl" aria-label="왼쪽 스틱: 상승, 하강, 회전">
+        <span style="top:6px;left:50%;transform:translateX(-50%)">상승</span><span style="bottom:6px;left:50%;transform:translateX(-50%)">하강</span>
+        <span style="left:8px;top:50%;transform:translateY(-50%)">↺</span><span style="right:8px;top:50%;transform:translateY(-50%)">↻</span><i></i>
+      </div>
+      <div class="stick" id="sr" aria-label="오른쪽 스틱: 전후좌우 이동">
+        <span style="top:6px;left:50%;transform:translateX(-50%)">전진</span><span style="bottom:6px;left:50%;transform:translateX(-50%)">후진</span>
+        <span style="left:8px;top:50%;transform:translateY(-50%)">좌</span><span style="right:8px;top:50%;transform:translateY(-50%)">우</span><i></i>
+      </div>
+    </div>
+    <div class="tools"><button class="sm" id="undo">되돌리기</button><button class="sm" id="reset">처음부터</button></div>
+    <p class="keys">키보드: 왼쪽 스틱 W 상승 · S 하강 · A/D 회전 · 오른쪽 스틱 방향키 (8방향) · Space 촬영 · Shift 정밀 이동 · Z 되돌리기 · H 겹침 표시 · R 처음부터</p>
+  </section>
+
+  <style>
+  aside{flex:1 1 280px;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border-radius:16px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .big div span{display:block;font-size:13px;color:var(--mute)}
+  .big div b{font-size:28px;font-family:'Black Han Sans',sans-serif;font-weight:400;line-height:1.1}
+  .bar{height:12px;border-radius:6px;background:light-dark(#e1e7e2,#2a332e);overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;width:0;background:#3fa45b;transition:width .2s}
+  .leg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--mute);margin-top:10px}
+  .leg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+  .tog{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}
+  .tog input{width:20px;height:20px}
+  .card h2{font-size:22px;margin-bottom:6px}
+  .card p{margin:4px 0;font-size:14px;color:var(--mute)}
+  </style>
+  <aside>
+    <div class="card">
+      <div class="big">
+        <div><span>촬영</span><b id="shots">0</b></div>
+        <div><span>시간</span><b id="time">0:00</b></div>
+        <div><span>비행 거리</span><b id="dist">0m</b></div>
+        <div><span>범위 밖 낭비</span><b id="waste">0%</b></div>
+      </div>
+      <div style="margin-top:12px;font-size:14px">부지 <span id="needTxt2">2</span>중첩 완료 <b id="pct">0%</b></div>
+      <div class="bar"><i id="pbar"></i></div>
+      <div class="leg">
+        <span><i style="background:#e5533a"></i>0장</span>
+        <span><i style="background:#f39a3e"></i>많이 부족</span>
+        <span><i style="background:#f3d64e"></i>조금 부족</span>
+        <span><i style="background:#56c06e"></i>완료</span>
+        <span><i style="background:#1f8a4c"></i>초과</span>
+      </div>
+      <label class="tog"><input type="checkbox" id="heat" checked> 겹침 표시 (끄면 고수 모드)</label>
+    </div>
+    <div class="card">
+      <h2 id="stageName">1단계 · 정사각형 10×10</h2>
+      <p id="rule"></p>
+      <p>1단계는 100m에서 사진 한 장이 2×2예요. 2~5단계는 더 넓은 땅을 축소한 지도라서 같은 고도에서 한 변이 절반(100m에서 1×1)으로 찍혀요. 사진은 드론이 바라보는 방향으로 찍혀요.</p>
+      <p>150m를 넘기면 언제 경찰이 출동할지 몰라요. 높이 올라갈수록 더 자주 나타나고, 적발되면 게임이 끝나요.</p>
+      <p>등급은 이론상 최소 장수 대비로 매겨져요. 1.3배 이하 S, 1.75배 이하 A, 2.35배 이하 B, 그 이상 C.</p>
+      <p id="best">내 최고 기록: 없음</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const V = 12, R = 0.1, N = 120;
+const MODES = [{ name: '노멀', need: 2 }, { name: '나이트메어', need: 3 }, { name: '헬', need: 4 }];
+let mode = 0, NEED = 2;
+const SPD = 2.4, SLOW = 0.6, YAW = 90, CLIMB = 25, ALT_MIN = 30, ALT_MAX = 500, LEGAL = 150;
+// 고도별 경찰 출동 평균 간격(초): 151m 50초 · 300m 20초 · 500m 5초, 사이는 직선 보간
+const COP = [[151, 50], [300, 20], [500, 5]];
+function copEvery(alt) {
+  if (alt <= COP[0][0]) return COP[0][1];
+  for (let i = 1; i < COP.length; i++) if (alt <= COP[i][0]) { const [a0, t0] = COP[i - 1], [a1, t1] = COP[i]; return t0 + (t1 - t0) * (alt - a0) / (a1 - a0); }
+  return COP[COP.length - 1][1];
+}
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = (id) => document.getElementById(id);
+const keys = {}, stickL = { x: 0, y: 0 }, stickR = { x: 0, y: 0 };
+const hc = document.createElement('canvas'); hc.width = hc.height = N; const hx = hc.getContext('2d'); const img = hx.createImageData(N, N);
+let cnt, shots, drone, dist, t0, over, heatOn = true, heatDirty = true, ground = null, px = 0, rot = 0, last = 0, highT = 0;
+
+// 지형 (고정 씨앗)
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const fields = [], houses = [];
+for (let i = 0; i < 9; i++) fields.push({ x: rnd() * 10 + 0.5, y: rnd() * 10 + 0.5, w: 2 + rnd() * 3, h: 1.5 + rnd() * 2.5, c: ['#6f8f45', '#8aa152', '#a7a55a', '#5d7f3f', '#7c9a4c'][i % 5], r: (rnd() - 0.5) * 0.3 });
+for (let i = 0; i < 14; i++) houses.push({ x: 1.5 + rnd() * 9, y: 6.6 + rnd() * 1.2, w: 0.35 + rnd() * 0.3, h: 0.3 + rnd() * 0.25, c: ['#c96f4d', '#d8d2c4', '#5b7fa3', '#b9b1a0'][i % 4] });
+
+function drawGround(s) {
+  const g = document.createElement('canvas'); g.width = g.height = Math.round(V * s);
+  const c = g.getContext('2d');
+  c.fillStyle = '#58783f'; c.fillRect(0, 0, g.width, g.height);
+  for (const f of fields) { c.save(); c.translate(f.x * s, f.y * s); c.rotate(f.r); c.fillStyle = f.c; c.fillRect(-f.w * s / 2, -f.h * s / 2, f.w * s, f.h * s);
+    c.strokeStyle = 'rgba(0,0,0,.08)'; c.lineWidth = 1; for (let k = -f.w / 2; k < f.w / 2; k += 0.18) { c.beginPath(); c.moveTo(k * s, -f.h * s / 2); c.lineTo(k * s, f.h * s / 2); c.stroke(); } c.restore(); }
+  c.strokeStyle = '#6fa7c9'; c.lineWidth = s * 0.45; c.lineCap = 'round'; c.beginPath(); c.moveTo(-1 * s, 2.2 * s); c.bezierCurveTo(3 * s, 1 * s, 6 * s, 4.5 * s, 13 * s, 3.2 * s); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = s * 0.08; c.stroke();
+  c.strokeStyle = '#7b7f84'; c.lineWidth = s * 0.38; c.beginPath(); c.moveTo(-1 * s, 7.4 * s); c.lineTo(13 * s, 6.9 * s); c.stroke();
+  c.beginPath(); c.moveTo(8.3 * s, -1 * s); c.lineTo(7.6 * s, 13 * s); c.stroke();
+  c.strokeStyle = '#e9e3c8'; c.setLineDash([s * 0.25, s * 0.2]); c.lineWidth = s * 0.04; c.beginPath(); c.moveTo(-1 * s, 7.4 * s); c.lineTo(13 * s, 6.9 * s); c.stroke(); c.setLineDash([]);
+  for (const h of houses) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect((h.x + 0.06) * s, (h.y + 0.06) * s, h.w * s, h.h * s); c.fillStyle = h.c; c.fillRect(h.x * s, h.y * s, h.w * s, h.h * s); }
+  for (let i = 0; i < 40; i++) { const x = rnd() * 12, y = rnd() * 12; c.fillStyle = 'rgba(30,60,28,.55)'; c.beginPath(); c.arc(x * s, y * s, s * (0.12 + rnd() * 0.12), 0, 7); c.fill(); }
+  return g;
+}
+
+// ── 단계(부지) 정의 ── 격자는 화면 전체 12×12를 0.1 단위로 나눔
+const STAGES = [
+  { name: '1단계 · 정사각형 10×10', scale: 1 },
+  { name: '2단계 · 9각형 부지', scale: 0.5 },
+  { name: '3단계 · 도로 선형', scale: 0.5 },
+  { name: '4단계 · 저수지 제방 둘레', scale: 0.5, note: '물 위는 측량 대상이 아니에요. 둘레 제방만 찍으면 돼요.' },
+  { name: '5단계 · 비행금지구역이 있는 산업단지', scale: 0.5, note: '빨간 원은 비행금지구역이에요. 드론이 원 안에 있으면 언제 적발될지 몰라요. 원 안 땅은 측량하지 않아도 돼요.' }
+];
+const LAKE = { x: 6, y: 6, ox: 5, oy: 4.2, ix: 3.5, iy: 2.7 };
+const NOFLY = [{ x: 6.9, y: 5.7, r: 1.6 }, { x: 9.5, y: 8.9, r: 0.95 }];
+const PARK = [[1, 1.3], [5.2, 0.8], [8.6, 1.1], [9.3, 3.4], [11.2, 4.1], [11, 7.4], [10.6, 10.9], [6.8, 11.2], [5.3, 9.6], [4.6, 7.6], [1.3, 7.3], [0.9, 4.2]];
+const inEll = (x, y, rx, ry) => ((x - LAKE.x) / rx) ** 2 + ((y - LAKE.y) / ry) ** 2 < 1;
+const inNoFly = (x, y) => NOFLY.some((c) => Math.hypot(x - c.x, y - c.y) < c.r);
+let stage = 0, mask = new Uint8Array(N * N), maskN = 1, site = null;
+function nonagon() {
+  let sd = 31; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, pts = [];
+  for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2 + (r() - 0.5) * 0.45, d = 3.6 + r() * 1.7; pts.push([6 + Math.cos(a) * d, 6 + Math.sin(a) * d]); }
+  return pts;
+}
+function roadLine() { // 꼬불꼬불 중심선 (Catmull-Rom 보간)
+  const c = [[0.6, 2.0], [3.2, 1.3], [5.6, 2.6], [8.2, 1.6], [10.6, 2.8], [10.2, 5.0], [7.6, 5.4], [5.0, 4.6], [2.4, 5.6], [1.6, 7.6], [3.6, 9.2], [6.4, 8.2], [8.8, 9.6], [11.4, 9.0]];
+  const out = [];
+  for (let i = 0; i < c.length - 1; i++) {
+    const p0 = c[Math.max(0, i - 1)], p1 = c[i], p2 = c[i + 1], p3 = c[Math.min(c.length - 1, i + 2)];
+    for (let t = 0; t < 1; t += 0.05) {
+      const t2 = t * t, t3 = t2 * t, f = (a, b, cc, d) => 0.5 * (2 * b + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - d) * t2 + (-a + 3 * b - 3 * cc + d) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(c[c.length - 1]); return out;
+}
+function inPoly(p, x, y) { let o = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; }
+function segD(x, y, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); }
+const ROAD_HALF = 0.45; // 도로 폭 0.9칸
+function buildSite() {
+  site = [{ kind: 'rect' }, { kind: 'poly', pts: nonagon() }, { kind: 'road', pts: roadLine() }, { kind: 'ring' }, { kind: 'nofly', pts: PARK }][stage];
+  maskN = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) * R, y = (j + 0.5) * R; let on;
+    if (site.kind === 'rect') on = x > 1 && x < 11 && y > 1 && y < 11;
+    else if (site.kind === 'poly') on = inPoly(site.pts, x, y);
+    else if (site.kind === 'ring') on = inEll(x, y, LAKE.ox, LAKE.oy) && !inEll(x, y, LAKE.ix, LAKE.iy);
+    else if (site.kind === 'nofly') on = inPoly(site.pts, x, y) && !inNoFly(x, y);
+    else { on = false; for (let k = 0; k < site.pts.length - 1 && !on; k++) if (segD(x, y, site.pts[k], site.pts[k + 1]) < ROAD_HALF) on = true; }
+    mask[j * N + i] = on ? 1 : 0; if (on) maskN++;
+  }
+  const legal = 3 * STAGES[stage].scale; // 150m에서 한 변
+  site.min = Math.ceil(maskN * R * R * NEED / (legal * legal));
+  $('stageName').textContent = STAGES[stage].name;
+  $('rule').textContent = (STAGES[stage].note ? STAGES[stage].note + ' ' : '') + '이 단계 면적 ' + (maskN * R * R).toFixed(1) + '칸 · 150m 촬영 한 장 ' + legal.toFixed(1) + '×' + legal.toFixed(1) + ' · 이론상 최소 약 ' + site.min + '장';
+  for (const b of document.querySelectorAll('.stg[data-s]')) b.setAttribute('aria-pressed', String(+b.dataset.s === stage));
+}
+
+const half = () => drone.alt / 100 * STAGES[stage].scale; // 1단계 100m → 2×2, 2·3단계는 절반
+
+function reset() {
+  cnt = new Uint16Array(N * N); shots = []; drone = { x: 0.5, y: 0.5, alt: 100, hd: 0 };
+  dist = 0; t0 = 0; over = false; highT = 0; heatDirty = true;
+  $('over').className = 'over'; $('next').hidden = true; stats(); best();
+}
+function go(s) { stage = s; buildSite(); reset(); }
+
+function inShot(sh, x, y) {
+  const dx = x - sh.x, dy = y - sh.y, c = Math.cos(-sh.hd), s = Math.sin(-sh.hd);
+  const u = dx * c - dy * s, v = dx * s + dy * c;
+  return Math.abs(u) < sh.h && Math.abs(v) < sh.h;
+}
+function apply(sh, sign) {
+  const r = sh.h * 1.42;
+  const i0 = Math.max(0, Math.floor((sh.x - r) / R)), i1 = Math.min(N - 1, Math.ceil((sh.x + r) / R));
+  const j0 = Math.max(0, Math.floor((sh.y - r) / R)), j1 = Math.min(N - 1, Math.ceil((sh.y + r) / R));
+  let n = 0;
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const k = j * N + i; if (!mask[k]) continue;
+    if (inShot(sh, (i + 0.5) * R, (j + 0.5) * R)) { cnt[k] += sign; n++; }
+  }
+  sh.inA = n * R * R; heatDirty = true;
+}
+function paintHeat() {
+  const d = img.data, any = shots.length > 0;
+  const pal = [[229, 83, 58, 80], [243, 154, 62, 115], [243, 214, 78, 130], [86, 192, 110, 140], [31, 138, 76, 160]];
+  for (let k = 0; k < cnt.length; k++) {
+    const v = cnt[k], c = !(any && mask[k]) ? [0, 0, 0, 0] : v >= NEED ? (v > NEED ? pal[4] : pal[3]) : v === 0 ? pal[0] : (v / NEED < 0.5 ? pal[1] : pal[2]), o = k * 4;
+    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = c[3];
+  }
+  hx.putImageData(img, 0, 0); heatDirty = false;
+}
+
+function start() { if (!t0 && !over) { t0 = performance.now(); window.KBG&&KBG.start(MODES[mode].name + ' ' + (stage + 1) + '단계'); } }
+function okCount() { let n = 0; for (let k = 0; k < cnt.length; k++) if (mask[k] && cnt[k] >= NEED) n++; return n; }
+
+function shoot() {
+  if (over) return; start();
+  const sh = { x: drone.x, y: drone.y, hd: drone.hd, h: half() }; apply(sh, 1); shots.push(sh);
+  const f = $('flash'); f.style.transition = 'none'; f.style.opacity = '.55';
+  requestAnimationFrame(() => { f.style.transition = 'opacity .3s'; f.style.opacity = '0'; });
+  stats();
+  if (okCount() === maskN) end('clear');
+}
+function undo() { if (over || !shots.length) return; apply(shots.pop(), -1); stats(); }
+
+function fmt(ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function grade(n) { const m = site.min; return n <= Math.round(m * 1.3) ? 'S' : n <= Math.round(m * 1.75) ? 'A' : n <= Math.round(m * 2.35) ? 'B' : 'C'; }
+
+function stats() {
+  const p = Math.floor(okCount() / maskN * 100);
+  $('shots').textContent = shots.length; $('dist').textContent = (dist * 10).toFixed(0) + 'm';
+  $('pct').textContent = p + '%'; $('pbar').style.width = p + '%';
+  let tot = 0, inn = 0; for (const s of shots) { tot += 4 * s.h * s.h; inn += s.inA; }
+  $('waste').textContent = tot ? Math.max(0, Math.round((1 - inn / tot) * 100)) + '%' : '0%';
+}
+
+const bestKey = () => 'drone-survey-best-v4-' + mode + '-' + stage;
+function end(why) {
+  over = true; const n = shots.length, t = performance.now() - t0, o = $('over');
+  if (why === 'nofly') {
+    o.className = 'over on cop'; $('ot').textContent = '비행금지구역 침범!'; document.querySelector('.say').textContent = '여기가 어디라고 날아다녀?';
+    $('os').textContent = '비행금지구역에서 머뭇거리다 관제에 잡혔어요. 드론은 압수, 측량은 실패예요.';
+    window.KBG&&KBG.end($('again').parentNode, { clear: false, text: '비행금지구역 침범으로 드론 압수!' });
+    return;
+  }
+  if (why === 'cop') {
+    o.className = 'over on cop'; $('ot').textContent = '경찰 단속!'; document.querySelector('.say').textContent = '거기 드론, 당장 내려와.';
+    $('os').textContent = '고도 ' + Math.round(drone.alt) + 'm, 비행 제한 높이 150m 초과로 적발됐어요. 드론은 압수, 측량은 실패예요.';
+    window.KBG&&KBG.end($('again').parentNode, { clear: false, text: '150m 넘게 날다가 경찰 단속!' });
+    return;
+  }
+  o.className = 'over on'; $('ot').textContent = grade(n) + '등급 · ' + MODES[mode].name + ' ' + (stage + 1) + '단계 완료';
+  $('os').textContent = '사진 ' + n + '장 (이론상 최소 약 ' + site.min + '장) · ' + fmt(t) + ' · 비행 ' + (dist * 10).toFixed(0) + 'm';
+  const lastStage = stage >= STAGES.length - 1;
+  $('next').hidden = lastStage && mode >= MODES.length - 1;
+  $('next').textContent = lastStage ? MODES[mode + 1] ? MODES[mode + 1].name + ' 모드로 →' : '' : '다음 단계 →';
+  if (lastStage && mode === MODES.length - 1) $('os').textContent += ' · 헬 모드까지 전부 정복!';
+  try {
+    const b = JSON.parse(localStorage.getItem(bestKey()) || 'null');
+    if (!b || n < b.n || (n === b.n && t < b.t)) localStorage.setItem(bestKey(), JSON.stringify({ n: n, t: t }));
+  } catch (e) {}
+  best();
+  window.KBG&&KBG.end($('again').parentNode, { clear: true, text: $('ot').textContent });
+}
+function best() {
+  try { const b = JSON.parse(localStorage.getItem(bestKey()) || 'null');
+    $('best').textContent = b ? MODES[mode].name + ' ' + (stage + 1) + '단계 최고 기록: 사진 ' + b.n + '장 · ' + fmt(b.t) + ' (' + grade(b.n) + ')' : MODES[mode].name + ' ' + (stage + 1) + '단계 최고 기록: 없음';
+  } catch (e) {}
+}
+
+let layer = null, layerKey = '';
+function drawSite(s) {
+  const key = stage + ':' + cv.width;
+  if (layerKey !== key) {
+    layerKey = key; layer = document.createElement('canvas'); layer.width = layer.height = cv.width;
+    const c = layer.getContext('2d');
+    c.strokeStyle = '#ffe14d'; c.lineWidth = s * 0.06; c.setLineDash([s * 0.3, s * 0.18]); c.lineCap = 'round'; c.lineJoin = 'round';
+    const path = () => { c.beginPath(); for (const [x, y] of site.pts) c.lineTo(x * s, y * s); };
+    if (site.kind === 'rect') c.strokeRect(1 * s, 1 * s, 10 * s, 10 * s);
+    else if (site.kind === 'poly') { path(); c.closePath(); c.stroke(); }
+    else if (site.kind === 'ring') {
+      c.save(); c.setLineDash([]); c.fillStyle = '#4f8fb8'; c.beginPath(); c.ellipse(LAKE.x * s, LAKE.y * s, LAKE.ix * s, LAKE.iy * s, 0, 0, 7); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = s * 0.03;
+      for (let k = 0; k < 7; k++) { const y = LAKE.y + (k - 3) * 0.6; c.beginPath(); c.moveTo((LAKE.x - 1.5 + (k % 2) * 0.6) * s, y * s); c.quadraticCurveTo(LAKE.x * s, (y - 0.15) * s, (LAKE.x + 1.4 - (k % 2) * 0.5) * s, y * s); c.stroke(); }
+      c.fillStyle = '#e9f3f8'; c.font = '700 ' + Math.round(s * 0.36) + 'px "Noto Sans KR",sans-serif'; c.textAlign = 'center'; c.fillText('저수지', LAKE.x * s, LAKE.y * s + s * 0.12); c.restore();
+      for (const [rx, ry] of [[LAKE.ox, LAKE.oy], [LAKE.ix, LAKE.iy]]) { c.beginPath(); c.ellipse(LAKE.x * s, LAKE.y * s, rx * s, ry * s, 0, 0, 7); c.stroke(); }
+    }
+    else if (site.kind === 'nofly') {
+      path(); c.closePath(); c.stroke();
+      for (const n of NOFLY) {
+        c.save(); c.setLineDash([]); c.beginPath(); c.arc(n.x * s, n.y * s, n.r * s, 0, 7); c.fillStyle = 'rgba(214,40,40,.28)'; c.fill();
+        c.clip(); c.strokeStyle = 'rgba(214,40,40,.55)'; c.lineWidth = s * 0.05;
+        for (let d = -n.r * 2; d < n.r * 2; d += 0.3) { c.beginPath(); c.moveTo((n.x + d - n.r) * s, (n.y - n.r) * s); c.lineTo((n.x + d + n.r) * s, (n.y + n.r) * s); c.stroke(); }
+        c.restore(); c.save(); c.setLineDash([]); c.strokeStyle = '#ff3b30'; c.lineWidth = s * 0.07; c.beginPath(); c.arc(n.x * s, n.y * s, n.r * s, 0, 7); c.stroke();
+        c.fillStyle = '#fff'; c.font = '700 ' + Math.round(s * 0.3) + 'px "Noto Sans KR",sans-serif'; c.textAlign = 'center'; c.fillText('비행금지', n.x * s, n.y * s + s * 0.1); c.restore();
+      }
+    }
+    else {
+      c.setLineDash([]); path(); c.lineWidth = ROAD_HALF * 2 * s + s * 0.1; c.stroke();
+      c.globalCompositeOperation = 'destination-out'; c.lineWidth = ROAD_HALF * 2 * s - s * 0.02; c.stroke();
+      c.globalCompositeOperation = 'source-over'; c.strokeStyle = 'rgba(255,225,77,.75)'; c.lineWidth = s * 0.03; c.setLineDash([s * 0.2, s * 0.2]); path(); c.stroke();
+    }
+  }
+  ctx.drawImage(layer, 0, 0);
+}
+
+function size() { const d = window.devicePixelRatio || 1; cv.width = cv.height = Math.round(cv.clientWidth * d); px = cv.width / V; ground = drawGround(px); }
+
+function rect(x, y, h, hd) { // 회전된 사각형 경로
+  const c = Math.cos(hd), s = Math.sin(hd); ctx.beginPath();
+  for (const [u, v] of [[-h, -h], [h, -h], [h, h], [-h, h]]) ctx.lineTo((x + u * c - v * s) * px, (y + u * s + v * c) * px);
+  ctx.closePath();
+}
+
+function frame(now) {
+  if (!px) size();
+  const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now;
+  if (!over) {
+    // 왼쪽 스틱: 상승·하강, 회전
+    const ly = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) || -stickL.y, lx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) || stickL.x;
+    if (ly || lx) start();
+    drone.alt = Math.min(ALT_MAX, Math.max(ALT_MIN, drone.alt + ly * CLIMB * dt));
+    drone.hd += lx * YAW * Math.PI / 180 * dt;
+    // 오른쪽 스틱: 8방향 이동 (기체 기준)
+    let f = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0), r = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
+    if (!f && !r) { f = -stickR.y; r = stickR.x; }
+    if (f || r) {
+      start(); const l = Math.hypot(f, r), sp = (keys.ShiftLeft || keys.ShiftRight ? SLOW : SPD) * dt;
+      const c = Math.cos(drone.hd), s = Math.sin(drone.hd);
+      const mx = (f * s + r * c) / l * sp, my = (-f * c + r * s) / l * sp; // 기수 방향 = 전진
+      const nx = Math.min(V, Math.max(0, drone.x + mx)), ny = Math.min(V, Math.max(0, drone.y + my));
+      dist += Math.hypot(nx - drone.x, ny - drone.y); drone.x = nx; drone.y = ny; stats();
+    }
+    // 고도 제한·단속
+    const hi = Math.round(drone.alt) > LEGAL; // 표시 고도 151m부터 단속
+    $('warn').classList.toggle('on', hi); $('altbox').classList.toggle('hi', hi);
+    const every = hi ? copEvery(drone.alt) : 0;
+    const egg = Math.round(drone.alt) === 333; // 이스터에그: 333m는 단속 안 됨 (경광등은 그대로)
+    if (hi) { highT += dt; if (!egg && Math.random() < dt / every) end('cop'); }
+    const nf = site.kind === 'nofly' && inNoFly(drone.x, drone.y);
+    $('nfw').classList.toggle('on', nf && !over);
+    if (nf) $('warn').classList.add('on');
+    if (!over && nf && Math.random() < dt / 3) end('nofly'); // 평균 3초에 1번 적발
+    $('altv').textContent = Math.round(drone.alt);
+    $('fp').textContent = '촬영 범위 ' + (half() * 2).toFixed(1) + '×' + (half() * 2).toFixed(1) + (hi ? ' · 단속 위험' : '');
+    if (t0) $('time').textContent = fmt(now - t0);
+  }
+  rot += 0.6;
+  const s = px;
+  ctx.drawImage(ground, 0, 0);
+  if (heatOn) { if (heatDirty) paintHeat(); ctx.imageSmoothingEnabled = false; ctx.drawImage(hc, 0, 0, V * s, V * s); ctx.imageSmoothingEnabled = true; }
+  ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = Math.max(1, s * 0.02);
+  for (const sh of shots) { rect(sh.x, sh.y, sh.h, sh.hd); ctx.stroke(); }
+  drawSite(s);
+  // 촬영 예정 범위
+  ctx.strokeStyle = drone.alt > LEGAL ? 'rgba(255,90,74,.95)' : 'rgba(255,255,255,.95)'; ctx.lineWidth = s * 0.045; ctx.setLineDash([s * 0.15, s * 0.12]);
+  rect(drone.x, drone.y, half(), drone.hd); ctx.stroke(); ctx.setLineDash([]);
+  // 드론 (높을수록 그림자가 멀고 작게)
+  const x = drone.x * s, y = drone.y * s, a = s * 0.32, sh = s * (0.08 + drone.alt / 600);
+  ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0.1, 0.4 - drone.alt / 800) + ')';
+  ctx.beginPath(); ctx.ellipse(x + sh, y + sh * 1.2, a * 0.9, a * 0.75, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(drone.hd);
+  ctx.strokeStyle = '#1f2523'; ctx.lineWidth = s * 0.07; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-a, -a); ctx.lineTo(a, a); ctx.moveTo(a, -a); ctx.lineTo(-a, a); ctx.stroke();
+  for (const [ox, oy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    const rx = ox * a, ry = oy * a, r0 = rot * ox * oy;
+    ctx.fillStyle = 'rgba(220,235,230,.35)'; ctx.beginPath(); ctx.arc(rx, ry, s * 0.2, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = s * 0.035; ctx.beginPath();
+    ctx.moveTo(rx + Math.cos(r0) * s * 0.19, ry + Math.sin(r0) * s * 0.19); ctx.lineTo(rx - Math.cos(r0) * s * 0.19, ry - Math.sin(r0) * s * 0.19); ctx.stroke();
+    ctx.fillStyle = '#1f2523'; ctx.beginPath(); ctx.arc(rx, ry, s * 0.05, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = '#f2f4f3'; ctx.beginPath(); ctx.roundRect(-s * 0.2, -s * 0.24, s * 0.4, s * 0.48, s * 0.1); ctx.fill();
+  ctx.fillStyle = '#ff6a3d'; ctx.beginPath(); ctx.moveTo(0, -s * 0.3); ctx.lineTo(s * 0.1, -s * 0.16); ctx.lineTo(-s * 0.1, -s * 0.16); ctx.fill(); // 기수 방향
+  ctx.fillStyle = '#2a3430'; ctx.beginPath(); ctx.arc(0, 0, s * 0.07, 0, 7); ctx.fill();
+  ctx.restore();
+  requestAnimationFrame(frame);
+}
+
+// 키보드 (한글 입력 상태에서도 되게 e.code 사용)
+const used = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
+document.addEventListener('keydown', (e) => {
+  if (used.includes(e.code)) e.preventDefault();
+  keys[e.code] = true;
+  if (e.code === 'Space' && !e.repeat) shoot();
+  else if (e.code === 'KeyZ') undo();
+  else if (e.code === 'KeyR') reset();
+  else if (e.code === 'KeyH') { heatOn = !heatOn; $('heat').checked = heatOn; }
+});
+document.addEventListener('keyup', (e) => { keys[e.code] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+// 화면 조이스틱
+function stick(el, st, eight) {
+  const knob = el.querySelector('i');
+  const set = (e) => {
+    const b = el.getBoundingClientRect(), r = b.width / 2;
+    let x = (e.clientX - b.left - r) / (r * 0.7), y = (e.clientY - b.top - r) / (r * 0.7);
+    const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+    if (eight) { // 8방향 고정
+      if (Math.hypot(x, y) < 0.3) { x = 0; y = 0; }
+      else { const a = Math.round(Math.atan2(y, x) / (Math.PI / 4)) * (Math.PI / 4); x = Math.round(Math.cos(a) * 100) / 100; y = Math.round(Math.sin(a) * 100) / 100; }
+    } else { if (Math.abs(x) < 0.3) x = 0; if (Math.abs(y) < 0.3) y = 0; x = Math.sign(x); y = Math.sign(y); }
+    st.x = x; st.y = y; knob.style.transform = 'translate(' + x * r * 0.55 + 'px,' + y * r * 0.55 + 'px)';
+  };
+  const clear = () => { st.x = 0; st.y = 0; knob.style.transform = ''; };
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); set(e); });
+  el.addEventListener('pointermove', (e) => { if (el.hasPointerCapture(e.pointerId)) set(e); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, clear);
+}
+stick($('sl'), stickL, false); stick($('sr'), stickR, true);
+
+$('shoot').addEventListener('pointerdown', (e) => { e.preventDefault(); shoot(); });
+$('shoot').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); shoot(); } });
+$('undo').addEventListener('click', undo); $('reset').addEventListener('click', reset); $('again').addEventListener('click', reset);
+$('heat').addEventListener('change', (e) => { heatOn = e.target.checked; });
+const ro = new ResizeObserver(size); ro.observe(cv);
+for (const b of document.querySelectorAll('.stg[data-s]')) b.addEventListener('click', () => go(+b.dataset.s));
+$('next').addEventListener('click', () => { if (stage < STAGES.length - 1) go(stage + 1); else setMode(mode + 1); });
+function setMode(m) {
+  mode = m; NEED = MODES[m].need;
+  for (const b of document.querySelectorAll('.mode')) b.setAttribute('aria-pressed', String(+b.dataset.m === m));
+  $('needTxt').textContent = NEED; $('needTxt2').textContent = NEED;
+  go(0);
+}
+for (const b of document.querySelectorAll('.mode')) b.addEventListener('click', () => setMode(+b.dataset.m));
+setMode(0); requestAnimationFrame(frame);
+}
+</script>
+<section class="kbg-info">
+  <h2>드론 측량은 어떻게 이루어지나요</h2>
+  <p>드론 측량은 드론으로 땅을 위에서 여러 장 찍은 뒤, 사진들을 이어 붙여 정사영상과 3차원 지형 모델을 만드는 방법입니다. 같은 지점이 여러 사진에 겹쳐 찍혀야 프로그램이 위치와 높이를 계산할 수 있기 때문에, 사진 사이의 중복도가 측량 품질을 좌우합니다.</p>
+  <p>비행 고도를 높이면 한 장에 넓은 범위가 담겨 촬영 횟수가 줄지만, 사진 해상도는 낮아집니다. 국내에서는 드론 비행 높이가 원칙적으로 150m 미만으로 제한되고 비행금지구역도 있어, 실제 측량에서는 고도·중복도·비행 경로를 미리 계획합니다.</p>
+  <p>이 게임의 수치와 규칙은 이해를 돕기 위해 단순화한 것입니다.</p>
+  <a class="kbg-more" href="/games/">다른 게임도 해 보기 &rarr;</a>
+</section>
+<script src="share.js" data-game="드론 측량 챌린지"></script>
+</body>
+</html>
