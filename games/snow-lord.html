@@ -1236,11 +1236,12 @@ function big(s){const e=$('big');e.textContent=s;e.style.fontSize=Math.min(48,(i
 function chat(s){const d=document.createElement('div');d.textContent=s;$('chat').append(d);while($('chat').children.length>3)$('chat').firstChild.remove();setTimeout(()=>d.remove(),4500)}
 function sheet(t,p,b,cb){$('catchCard').hidden=true;$('raidReport').hidden=true;$('giftAward').hidden=true;paused=true;joyEnd();$('shT').textContent=t;$('shP').textContent=p;$('shB').textContent=b;$('sheet').hidden=false;const at=performance.now();$('shB').onclick=()=>{if(performance.now()-at<400)return;$('sheet').hidden=true;paused=false;cb&&cb()}}
 
-// The carried half is saved alongside the camp, so a one-meat animal is still worth hunting.
+// 생고기 1개 = 20칸. 용광로 1~10레벨은 1.5배, 11~20레벨은 1.2배, 그 뒤는 1배.
+// 남은 칸은 캠프와 함께 저장해 다음 사냥에 더하므로 평균이 배율과 정확히 맞는다.
 function huntingMeat(n){
-  const total=n+S.meatHalf;
-  S.meatHalf=total%2;
-  return Math.floor(total/2)
+  const total=n*(V.fur<=10?15:V.fur<=20?12:10)+S.meatCarry;
+  S.meatCarry=total%20;
+  return Math.floor(total/20)
 }
 function rollTicket(){
   const won=Math.random()<.5;
@@ -1364,7 +1365,7 @@ function reportTroops(report){
     (fatal?'<div class="lossList">'+lost.map((n,i)=>'<span>'+names[i]+' <b>'+(n?'−'+n:'0')+'</b></span>').join('')+'</div><small>'+(EN?'Bring meat to the training pads to replace fallen troops.':'각 훈련소에 생고기를 가져가 병력을 보충하세요.')+'</small>':'');
   card.classList.toggle('safe',!fatal);card.hidden=false
 }
-const eventDefaults=()=>({meatHalf:0,tickets:0,raidIn:55,raid:null,defences:0,lastSpin:null});
+const eventDefaults=()=>({meatCarry:0,tickets:0,raidIn:55,raid:null,defences:0,lastSpin:null});
 const raidFree=()=>!J&&!boss&&!S.wh&&!S.bz&&!S.bzw&&!S.mis;
 
 
@@ -1742,7 +1743,7 @@ function validRaid(a){
 /* ===== 캠프 ===== */
 function enterCamp(first){
   mode='camp';P={x:first?0:P.cx??0,z:first?8.4:P.cz??6,vx:0,vz:0,ry:first?0:Math.PI,l:first?0:P.l,m:first?0:P.m,inv:1,stun:0,a:0,hop:0,sq:0};
-  if(first){S={...eventDefaults(),t:0,temp:-4,visitTime:0,boost:0,bz:0,bzw:0,bzc:rnd(...COLD.firstGap),stormPace:3,meal:0,gnaw:0,hero:{x:-1.5,z:9,ry:0,cd:0},mis:null,wh:null,er:0,whc:rnd(120,150),bills:[],cmb:0,cmt:0,whs:0,gd:0,shut:0,ill:0,unrest:0,strikeWood:0,orderScale:2,stock:0,pile:0,spawn:0,serve:0,cu:0,drop:0,pay:0,shake:0,ring:0,tower:0,bolt:0,cd:{},ev:35,petT:0,sv:0,news:'',nt:0,wildT:6};foes=[];drops=[];flies=[];npcs=[];cust=[];parts=[];arrows=[];boss=null;wild=null;
+  if(first){S={...eventDefaults(),t:0,temp:-4,visitTime:0,boost:0,bz:0,bzw:0,bzc:rnd(...COLD.firstGap),stormPace:4,meal:0,gnaw:0,hero:{x:-1.5,z:9,ry:0,cd:0},mis:null,wh:null,er:0,whc:rnd(120,150),bills:[],cmb:0,cmt:0,whs:0,gd:0,shut:0,ill:0,unrest:0,strikeWood:0,orderScale:2,stock:0,pile:0,spawn:0,serve:0,cu:0,drop:0,pay:0,shake:0,ring:0,tower:0,bolt:0,cd:{},ev:35,petT:0,sv:0,news:'',nt:0,wildT:6};foes=[];drops=[];flies=[];npcs=[];cust=[];parts=[];arrows=[];boss=null;wild=null;
     S.pet={x:1,z:9,ry:0,cd:0};S.g={on:0,cd:7,x:0,z:0,ry:0,t:0,up:0,s:'',old:[]};
     for(const k of['wood','hunt','miner'])for(let i=0;i<V.up[k];i++)addNpc(k);
     if(!ores){ores=[];for(const m of MINE)for(const[x,z]of[[-1.8,.2],[.1,-.5],[1.9,.3],[-.8,1.8],[1.1,1.9]])ores.push({m,k:m.k,x:m.x+x,z:m.z+z,hp:1,grow:1,cd:0,sh:0,r:rnd(0,6)})}
@@ -1862,7 +1863,7 @@ function hurt(f,d,splash){if(f.dead)return;f.hp-=d;f.sh=.12;if(!splash){if(f.hp>
   if(f.hp<=0){f.dead=1;dropIt('meat',f.x,f.z,huntingMeat(fauna[f.k]?fauna[f.k].meat:f.k==='bear'?5:f.k==='gold'?3:Math.random()<.5?2:1));burst(f.x,.8,f.z,f.k==='gold'?'spark':'snow',8);poof(f.k,f.x,f.z,f.ry,f.s*beastScale(f),false,beastScale(f));if(f.mk&&S.mis)S.mis.n++;if(f.loot){const v=f.loot*2;V.cash+=v;S.whs+=v;big(msg(118)+num(v));for(let i=0;i<8;i++)fly('cash',f.x,1,f.z,()=>[P.x,1.4,P.z],pop,.2+i*.03)}beep('kill',f.k==='bear'?140:260,.12,'square',.05,60,.05);if(f.k==='bear')S.shake=.2;
     if(f.k==='gold'){const v=price()*30;V.cash+=v;if(V.fur>=LV.trap)V.steel+=alloy(3);big(msg(119));for(let i=0;i<12;i++)fly('cash',f.x,1,f.z,()=>[P.x,1.4,P.z],pop,.2+i*.03)}}}
 function hitBoss(d){if(!boss||boss.dead)return;boss.hp-=d;boss.sh=.1;if(boss.hp>0)strike(boss,false,true);if(Math.random()<.12)dropIt('meat',boss.x+rnd(-2,2),boss.z+rnd(-2,2),huntingMeat(1),1.4);
-  if(boss.hp<=0){boss.dead=1;trapTicket();boss.end=0;S.shake=.3;dropIt('meat',boss.x,boss.z,18,2.2);burst(boss.x,2,boss.z,'snow',60);poof('boss',boss.x,boss.z,boss.ry,2.3,1);news(shard(2)+msg(120));V.bears++;const s=alloy(Math.round(7+V.fur*.6)),c=V.fur>=30?3:0;V.steel+=s;V.cry+=c;big(msg(121)+s+(c?msg(122)+c:''));S.cd.bear=zone('bear').cd;beep('win',300,.9,'sawtooth',.1,1200)}}
+  if(boss.hp<=0){boss.dead=1;trapTicket();boss.end=0;S.shake=.3;dropIt('meat',boss.x,boss.z,huntingMeat(36),2.2);burst(boss.x,2,boss.z,'snow',60);poof('boss',boss.x,boss.z,boss.ry,2.3,1);news(shard(2)+msg(120));V.bears++;const s=alloy(Math.round(7+V.fur*.6)),c=V.fur>=30?3:0;V.steel+=s;V.cry+=c;big(msg(121)+s+(c?msg(122)+c:''));S.cd.bear=zone('bear').cd;beep('win',300,.9,'sawtooth',.1,1200)}}
 function hitWild(d){if(!wild||wild.kneel>0)return;wild.hp-=d;wild.sh=.1;strike(wild);burst(wild.x,1,wild.z,'snow',2);if(wild.hp<=0){wild.kneel=9;wild.fed=0;big(msg(123));beep('kn',500,.3,'triangle',.12,250)}}
 function mover(dt,lim){P.stun-=dt;P.inv-=dt;const il=Math.min(1,hyp(inp.x,inp.z)),sp=(lim||speed())*(V.avatar===1?1.18:1)*(P.stun>0?.15:1)*(mode==='camp'&&S.temp<-20?.82:1),k=1-Math.exp(-14*dt);P.vx+=(inp.x*sp-P.vx)*k;P.vz+=(inp.z*sp-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;if(il>.1)P.ry=Math.atan2(P.vx,P.vz);P.hop+=il*dt*15;P.a+=dt*(8+V.up.axe*.6)*(1+gem('spin')*.12);P.sq=Math.max(0,P.sq-dt*6)}
 function flow(dt){pitT-=dt;if(pitT<0)pit=0;for(const f of flies){f.t+=dt/f.d;if(f.t>=1&&f.cb)f.cb()}flies=flies.filter(f=>f.t<1);for(const q of parts){q.t-=dt;q.vy-=(q.f?-.5:24)*dt;if(q.f){q.vx*=1-3*dt;q.vz*=1-3*dt}q.x+=q.vx*dt;q.y=Math.max(.05,q.y+q.vy*dt);q.z+=q.vz*dt}parts=parts.filter(q=>q.t>0);for(const q of pops)q.t+=dt/.235;pops=pops.filter(q=>q.t<1);hitLock-=dt;for(const q of impacts)q.t+=dt/(q.finish?.23:.164);impacts=impacts.filter(q=>q.t<1);S.shake=Math.max(0,S.shake-dt);S.ring=Math.max(0,S.ring-dt*1.6)}
@@ -1920,8 +1921,8 @@ function stepCamp(dt){
   for(const a of arrows){a.t+=dt/.16;if(a.t>=1){a.gone=1;'lord' in a.f?(S.raid?.red.includes(a.f)&&raidHit(a.f,1.6)):a.f.hc!=null?(J&&J.e.includes(a.f)&&jhit(a.f,1.25*grow())):a.f===boss?hitBoss(3*grow()):hurt(a.f,1.6*grow(),1)}}arrows=arrows.filter(a=>!a.gone);
   ending();if(boss)stepBoss(dt,R,hit,dmg);if(!S.raid)stepWild(dt,R,hit,dmg);if(J)stepJoe(dt);else if(S.raid&&V.hs[V.hon])heroAct(S.hero,V.hon,dt,S.raid.red,null,(e,d)=>raidHit(e,Math.min(5,1.8*d/grow())));else stepHero(dt);stepWhale(dt);stepMis(dt);if(!S.raid)guard(dt);stepGuide(dt);stepRaid(dt);
 }
-/* 추위 난이도: 초당 하락 = base + 레벨*lv, 눈보라 때 bz + 레벨*bzLv 추가. gap은 눈보라 간격(초), up은 승급 때 오르는 온도 */
-const COLD={base:0.84,lv:0.156,bz:1.69,bzLv:0.104,firstGap:[62,97],gap:[37,72],up:4,loss:.25};
+/* 추위 난이도: 초당 하락 = base + 레벨*lv, 눈보라 때 bz + 레벨*bzLv 추가. gap은 눈보라가 끝나고 다음 예고까지(초). 예고 8초와 눈보라 25초를 더하면 시작에서 시작까지 140~210초, up은 승급 때 오르는 온도 */
+const COLD={base:0.84,lv:0.156,bz:1.69,bzLv:0.104,firstGap:[132,202],gap:[107,177],up:4,loss:.25};
 const HEAT_MAX=-1,heatRatio=()=>cl((S.temp+40)/(HEAT_MAX+40),0,1);
 const wf=()=>S.temp>=-5?1.3:S.temp>=-10?1:S.temp>=-20?.6:.4,cf=()=>S.temp>=-5?1.35:1,storeMax=()=>100+V.fur*10;
 const setBoost=on=>{on=on&&V.fur>=LV.coal&&V.coal>=1;if(on===!!S.boost)return;S.boost=on?1:0;beep('bst',on?160:300,.5,'sawtooth',.08,on?620:120)};
@@ -3435,7 +3436,7 @@ function valid(d){
   if(!plain(s)||['t','bz','bzw','bzc','ev','whc','wildT','er','drop','spawn','meal','pay','shake','ring','tower','bolt','gnaw','serve','cu'].some(k=>!Number.isFinite(s[k])))return false;
   if(!between(s.unrest??0,0,100)||(s.unrest??0)%20||!between(s.strikeWood??0,0,STRIKE_LOGS-1))return false;
   if(s.raid!=null&&(!validRaid(s.raid)||d.mode!=='camp'||d.J))return false;
-  if(!between(s.tickets??0,0,1e9)||!between(s.meatHalf??0,0,1)||!between(s.defences??0,0,1e9))return false;
+  if(!between(s.tickets??0,0,1e9)||!between(s.meatHalf??0,0,1)||!between(s.meatCarry??0,0,19)||!between(s.defences??0,0,1e9))return false;
   if(['raidIn'].some(k=>s[k]!==undefined&&(!Number.isFinite(s[k])||s[k]<0||s[k]>191)))return false;
   if(s.lastSpin!=null){const r=s.lastSpin;if(!plain(r)||!between(r.index,0,7)||!vec(r.counts,3,12)||!Number.isFinite(r.amount)||!between(r.alloy,0,12))return false}
 
@@ -3499,11 +3500,13 @@ function archive(){
 }
 function restore(d){
   const camp=d.camp;
-  Object.assign(P,camp.P);Object.assign(S,camp.S,{sv:0});delete S.feast;delete S.hunts;S.meatHalf=camp.S.meatHalf??0;S.tickets=camp.S.tickets??0;
+  Object.assign(P,camp.P);Object.assign(S,camp.S,{sv:0});delete S.feast;delete S.hunts;S.meatCarry=camp.S.meatCarry??10*(camp.S.meatHalf??0);delete S.meatHalf;S.tickets=camp.S.tickets??0;
   restoreArmy(S.raid);
   S.whc=Math.min(S.whc,V.whale?190:150);
   if(camp.S.stormPace===2&&!S.bz&&!S.bzw&&S.bzc>0)S.bzc*=2;
-  S.stormPace=3;
+  // 예전 간격으로 저장된 남은 시간은 새 간격에 맞춰 늘린다(평균 54.5초 → 142초)
+  if(camp.S.stormPace!==4&&!S.bz&&!S.bzw&&S.bzc>0)S.bzc*=2.6;
+  S.stormPace=4;
   S.unrest=camp.S.unrest??0;S.strikeWood=onStrike()?camp.S.strikeWood??0:0;
   ({foes,drops,cust,boss,wild,trees,ores,npcs}=camp);
   if(camp.S.orderScale!==2)for(const c of cust)if(!c.out)c.need*=2;
