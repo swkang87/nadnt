@@ -19,13 +19,20 @@
 
   function furnace(a) { return a > 30 ? T('불의 수정 ' + (a - 30) + '단계', 'Fire Crystal ' + (a - 30)) : T('용광로 ' + a + '레벨', 'Furnace Lv. ' + a); }
 
+  // 붕어빵타이쿤의 도달 단계: 101~130 은 노멀, 나이트메어, 헬 1~10단계, 131 은 엔딩. 그보다 작으면 날짜로 세던 예전 기록
+  function bungeo(b) {
+    if (b < 101) return T(b + '일째', 'day ' + b);
+    if (b > 130) return T('재벌 등극', 'Tycoon ending');
+    return T(['노멀', '나이트메어', '헬'], ['Normal', 'Nightmare', 'Hell'])[Math.floor((b - 101) / 10)] + ' ' + ((b - 101) % 10 + 1) + T('단계', '');
+  }
+
   // 글은 T('한국어', 'English') 로 넣는다.
   // 게임 추가: 여기에 이름, 단계, 기록 표시 방법을 넣고 db/games.sql 의 game.boards 에도 단계를 넣는다.
   var GAMES = {
     'bungeo': {
       name: T('붕어빵타이쿤', 'Bungeoppang Tycoon'),
       stages: T(['수익', '최대 콤보'], ['Profit', 'Best combo']),
-      show: function (a, b, stage) { return (stage === 1 ? num(a) + T('콤보', ' combo') : T(num(a) + '원', '₩' + num(a))) + (b ? ' · ' + T(b + '일째', 'day ' + b) : ''); }
+      show: function (a, b, stage) { return (stage === 1 ? num(a) + T('콤보', ' combo') : T(num(a) + '원', '₩' + num(a))) + (b ? ' · ' + bungeo(b) : ''); }
     },
     'drone-survey': {
       name: T('드론 측량 챌린지', 'Drone Survey Challenge'),
@@ -401,7 +408,7 @@
   var played = false;
   window.NDRank = {
     // save.js 가 쓰는 것
-    games: GAMES, rpc: rpc, T: T,
+    games: GAMES, rpc: rpc, T: T, bungeo: bungeo,
     who: function () { return who; },
     entry: function () { return entry; },
     nickForm: nickForm,

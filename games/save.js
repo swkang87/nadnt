@@ -249,14 +249,15 @@
   }
 
   /* ---------- 붕어빵타이쿤 ----------
-     게임은 장사 중 1초마다 BUN 에 저장한다. 계정에는 하루가 끝날 때, 멈출 때, 30초마다 올린다. */
+     게임은 장사 중 1초마다 BUN 에 저장한다. 계정에는 단계가 끝날 때, 멈출 때, 30초마다 올린다. */
   var BUN = 'bungeo-night-1', bun = null, bunReady = false, bunBusy = null;
   function bunLocal() { var raw = get(BUN), d = parse(raw); return d && d.day > 0 ? { raw: raw, d: d } : null; }
   // 소리 설정과 최고 날짜는 진행으로 치지 않는다
   function bunCore(d) { var c = Object.assign({}, d); delete c.mute; delete c.best; return c; }
   function bunSame(a, b) { return !!a && !!b && same(bunCore(a), bunCore(b)); }
   function bunNew(d) { return d.day === 1 && !d.mid && !d.total; }
-  function bunRecords(l) { return [[0, l.d.total, l.d.day], [1, l.d.combo, l.d.day]].filter(function (r) { return r[1] > 0; }); }
+  function bunStage(d) { return d.v ? 100 + d.day : d.day; }   // v 가 없으면 날짜로 세던 예전 진행
+  function bunRecords(l) { return [[0, l.d.total, bunStage(l.d)], [1, l.d.combo, bunStage(l.d)]].filter(function (r) { return r[1] > 0; }); }
   function bunSubmit(l) {
     var w = R.who(), sent = meta().bunSent || {};
     if (!w) return;
@@ -274,16 +275,23 @@
     if (bun) status(T('계정에 저장됨 · ', 'Saved to account · ') + new Date().toLocaleTimeString(T('ko-KR', 'en-US'), { timeStyle: 'short' }));
     bunSubmit(l);
   }
+  // 깬 단계는 어느 쪽 진행을 고르든 더 높은 쪽을 남긴다
+  function bunClear(clear) {
+    var l = bunLocal();
+    if (l && clear > (l.d.clear || 0)) set(BUN, JSON.stringify(Object.assign(l.d, { clear: clear })));
+  }
   function bunTake(d) {
+    var l = bunLocal(), clear = l && l.d.clear;
     if (!set(BUN, d.data)) return;
     patch({ bunTag: d.tag, bunData: d.data }); bunReady = true;
+    bunClear(clear);
     if (bun) { status(); bun.load(); }
   }
   // quiet: 떠나는 중이라 다른 기기와 어긋나도 묻지 않는다
   function bunUp(quiet, leaving) {
     if (bunBusy) return bunBusy.then(function () { return bunUp(quiet, leaving); });
     var l = bunLocal(), mt = meta();
-    if (!l || !R.who() || bunSame(l.d, parse(mt.bunData)) || (!mt.bunTag && bunNew(l.d))) return Promise.resolve({ ok: true });
+    if (!l || !R.who() || bunSame(l.d, parse(mt.bunData)) || (!mt.bunTag && bunNew(l.d) && !l.d.clear)) return Promise.resolve({ ok: true });
     bunBusy = put('bungeo', l.raw, mt.bunTag, leaving).then(function (r) {
       bunBusy = null;
       if (r.ok) bunDone(l, r.tag);
@@ -304,6 +312,7 @@
       if (!mine) { patch({ bunOwner: name, bunTag: null, bunData: null, bunSent: {}, bungeoSent: [] }); mt = meta(); }
       if (bun) status();
       if (!cloud) { bunReady = true; return bunUp(); }
+      if (l && cloud.clear) { bunClear(cloud.clear); l = bunLocal(); }
       if (!l || bunSame(l.d, cloud)) return bunTake(d);
       if (d.tag === mt.bunTag || (mt.bungeoSent || []).indexOf(d.tag) >= 0) { patch({ bunTag: d.tag }); bunReady = true; return bunUp(); }
       // 이 기기에서 따로 더 한 것이 없으면 계정 진행을 따른다
@@ -311,7 +320,7 @@
       if (bunNew(cloud)) return put('bungeo', l.raw, d.tag).then(function (r) { if (r.ok) bunDone(l, r.tag); });
       return choose(l, cloud, d, {
         slot: 'bungeo', title: T('이어 할 붕어빵 장사 선택', 'Choose Bungeoppang Tycoon progress'), note: T('한쪽만 고르면 다른 쪽 진행은 지워짐', 'The one you do not choose is deleted'),
-        describe: function (x) { var won = (x.total || 0).toLocaleString('ko-KR'); return T(x.day + '일째' + (x.mid ? ' 장사 중' : '') + '\n총수익 ' + won + '원', 'Day ' + x.day + (x.mid ? ', open' : '') + '\nTotal profit ₩' + won); },
+        describe: function (x) { var won = (x.total || 0).toLocaleString('ko-KR'); return T(R.bungeo(bunStage(x)) + (x.mid ? ' 장사 중' : '') + '\n총수익 ' + won + '원', R.bungeo(bunStage(x)) + (x.mid ? ', open' : '') + '\nTotal profit ₩' + won); },
         records: bunRecords,
         keep: function (raw, here) { if (here) bunSubmit(here); return true; },
         take: bunTake, kept: bunDone

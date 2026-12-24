@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>붕어빵타이쿤 | 나든기술</title>
-<meta name="description" content="겨울밤 포장마차에서 붕어빵을 굽고 뒤집어 파는 장사 게임. 하루 목표 수익을 못 채우면 게임오버.">
+<meta name="description" content="겨울밤 포장마차에서 붕어빵을 굽고 뒤집어 파는 장사 게임. 노멀, 나이트메어, 헬 30단계의 목표 수익을 채우면 붕어빵 재벌.">
 <link rel="canonical" href="https://nadnt.com/games/bungeo.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="나든기술">
@@ -52,7 +52,7 @@ body:has(#ov[hidden]) .kbg-bar{display:none}
 <style>
 #hud{background:var(--red);z-index:3}
 #hud .in{display:flex;align-items:center;gap:10px;padding-block:8px}
-#hud b{font-size:24px}
+#hud b{font-size:24px}#hud #day{font-size:21px;line-height:1;text-align:center}#day small{display:block;font-size:13px;margin-bottom:2px}
 #goal{flex:1}
 #goal p{margin:0;font-size:14px;font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
 .bar{height:9px;border-radius:9px;background:#7d1b12;overflow:hidden}
@@ -64,7 +64,7 @@ radial-gradient(circle at 20px 0,var(--red) 19.5px,transparent 20px) 0 22px/80px
 radial-gradient(circle at 60px 0,var(--cream) 19.5px,transparent 20px) 0 22px/80px 20px repeat-x,
 linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 </style>
-<div id="hud"><div class="in"><b class="d" id="day">1일째</b>
+<div id="hud"><div class="in"><b class="d" id="day"></b>
 <div id="goal"><p><span id="sale">0원</span><span id="tgt">목표 0원</span></p><div class="bar"><i id="gb"></i></div></div>
 <b class="d" id="time" aria-label="남은 시간">75</b>
 <button id="snd" aria-label="소리 끄기"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path id="wave" d="M15.5 8a5 5 0 010 8M18 5a9 9 0 010 14" fill="none" stroke="#fff0d2" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -138,7 +138,7 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 #ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .m{position:relative;height:clamp(56px,10vh,98px);border-radius:14px;background:#171315;box-shadow:inset 0 5px #0b090a,inset 0 -3px #4d4548;overflow:hidden}
 /* 불이 센 자리일수록 바닥이 붉다(SPOT 과 짝) */
-.m:nth-child(even){background:radial-gradient(ellipse at 50% 110%,#59230f,#171315 72%)}.m:nth-child(5){background:radial-gradient(ellipse at 50% 110%,#b8400f,#3a1a10 85%)}
+:where(#pan:not(.even)) .m:nth-child(even){background:radial-gradient(ellipse at 50% 110%,#59230f,#171315 72%)}:where(#pan:not(.even)) .m:nth-child(5){background:radial-gradient(ellipse at 50% 110%,#b8400f,#3a1a10 85%)}
 .m>svg{position:absolute;inset:4px 8px 10px;width:calc(100% - 16px);height:calc(100% - 16px);color:#352e31;transition:transform .18s}
 .m.fl>svg{transform:scaleY(-1)}
 .m u{position:absolute;left:8px;top:4px;font-size:15px;color:#8d8185;text-decoration:none}
@@ -188,35 +188,44 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 .rk .me{background:var(--gold)}
 .lk{display:block;margin:12px auto 0;min-height:44px;text-decoration:underline;font-size:14px}
 .rk li{flex-wrap:wrap;gap:0 6px!important}.rk li em{font-style:normal;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk li span{flex:1 1 100%;margin-left:18px!important}
+.pk>div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#card .pk p{margin:10px 0 4px;font-weight:700}#card #pm{font-size:14px;font-weight:400;color:#a92817}
+.pk button{min-height:44px;border-radius:11px;background:var(--ink);color:var(--cream);font-weight:700;font-size:17px}.pk button:disabled{background:#ead3a6;color:#a58c63;cursor:default}.pk button.on{background:var(--red);box-shadow:0 0 0 3px var(--gold)}
+.fin{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;margin:-22px -20px 14px;padding:16px 16px 0;background:linear-gradient(#3d2452,#a8486b)}.fin .f1,.fin .wa{display:none}.fin .an{display:inline}.fin>svg{width:100%;display:block}
+.fin div{grid-column:1/-1;display:flex;justify-content:center;gap:2px;margin:0 -16px;padding:8px;background:#b87439}.fin div svg{width:11%;min-width:0}
 #note{font-size:14px;color:#7c6547;text-align:center}
 </style>
 <div id="ov"><div id="card" role="dialog" aria-modal="true"></div></div>
-<script src="rank.js?v=889646c3"></script>
-<script src="save.js?v=c1705157"></script>
+<script src="rank.js?v=ca62484e"></script>
+<script src="save.js?v=ab5c7213"></script>
 <script>{
 // ───── 밸런스: 여기 숫자만 바꿔도 난이도가 달라집니다 ─────
+// 단계는 1~30으로 센다: 1~10 노멀, 11~20 나이트메어, 21~30 헬
+const MODES=['노멀','나이트메어','헬'], LAST=30;
+const mode=(d=sv.day)=>Math.floor((d-1)/10), nth=(d=sv.day)=>(d-1)%10+1, name=(d=sv.day)=>MODES[mode(d)]+' '+nth(d)+'단계';
+const pace=d=>nth(d)+(mode(d)===2?10:0); // 손님이 몰리는 정도. 헬은 나이트메어 10단계 다음부터 이어진다
 const DAY=75, PRICE=700, COST=100, BEAN=50; // 붕어빵 한 개 값 / 재료비: 반죽 한 번, 팥 한 번
-// 자리마다 익고 타는 데 걸리는 시간의 배율. 가운데가 가장 빠르고 네 귀퉁이가 가장 느리다
+// 자리마다 익고 타는 데 걸리는 시간의 배율(노멀은 모두 1). 가운데가 가장 빠르고 네 귀퉁이가 가장 느리다
 const SPOT=[1.2,1,1.2, 1,.8,1, 1.2,1,1.2];
 const COOK=3.2, SAFE=3.6;            // 한 면 익는 시간 / 익은 뒤 타기까지 여유(초)
 const MAX=20;                        // 쌓아 둘 수 있는 붕어빵 개수
-const GLOW=1, GLOW_LEN=.7;            // 다 익고 몇 초 뒤부터 / 몇 초 동안 빛나는지(이때 꺼내면 황금)
+const GLOW=1, SHINE=[1,.7,.5];        // 다 익고 몇 초 뒤부터 / 난이도마다 몇 초 동안 빛나는지(이때 꺼내면 황금)
 const FIRE=2;                        // 화력 버튼을 누르는 동안 익는 속도 배수
 const BONUS=200, COMBO_MAX=5;        // 덤 보너스 = BONUS × 콤보(최대 COMBO_MAX배)
 const BREAK=3, FIX=8;                // 깡패가 부수는 틀 수 / 고쳐질 때까지(초)
 const DUST=5;                        // 거지의 재채기에 먼지가 앉는 틀 수(한 번 눌러 닦는다)
 const AGAIN=.35;                     // 뚱띵이 다 받고 더 달라고 할 확률
 const WHIM=[4,7];                    // 변덕쟁이 청년이 주문을 바꾸는 간격(초)
-const target=d=>9500+3000*d;          // 하루 목표 수익(재료비를 뺀 금액)
-const every=d=>Math.max(2.6,5-.3*d); // 손님 간격(초)
-const maxOrder=d=>Math.min(9,Math.max(3,d)); // 3일째까지 3개, 4일째 4개, … 9일째부터 9개
-const patience=d=>24*Math.max(.7,1-.03*d);
+const target=d=>[8000+1500*nth(d),9500+3000*nth(d),40000+2000*nth(d)][mode(d)]; // 단계 목표 수익(재료비를 뺀 금액)
+const fund=d=>{let n=0;while(--d>0)n+=target(d);return n}; // 중간 단계부터 시작할 때 가진 돈: 앞 단계 목표만큼 번 것으로 친다
+const every=d=>Math.max(2.6,5-.3*pace(d)); // 손님 간격(초)
+const maxOrder=d=>Math.min(9,Math.max(3,pace(d))); // 3단계까지 3개, 4단계 4개, … 9단계부터 9개
+const patience=d=>24*Math.max(.7,1-.03*pace(d));
 const UPS=[
  ['fire','센 화력','굽는 시간 12% 단축',12000,3],
  ['soup','어묵 국물 서비스','손님이 20% 더 기다림',10000,3]];
 
 const $=i=>document.getElementById(i), won=n=>n.toLocaleString('ko-KR')+'원';
-const KEY='bungeo-night-1', fresh=()=>({day:1,money:0,best:0,total:0,combo:0,streak:0,mute:false,up:{fire:0,soup:0}});
+const KEY='bungeo-night-1', fresh=()=>({v:2,day:1,clear:0,money:0,best:0,total:0,combo:0,streak:0,mute:false,up:{fire:0,soup:0}});
 let sv=fresh(), G=null, run=false, fire=false;
 const heat=on=>{fire=on;$('heat').classList.toggle('on',on);$('pan').classList.toggle('fire',on)};
 let blocked=false;                   // 다른 탭이 이어받았거나 닉네임을 바꾸는 중이면 저장하지 않는다
@@ -227,9 +236,10 @@ const fish=c=>`<svg viewBox="0 0 120 72" style="color:${c}"><use href="#fish"/><
 const TC=['#c9742a','#ffc21a','#f3dfae','#30201c'];
 const icon=k=>fish(TC[k]).replace('<svg',k===1?'<svg class="gd"':'<svg');
 
-// ───── 순위: 한 판(1일째부터 게임오버까지)의 수익 합계와 최대 콤보. 홈페이지 랭킹의 위 3명을 보여 준다 ─────
+// ───── 순위: 한 판(시작한 단계부터 게임오버나 엔딩까지)의 수익 합계와 최대 콤보. 홈페이지 랭킹의 위 3명을 보여 준다 ─────
 let tops=[];
-const record=()=>dispatchEvent(new CustomEvent('bungeo:over',{detail:{sale:sv.total,combo:sv.combo,day:sv.day}}));
+// 랭킹의 day: 100+단계, 엔딩은 131. 100보다 작으면 날짜로 세던 예전 기록이다
+const record=()=>dispatchEvent(new CustomEvent('bungeo:over',{detail:{sale:sv.total,combo:sv.combo,day:100+sv.day}}));
 const board=()=>'<div class="rk"></div>';
 // 닉네임은 다른 사람이 정한 글자라 textContent 로만 넣는다
 const drawRanks=()=>{const box=$('card').querySelector('.rk');if(!box)return;box.replaceChildren(...['수익','최대 콤보'].map((t,k)=>{
@@ -270,9 +280,9 @@ const tap=i=>{if(!run)return;const m=G.m[i],v=mel[i];if(!m)return;
   if(k===3){G.burn++;beep(120,.2,'sawtooth',.08)}else if(k===2){pop(v.e,'덜 익음');beep(300,.1)}
   else if(k===1){pop(v.e,'황금붕어빵!');beep(880,.1);setTimeout(()=>beep(1319,.2),80)}else beep(660,.1)}
  drawMold(i)};
-const glow=m=>{const o=m.t-need(m);return m.s===3&&o>=GLOW&&o<GLOW+GLOW_LEN};
+const glow=m=>{const o=m.t-need(m);return m.s===3&&o>=GLOW&&o<GLOW+SHINE[mode()]};
 const drawMold=i=>{const m=G.m[i],v=mel[i],k=need(m),c=v.e.classList;
- const rd=(m.s===2||m.s===3)&&m.t>=k, gl=glow(m), hot=rd&&m.t>k+(m.s===3?GLOW+GLOW_LEN:safe(m)*.55);
+ const rd=(m.s===2||m.s===3)&&m.t>=k, gl=glow(m), hot=rd&&m.t>k+(m.s===3?GLOW+SHINE[mode()]:safe(m)*.55);
  let col='#352e31',bar=0,tx='';
  if(m.s===1)col=mix(RAW,GOLD,(m.t/m.r-5)/4);
  if(m.s===2||m.s===3){const a=m.s===2?RAW:GOLD,b=m.s===2?GOLD:DEEP;col=m.t<k?mix(a,b,m.t/k):mix(b,COAL,(m.t-k)/safe(m)*.6);bar=rd?1-(m.t-k)/safe(m):m.t/k;tx=m.s===2?'뒤집기':gl?'황금!':'꺼내기';if(gl)col='#ffb700'}
@@ -288,14 +298,14 @@ const drawPile=()=>{const n=G.pile.length;$('pile').innerHTML=G.pile.map(icon).j
  $('cap').innerHTML=(G.combo?`<b class="d">${G.combo}콤보</b>`:'')+n+'/'+MAX};
 
 // ───── 손님 ─────
-// 손님 정보. day 처음 나오는 날, w 나올 비중, man 미녀 아가씨 앞에서 얌전해지는 손님, base 주문보다 몇 개 더 줘야 만족하는지
+// 손님 정보. day 난이도마다 처음 나오는 단계(헬은 모두 1단계부터), w 나올 비중, man 미녀 아가씨 앞에서 얌전해지는 손님, base 주문보다 몇 개 더 줘야 만족하는지
 const WHO=[
  {n:'여고생',day:1,w:2,t:'주문한 만큼 주면 돼요.'},
  {n:'변덕쟁이 청년',day:3,w:1,man:1,t:'기다리는 동안 주문 개수를 멋대로 바꿔요.'},
  {n:'아줌마',day:2,w:1,t:'다른 손님에게 먼저 주면 삐져서 그냥 가요.'},
  {n:'직장인',day:1,w:2,man:1,t:'주문한 만큼 주면 돼요.'},
  {n:'유치원생',day:2,w:1,base:1,t:'주문보다 하나 더 줘야 해요. 둘 더 주면 덤이에요.'},
- {n:'미녀 아가씨',day:3,w:1,t:'있는 동안 다른 남자 손님들이 절대 화내지 않아요.'},
+ {n:'미녀 아가씨',day:1,w:1,t:'있는 동안 다른 남자 손님들이 절대 화내지 않아요.'},
  {n:'뚱띵',day:1,w:1,man:1,t:'5~10개를 주문해요. 탄 것도 덜 익은 것도 다 받아 주지만, 가끔 더 달래요.'},
  {n:'할아버지',day:1,w:1,man:1,t:'탄 것을 주면 개수를 채워도 울먹이며 그냥 가요.'},
  {n:'진상손님',day:1,w:1,man:1,base:1,t:'주문보다 하나 더 줘야 해요. 둘 더 주면 덤이에요.'},
@@ -314,8 +324,10 @@ const vein=(x,y)=>line(`M${x} ${y+5}q5 0 5-5M${x+9} ${y}q0 5 5 5M${x+14} ${y+9}q
 const mood=(ok,mad)=>`<g class="f0">${ok}</g><g class="f1">${mad}</g>`;
 const art=(shapes,face,over='')=>`<svg viewBox="0 0 120 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${shapes}</g>${face}${over?`<g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${over}</g>`:''}</svg>`;
 const ring=(cx,cy,R,n,r,c,from=0,to=360)=>Array.from({length:n},(_,i)=>{const a=(from+(to-from)*i/(n-(to-from<360)))*Math.PI/180;return `<circle cx="${(cx+R*Math.cos(a)).toFixed(1)}" cy="${(cy+R*Math.sin(a)).toFixed(1)}" r="${r}" fill="${c}"/>`}).join('');
-const LADY=['bungeo-lady.webp','bungeo-lady-wait.webp','bungeo-lady-angry.webp','bungeo-lady-heart.webp'].map(src=>Object.assign(new Image,{src})); // 표정이 바뀔 때 늦게 뜨지 않게 미리 받는다
-const lady=k=>`<image href="${LADY[k].getAttribute('src')}" x="0" y="-1" width="120" height="131"/>`;
+// 승우 님이 준 그림. 기다리는 동안(.wa) 평소와 오래 기다릴 때, 떠날 때(.an) 만족한 얼굴과 화난 얼굴. 바뀔 때 늦게 뜨지 않게 미리 받는다
+const PICS=[];
+const pics=(who,happy,y,h)=>{const [a,b,c,d]=['','-wait','-angry',happy].map(k=>{const src=`bungeo-${who}${k}.webp`;PICS.push(Object.assign(new Image,{src}));return `<image href="${src}" x="0" y="${y}" width="120" height="${h}"/>`});
+ return art('',mood(`<g class="wa">${a}</g><g class="an">${d}</g>`,`<g class="wa">${b}</g><g class="an">${c}</g>`))};
 const CAST=[
  // 여고생: 단발머리, 교복, 빨간 리본
  art(`<path d="M27 84C19 34 34 9 60 9s41 25 33 75q-9 5-17 0V50H44v34q-8 5-17 0z" fill="#33202b"/>
@@ -329,14 +341,8 @@ const CAST=[
   <path d="M34 50C34 28 48 22 60 22s27 7 26 28l-9 3 1-8-9 9-2-9-9 10-3-10-9 10 1-9z" fill="#4a2f22"/>`,
   blush(43,77,67)+mood(`<path d="M43 59h11M66 59h11" stroke="#2b1512" stroke-width="3" stroke-linecap="round"/>`+dots([[49,62],[72,62]],3,'#2b1512')+line('M55 72h10')+`<g fill="#fff" opacity=".85"><circle cx="80" cy="77" r="5"/><circle cx="89" cy="73" r="7"/><circle cx="99" cy="67" r="5"/></g>`,
    eyes(49,71,61,3.6)+line('M43 54l11 4M77 54l-11 4')+line('M54 75q6-6 12 0')+vein(84,2))),
- // 시장 아주머니: 뽀글 파마, 꽃무늬 옷, 빨간 입술, 대파
- art(`<g><path d="M100 130L96 52M106 130l2-80M110 130l10-68" stroke="#f3f6e4" stroke-width="7"/><path d="M96 68l-8-32 9 14 1-22 8 24 6-24 1 24 9-14-6 34z" fill="#3f9a4b"/></g>
-  <path d="M8 130c0-30 16-45 52-45s52 15 52 45z" fill="#8f3fa0"/><g stroke="none">${[[24,112],[42,122],[80,122],[98,110],[60,118]].map(([x,y])=>ring(x,y,4.2,5,3,'#ffb3cf')+dots([[x,y]],2.6,'#ffe066')).join('')}</g>
-  <path d="M38 85q22 16 44 0l4 8q-26 19-52 0z" fill="#34a07a"/>
-  ${ring(60,44,30,13,13,'#4b2a24')}<circle cx="60" cy="38" r="28" fill="#4b2a24" stroke="none"/>
-  <ellipse cx="60" cy="59" rx="29" ry="26" fill="#f5c9a0"/><path d="M32 53c2-14 14-20 28-20s26 6 28 20c-8-7-16-10-28-10s-20 3-28 10z" fill="#4b2a24"/>${dots([[31,71],[89,71]],4,'#ffc94d')}`,
-  `<path d="M40 55q8-8 16 0zM64 55q8-8 16 0z" fill="#58b7d8"/>`+blush(39,81,69,'#ee4f6d')+mood(eyes(48,72,59,3.8)+line('M41 49q7-5 14-1M65 48q7-4 14 1')+`<path d="M50 71q10-4 20 0q-10 14-20 0z" fill="#d81e3a" stroke="${INK}" stroke-width="2"/>`,
-   eyes(48,72,60,3.6)+line('M40 48l15 6M80 48l-15 6',3.4)+`<path d="M51 78q9-13 18 0q-9-4-18 0z" fill="#d81e3a" stroke="${INK}" stroke-width="2"/>`+vein(74,4))+dots([[73,68]],1.7,INK)),
+ // 아줌마
+ pics('auntie','-smile',19.5,110.9),
  // 퇴근한 직장인: 2대8 가르마, 네모 안경, 빨간 코, 풀린 넥타이
  art(`<path d="M10 130c0-30 15-43 38-46h24c23 3 38 16 38 46z" fill="#56606e"/><path d="M44 84l16 24 16-24-4-4H48z" fill="#fff"/><path d="M44 84l-8 8 20 38h8l20-38-8-8-16 26z" fill="#434c59"/><path d="M55 101l10-3 1 8-4 4 6 20H54l3-20z" fill="#2f7fb8"/>
   <path d="M50 72h20v12q-10 8-20 0z" fill="#e2ad82"/><path d="M36 28h48q3 0 3 6v28c0 17-12 24-27 24S33 79 33 62z" fill="#f1c096"/><circle cx="32" cy="58" r="6" fill="#f1c096"/><circle cx="88" cy="58" r="6" fill="#f1c096"/>
@@ -351,8 +357,8 @@ const CAST=[
   blush(39,81,87,'#ff6a5a')+mood(eyes(48,72,77,5.4)+`<path d="M49 90h22q-1 11-11 11T49 90z" fill="#8c2424" stroke="${INK}" stroke-width="2"/><path d="M52 91h6v4h-6zM64 91h5v4h-5z" fill="#fff"/>`,
    line('M43 78q5-5 10 0M67 78q5-5 10 0',3.2)+`<path d="M42 81q-5 12 1 16q6-4 1-16zM78 81q5 12-1 16q-6-4-1-16z" fill="#6cc7f2"/><path d="M50 99q10-14 20 0q-10 5-20 0z" fill="#8c2424" stroke="${INK}" stroke-width="2"/>`)+`<path d="M57 84q3-2 6 0" fill="none" stroke="#c9825f" stroke-width="2" stroke-linecap="round"/><path d="M62 85q4 1 2.5 5q-3 .5-3-2z" fill="#cdeefb" stroke="#6fb4d6" stroke-width="1"/>`,
   `<path d="M22 130c-3-12 2-18 9-17 3-4 9-1 8 5l-1 12zM98 130c3-12-2-18-9-17-3-4-9-1-8 5l1 12z" fill="#e8483a"/>`),
- // 미녀 아가씨: 승우 님이 준 그림 네 장. 기다리는 동안(.wa) 평소와 오래 기다릴 때, 떠날 때(.an) 만족하면 하트와 화난 얼굴
- art('',mood(`<g class="wa">${lady(0)}</g><g class="an">${lady(3)}</g>`,`<g class="wa">${lady(1)}</g><g class="an">${lady(2)}</g>`)),
+ // 미녀 아가씨
+ pics('lady','-heart',-1,131),
  // 뚱뚱한 손님: 화면을 꽉 채운 몸, 작은 모자, 겹턱, 침, 어묵 꼬치
  art(`<path d="M-4 132C-6 98 14 78 60 78s66 20 64 54z" fill="#ffb52e"/><path d="M-1 108q61-24 122 0M-4 125q64-24 128 0" stroke="#e8483a" stroke-width="8" fill="none"/>
   <path d="M60 18c32 0 50 16 51 40 1 26-20 37-51 37S8 84 9 58c1-24 19-40 51-40z" fill="#f9cda3"/><path d="M26 82q34 20 68 0" fill="none"/>
@@ -406,6 +412,9 @@ const CAST=[
    `<path d="M27 48l27 10c0 10-24 12-27-10zM93 48L66 58c0 10 24 12 27-10z" fill="#c2182b"/>`+dots([[40,56],[80,56]],3,'#ffd0d0')+`<path d="M49 85l5-6 6 6 6-6 5 6" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+vein(76,18))+dots([[57,72],[63,72]],1.6,INK),
   `<path d="M108 52l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd447" stroke-width="2"/>`)];
 const person=k=>CAST[k];
+// 뚱띵은 노멀에, 거지는 노멀과 나이트메어에 나오지 않는다
+const comes=(k,d)=>mode(d)===2||nth(d)>=WHO[k].day&&k!==10&&(k!==6||mode(d)>0);
+const debut=WHO.map((_,k)=>{let d=1;while(!comes(k,d))d++;return d}); // 처음 만나는 단계
 const slots=[0,1,2].map(i=>{const d=document.createElement('div');d.style.height='100%';$('line').append(d);return d});
 // c.n 주문 개수, c.g 지금까지 인정된 개수
 // 붕어빵신사의 말: 큰 O가 남은 개수, 작은 o는 섞인 말
@@ -416,9 +425,9 @@ const orderHTML=c=>{const left=c.n-c.g,say=c.id===11?`<span class="oo">${[...mum
 const showOrder=c=>{c.od.innerHTML=orderHTML(c);c.e.setAttribute('aria-label',`손님 ${G.c.indexOf(c)+1}: ${c.od.textContent}`)};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const arrive=()=>{const i=[0,1,2].find(k=>!G.c[k]&&!slots[k].firstChild)??G.c.indexOf(null);if(i<0)return;
- // 오늘 나올 수 있고 지금 줄에 없는 손님 중에서 고른다
- const can=WHO.map((w,id)=>w.day<=sv.day&&!G.c.some(c=>c&&c.id===id)?w.w:0);let x=Math.random()*can.reduce((a,b)=>a+b),id=0;while(id<12&&(x-=can[id])>=0)id++;while(!can[id])id--;
- const top=maxOrder(sv.day),n=id===6?rnd(5,10):id===12?3:id===11?rnd(2,Math.min(6,top)):id===10?rnd(1,3):rnd(1,top); // 뚱띵은 날짜와 상관없이 5~10개
+ // 이 단계에 나올 수 있고 지금 줄에 없는 손님 중에서 고른다
+ const can=WHO.map((w,id)=>comes(id,sv.day)&&!G.c.some(c=>c&&c.id===id)?w.w:0);let x=Math.random()*can.reduce((a,b)=>a+b),id=0;while(id<12&&(x-=can[id])>=0)id++;while(!can[id])id--;
+ const top=maxOrder(sv.day),n=id===6?rnd(5,10):id===12?3:id===11?rnd(2,Math.min(6,top)):id===10?rnd(1,3):rnd(1,top); // 뚱띵은 단계와 상관없이 5~10개
  const max=(patience(sv.day)+n*2)*(1+.2*sv.up.soup),c={g:0,n,id,junk:0,gold:0,t:max,max,whim:WHIM[0]+Math.random()*(WHIM[1]-WHIM[0])};if(id===12)do c.show=rnd(1,9);while(c.show===3);
  const b=document.createElement('button');b.className='cu';b.innerHTML=`<div class="or"><div></div><div class="bar"><i></i></div></div>${person(id)}`;
  b.onpointerdown=()=>choose(i);b.onclick=v=>{if(v.detail===0)choose(i)};
@@ -455,7 +464,7 @@ const calm=c=>!!WHO[c.id].man&&G.c.some(x=>x&&x.id===5);
 // 못마땅하게 떠난다. 깡패는 틀을 부수고 다른 손님을 쫓아내며, 거지는 재채기로 틀에 먼지를 날린다
 const upset=(i,k,sub)=>{const c=G.c[i];if(calm(c)){bye(i,'calm',sub);return}bye(i,k,sub);
  const some=n=>{const a=G.m.map((_,x)=>x);while(a.length>n)a.splice(Math.floor(Math.random()*a.length),1);return a};
- if(c.id===9){some(BREAK).forEach(x=>{G.m[x]={s:5,t:0};drawMold(x)});G.c.forEach((x,j)=>{if(x){G.lost++;bye(j,'flee')}});shake($('ms'));beep(90,.5,'sawtooth',.14,40)}
+ if(c.id===9){some(BREAK).forEach(x=>{Object.assign(G.m[x],{s:5,t:0,d:0});drawMold(x)});G.c.forEach((x,j)=>{if(x){G.lost++;bye(j,'flee')}});shake($('ms'));beep(90,.5,'sawtooth',.14,40)}
  if(c.id===10){some(DUST).forEach(x=>{if(G.m[x].s!==5){G.m[x].d=1;drawMold(x)}});shake($('ms'));beep(500,.35,'sawtooth',.08,120)}};
 
 const choose=i=>{if(!run||!G.c[i])return;G.sel=i;G.c.forEach((c,k)=>{if(c){c.e.classList.toggle('sel',k===i);c.e.setAttribute('aria-pressed',k===i)}});beep(520,.05)};
@@ -484,55 +493,75 @@ const give=k=>{if(!run)return;const i=G.sel,c=G.c[i];
   bye(i,c.junk?'junk':c.gold?'gold':more>0&&LINES[c.id].more?'more':'ok',more>0?(bonus?`덤 +${won(bonus)}`:'')+(G.combo>1||free?` ${G.combo}콤보`:''):'')}
  drawPile()};
 
-// ───── 하루 진행 ─────
-// 수익은 판 돈에서 재료비를 뺀 금액이다. 하루 목표, 총수익, 랭킹이 모두 이 값을 쓴다
+// ───── 단계 진행 ─────
+// 수익은 판 돈에서 재료비를 뺀 금액이다. 단계 목표, 총수익, 랭킹이 모두 이 값을 쓴다
 const net=()=>G.sale-G.cost;
-const hud=()=>{$('day').textContent=sv.day+'일째';$('sale').textContent=won(net());$('tgt').textContent='/ '+won(target(sv.day)).slice(0,-1);$('gb').style.transform=`scaleX(${Math.max(0,Math.min(1,net()/target(sv.day)))})`;$('time').textContent=Math.ceil(G.t);$('cash').textContent='가진 돈 '+won(sv.money+net())};
-const setup=()=>{heat(false);buildPan();G={t:DAY,sale:0,ok:0,lost:0,burn:0,cost:0,nx:1,combo:sv.streak,pile:[],sel:-1,c:[null,null,null],m:SPOT.map(r=>({s:0,t:0,r}))};
+const hud=()=>{$('day').innerHTML=`<small>${MODES[mode()]}</small>${nth()}단계`;$('sale').textContent=won(net());$('tgt').textContent='/ '+won(target(sv.day)).slice(0,-1);$('gb').style.transform=`scaleX(${Math.max(0,Math.min(1,net()/target(sv.day)))})`;$('time').textContent=Math.ceil(G.t);$('cash').textContent='가진 돈 '+won(sv.money+net())};
+const setup=()=>{heat(false);buildPan();G={t:DAY,sale:0,ok:0,lost:0,burn:0,cost:0,nx:1,combo:sv.streak,pile:[],sel:-1,c:[null,null,null],m:SPOT.map(r=>({s:0,t:0,r:mode()?r:1}))};$('pan').classList.toggle('even',!mode());
  slots.forEach(s=>s.replaceChildren());mel.forEach((_,i)=>drawMold(i));drawPile();hud()};
 let last=0;
 // 화력은 익는 속도와 타는 속도를 함께 올린다. 다 익은 뒤 빛이 끝날 때까지는 화력과 상관없이 실제 초로 잰다.
-const pace=m=>{const o=m.t-need(m);return fire&&!(m.s===3&&o>=0&&o<GLOW+GLOW_LEN)?FIRE:1};
+const speed=m=>{const o=m.t-need(m);return fire&&!(m.s===3&&o>=0&&o<GLOW+SHINE[mode()])?FIRE:1};
 const step=dt=>{if(Math.ceil(G.t)!==Math.ceil(G.t-dt))saveMid();G.t-=dt;G.nx-=dt;if(G.nx<=0){arrive();G.nx=every(sv.day)*(.75+Math.random()*.5)}
- G.m.forEach((m,i)=>{if(m.s===5){m.t+=dt;if(m.t>=FIX){m.s=0;m.t=0;beep(520,.1)}drawMold(i)}else if(m.s&&m.s<4){m.t+=dt*pace(m);if(m.s===1?m.t>9*m.r:m.t>need(m)+safe(m)){m.s=4;beep(110,.3,'sawtooth',.08)}drawMold(i)}});
+ G.m.forEach((m,i)=>{if(m.s===5){m.t+=dt;if(m.t>=FIX){m.s=0;m.t=0;beep(520,.1)}drawMold(i)}else if(m.s&&m.s<4){m.t+=dt*speed(m);if(m.s===1?m.t>9*m.r:m.t>need(m)+safe(m)){m.s=4;beep(110,.3,'sawtooth',.08)}drawMold(i)}});
  G.c.forEach((c,i)=>{if(!c)return;const love=calm(c);if(!love)c.t-=dt;const r=c.t/c.max;c.bar.style.transform=`scaleX(${Math.max(0,r)})`;
   c.e.classList.toggle('love',love);c.e.classList.toggle('mad',!love&&r<.35);
   if(c.id===1&&(c.whim-=dt)<=0){c.whim=WHIM[0]+Math.random()*(WHIM[1]-WHIM[0]);const was=c.n-c.g,top=Math.max(3,maxOrder(sv.day));let n;do n=rnd(1,top);while(n===was);c.was=was;c.n=c.g+n;showOrder(c);shake(c.od);say(c.e,'아니다, '+n+'개!');beep(700,.08,'square',.05)}
   if(c.t<=0){ // 뚱띵은 더 달라고 한 뒤라면 이미 받은 값은 낸다
    if(c.asked){const pay=c.g*PRICE;G.sale+=pay;G.ok++;pop(c.e,'+'+won(pay),.7)}else G.lost++;
    beep(200,.3,'sawtooth',.07,90);upset(i,'late',c.asked?`${c.g}개 값만 냄`:'')}});
- hud();if(G.t<=0)endDay()};
+ hud();if(G.t<=0||net()>=target(sv.day))endDay()}; // 목표를 채우는 순간 끝난다
 const loop=n=>{if(!run)return;const dt=Math.min(.1,(n-last)/1000);last=n;step(dt);requestAnimationFrame(loop)};
 const go=()=>{$('ov').hidden=true;run=true;last=performance.now();requestAnimationFrame(loop)};
 const card=h=>{$('card').innerHTML=h;$('ov').hidden=false;$('ov').scrollTop=0;$('card').querySelector('.go')?.focus({preventScroll:true})};
-// 하루 중간 상태를 1초마다 저장해, 새로고침해도 그 시각과 수익에서 이어진다(하루를 처음부터 다시 할 수 없게)
+// 단계 중간 상태를 1초마다 저장해, 새로고침해도 그 시각과 수익에서 이어진다(단계를 처음부터 다시 할 수 없게)
 const saveMid=()=>{const{t,sale,ok,lost,burn,cost,combo,pile}=G;sv.mid={t,sale,ok,lost,burn,cost,combo,pile};keep()};
 const start=()=>{const w=NDSave.syncing();if(w){wake();const b=$('st');b.disabled=true;b.textContent='불러오는 중';const on=()=>{if($('ov').hidden||!b.isConnected)return;b.disabled=false;b.textContent=label()};w.then(on,on);return}
- read();try{localStorage.setItem('bungeo_tab',Date.now())}catch(e){}NDRank.play();wake();setup();if(sv.mid){Object.assign(G,sv.mid);drawPile();hud()}saveMid();NDSave.bungeo();go()};
+ read();moved=0;try{localStorage.setItem('bungeo_tab',Date.now())}catch(e){}NDRank.play();wake();setup();if(sv.mid){Object.assign(G,sv.mid);drawPile();hud()}saveMid();NDSave.bungeo();go()};
 
-const guideRow=(w,k)=>`<div class="gu">${person(k)}<div><strong>${w.n} <em>${w.day}일째부터</em></strong>${w.t}</div></div>`;
-const guide=()=>`<details><summary>손님 안내 (${WHO.length}명)</summary>${WHO.map((w,k)=>[w,k]).sort((a,b)=>a[0].day-b[0].day).map(a=>guideRow(...a)).join('')}</details>`;
-const label=()=>sv.mid?sv.day+'일째 이어서 하기':sv.day>1?sv.day+'일째 장사 시작':'장사 시작';
+const guideRow=(w,k)=>`<div class="gu">${person(k)}<div><strong>${w.n} <em>${name(debut[k])}부터</em></strong>${w.t}</div></div>`;
+const guide=()=>`<details><summary>손님 안내 (${WHO.length}명)</summary>${WHO.map((w,k)=>[w,k]).sort((a,b)=>debut[a[1]]-debut[b[1]]).map(a=>guideRow(...a)).join('')}</details>`;
+const RULE=['아홉 틀이 모두 같은 속도로 익고, 황금은 1초 동안 빛나요.','가운데 틀은 빨리, 네 귀퉁이는 늦게 익어요. 황금은 0.7초 동안만 빛나요.','황금이 0.5초만 빛나요. 모든 손님이 1단계부터 몰려와요.'];
+const label=()=>name()+(sv.mid?' 이어서 하기':' 시작');
+// 깬 단계 가운데 하나를 골라 거기서부터 새로 시작한다
+const playing=()=>!!(sv.mid||sv.total);
+const picker=open=>sv.clear?`<details class="pk"${open?' open':''}><summary>깬 단계에서 시작하기</summary>${MODES.map((m,k)=>`<p>${m}</p><div>${Array.from({length:10},(_,i)=>{const d=k*10+i+1;return `<button data-d="${d}" aria-label="${name(d)}" ${d>sv.clear?'disabled':''}>${i+1}</button>`}).join('')}</div>`).join('')}<p id="pm" role="status"></p></details>`:'';
+const picks=()=>$('card').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;
+ if(playing()&&!b.classList.contains('on')){$('card').querySelector('.pk .on')?.classList.remove('on');b.classList.add('on');$('pm').textContent=`지금 하던 장사를 끝내고 ${name(d)}부터 시작할까요? 한 번 더 누르면 시작해요.`;return}
+ quit(d)});
+// 하던 판을 순위에 남기고 끝낸 뒤 d단계부터 새 판을 연다
+const quit=d=>{const was=playing();if(sv.mid)sv.total+=sv.mid.sale-(sv.mid.cost||0);if(was)record();restart(d);if(d>1)shop();else if(was)intro();else start()};
+// 살 수 있는 업그레이드가 있으면 먼저 가게를 보여 준다
+const next=()=>!sv.mid&&UPS.some(([k,,,p,mx])=>sv.up[k]<mx&&sv.money>=p*(sv.up[k]+1))?shop():start();
+let moved=0; // 날짜로 세던 예전 진행을 옮겼으면 그 날짜
 const intro=()=>{setup();card(`<h1>붕어빵타이쿤</h1>${fish('#d98a35')}
-<ol><li>빈 틀을 누르면 <b>반죽</b>, 또 누르면 <b>팥</b>. 노란 테두리가 뜨면 <b>뒤집고</b>, 다시 뜨면 <b>꺼내요</b>.</li><li>다 익고 1초 뒤 <b>빛날 때</b> 꺼내면 <b>황금붕어빵</b>, 2개로 쳐요.</li><li>불은 <b>가운데 틀</b>이 가장 세고, <b>네 귀퉁이</b>가 가장 약해요. 센 자리는 빨리 익고 빨리 타요.</li><li><b>화력</b>을 누르고 있으면 빨리 익고, 타는 것도 빨라요.</li><li>꺼낸 붕어빵은 차례로 쌓여요. <b>손님</b>을 고르고 <b>몇 개</b> 줄지 누르면 먼저 꺼낸 것부터 나가요.</li><li>주문보다 <b>더 주면</b> 보너스, 연속이면 콤보!</li><li><b>재료비</b>는 반죽 ${won(COST)}, 팥 ${won(BEAN)}. 남은 붕어빵은 다음 날 못 팔아요.</li><li>수익은 재료비를 뺀 금액. 하루 <b>목표 수익</b>을 못 채우면 게임오버예요.</li></ol>
+${moved?`<p><b>하던 ${moved}일째 장사는 ${name()}로 옮겼어요.</b> 돈과 업그레이드는 그대로예요.</p>`:''}<ol><li>빈 틀을 누르면 <b>반죽</b>, 또 누르면 <b>팥</b>. 노란 테두리가 뜨면 <b>뒤집고</b>, 다시 뜨면 <b>꺼내요</b>.</li><li>다 익고 1초 뒤 <b>빛날 때</b> 꺼내면 <b>황금붕어빵</b>, 2개로 쳐요.</li><li><b>화력</b>을 누르고 있으면 빨리 익고, 타는 것도 빨라요.</li><li>꺼낸 붕어빵은 차례로 쌓여요. <b>손님</b>을 고르고 <b>몇 개</b> 줄지 누르면 먼저 꺼낸 것부터 나가요.</li><li>주문보다 <b>더 주면</b> 보너스, 연속이면 콤보!</li><li>수익은 <b>재료비</b>(반죽 ${won(COST)}, 팥 ${won(BEAN)})를 뺀 금액이에요.</li><li>${DAY}초 안에 <b>목표 수익</b>을 채우면 바로 다음 단계, 못 채우면 게임오버예요.</li><li>노멀, 나이트메어, 헬 10단계씩. <b>헬 10단계</b>를 깨면 붕어빵 재벌!</li></ol>
 <p style="font-size:14px">덜 익거나 탄 것은 뚱띵만 개수로 쳐요. 손님마다 까다로운 점이 달라요.</p>${guide()}
 <p style="font-size:14px">키보드: 숫자 키패드 틀, 스페이스 화력, Q·W·E 손님, 윗줄 숫자 1~9와 0(10개)으로 개수</p>
-<button class="go d" id="st">${label()}</button><p id="note" data-cloud-note></p>${sv.day>1||sv.mid?'<button class="lk" id="rs">처음부터 다시 하기</button>':''}${board()}`);
- NDSave.note();ranking();
- $('st').onclick=start;if($('rs'))$('rs').onclick=()=>{const b=$('rs');if(!b.dataset.y){b.dataset.y=1;b.textContent='정말 지울까요? 한 번 더 누르면 초기화';return}if(sv.mid)sv.total+=sv.mid.sale-(sv.mid.cost||0);record();restart();intro()}};
-const endDay=()=>{run=false;delete sv.mid;heat(false);const n=net(),win=n>=target(sv.day),d=sv.day;sv.money+=n;sv.total+=n;sv.streak=G.combo;if(!win)return over();sv.best=Math.max(sv.best,d);sv.day++;keep();NDSave.bungeo();
- const s={d,sale:G.sale,ok:G.ok,lost:G.lost,burn:G.burn,cost:G.cost};[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110));shop(s)};
-// 목표를 못 채우면 게임오버: 순위에 남기고 돈, 업그레이드, 날짜를 처음으로 되돌린다
-const restart=()=>{const m=sv.mute,b=sv.best;sv=fresh();sv.mute=m;sv.best=b;keep();NDSave.bungeo()};
+<button class="go d" id="st">${label()}</button><p id="note" data-cloud-note></p>${picker()}${playing()&&!sv.clear?'<button class="lk" id="rs">처음부터 다시 하기</button>':''}${board()}`);
+ NDSave.note();ranking();picks();
+ $('st').onclick=next;if($('rs'))$('rs').onclick=()=>{const b=$('rs');if(!b.dataset.y){b.dataset.y=1;b.textContent='정말 지울까요? 한 번 더 누르면 초기화';return}quit(1)}};
+const endDay=()=>{run=false;delete sv.mid;heat(false);const n=net(),d=sv.day,win=n>=target(d);sv.money+=n;sv.total+=n;sv.streak=G.combo;if(!win)return over();
+ sv.clear=Math.max(sv.clear,d);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110));if(d===LAST)return ending();
+ sv.day++;keep();NDSave.bungeo();pop($('line'),'목표 달성!',.2);
+ const s={d,sale:G.sale,ok:G.ok,lost:G.lost,burn:G.burn,cost:G.cost,t:Math.max(0,Math.ceil(G.t))};setTimeout(()=>{if(!run&&$('ov').hidden)shop(s)},650)};
+// 새 판. 깬 단계는 남고, 중간 단계부터면 앞 단계 목표만큼 번 돈을 갖고 시작한다
+const restart=(d=1)=>{const{mute,best,clear}=sv;sv={...fresh(),mute,best,clear,day:d,money:fund(d)};keep();NDSave.bungeo()};
+// 목표를 못 채우면 게임오버: 순위에 남기고 깬 단계만 남긴 채 처음으로 되돌린다
 const over=()=>{const{day:d,total,combo}=sv;record();beep(300,.6,'triangle',.12,110);
- const h=`<h1>게임 오버</h1><p>${d}일째 목표까지 <b>${won(target(d)-net())}</b> 모자랐어요.</p><p>오늘 수익 <b>${won(net())}</b> = 판 돈 ${won(G.sale)} − 재료비 <b>${won(G.cost)}</b></p>
-<p class="d" style="font-size:22px">총수익 ${won(total)}<br>최대 ${combo}콤보</p><div id="res"></div>${board()}<button class="go d" id="st">1일째부터 다시</button>`;
- restart();card(h);ranking();$('st').onclick=start};
-const shop=s=>{card(`<h2>${s.d}일째 목표 달성!</h2>
-<p>오늘 수익 <b>${won(s.sale-s.cost)}</b> = 판 돈 ${won(s.sale)} − 재료비 <b>${won(s.cost)}</b></p><p>손님 ${s.ok}명 · 놓친 손님 ${s.lost}명 · 태운 것 ${s.burn}개</p><p>지금까지 총수익 <b>${won(sv.total)}</b> · 최대 <b>${sv.combo}콤보</b></p>
-${WHO.some(w=>w.day===sv.day)?`<p style="margin-top:14px"><b>${sv.day}일째에 새 손님이 와요!</b></p>`+WHO.map((w,k)=>w.day===sv.day?guideRow(w,k):'').join(''):''}<p class="d" style="font-size:22px">가진 돈 ${won(sv.money)}</p>
+ const h=`<h1>게임 오버</h1><p>${name(d)} 목표까지 <b>${won(target(d)-net())}</b> 모자랐어요.</p><p>이번 수익 <b>${won(net())}</b> = 판 돈 ${won(G.sale)} − 재료비 <b>${won(G.cost)}</b></p>
+<p class="d" style="font-size:22px">총수익 ${won(total)}<br>최대 ${combo}콤보</p><div id="res"></div>`;
+ restart();card(h+picker(true)+board()+`<button class="go d" id="st">${label()}</button>`);ranking();picks();$('st').onclick=next};
+const ending=()=>{const{total,combo}=sv;dispatchEvent(new CustomEvent('bungeo:over',{detail:{sale:total,combo,day:101+LAST}}));[1319,1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.35),500+i*170));
+ const h=`<div class="fin">${[7,5,2].map(person).join('')}<div>${Array.from({length:9},()=>icon(1)).join('')}</div></div><h1>붕어빵 재벌 등극!</h1><p>포장마차 하나로 시작해 헬 10단계까지 모두 깼어요. 이제 이 거리의 붕어빵은 전부 사장님 거예요.</p>
+<p class="d" style="font-size:22px">총수익 ${won(total)}<br>최대 ${combo}콤보</p><div id="res"></div>`;
+ restart();card(h+picker()+board()+`<button class="go d" id="st">${label()}</button>`);ranking();picks();$('st').onclick=next};
+// 단계 사이의 가게. s가 없으면 깬 단계를 골라 새로 시작하는 것이다
+const shop=s=>{const d=sv.day,come=s?WHO.map((w,k)=>debut[k]===d?guideRow(w,k):'').join(''):'';
+ card((s?`<h2>${name(s.d)} 달성!</h2><p>이번 수익 <b>${won(s.sale-s.cost)}</b> = 판 돈 ${won(s.sale)} − 재료비 <b>${won(s.cost)}</b></p><p>${s.t}초 남기고 성공 · 손님 ${s.ok}명 · 놓친 손님 ${s.lost}명 · 태운 것 ${s.burn}개</p><p>지금까지 총수익 <b>${won(sv.total)}</b> · 최대 <b>${sv.combo}콤보</b></p>`:`<h2>${name()}</h2>${sv.total?'':'<p>앞 단계 목표만큼 번 돈을 갖고 시작해요. 총수익은 0원부터 세요.</p>'}`)+
+`${nth()===1||!s?`<p><b>${MODES[mode()]}</b>: ${RULE[mode()]}</p>`:''}${come?`<p style="margin-top:14px"><b>새 손님이 와요!</b></p>${come}`:''}<p class="d" style="font-size:22px">가진 돈 ${won(sv.money)}</p>
 ${UPS.map(([k,n,t,p,mx])=>{const l=sv.up[k],c=p*(l+1),f=l>=mx;return `<div class="up"><div><strong>${n}${mx>1?` ${l}/${mx}`:''}</strong>${t}</div><button data-k="${k}" data-c="${c}" ${f||sv.money<c?'disabled':''}>${f?'완료':won(c)}</button></div>`}).join('')}
-<button class="go d" id="st">${sv.day}일째 장사 시작</button>`);
+<p>목표 수익 <b>${won(target(d))}</b></p><button class="go d" id="st">${label()}</button>`);
  $('st').onclick=start;$('card').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sv.money-=+b.dataset.c;sv.up[b.dataset.k]++;keep();NDSave.bungeo();beep(988,.12);shop(s)})};
 const pause=()=>{if(!run)return;run=false;saveMid();NDSave.bungeo();heat(false);card(`<h2>잠깐 쉬는 중</h2><p>불도 손님도 멈춰 있어요.</p>${guide()}<button class="go d" id="st">계속하기</button><a class="lk" style="color:inherit;text-align:center;line-height:44px" href="/games/">게임 목록으로</a>`);$('st').onclick=()=>{wake();go()}};
 
@@ -550,7 +579,9 @@ addEventListener('keydown',e=>{if(!run||e.repeat||e.ctrlKey||e.metaKey)return;co
  if(m)m[3]?give(10):m[1]==='Numpad'?tap(PAD.indexOf(+m[2])):give(+m[2]);else if(q>=0)choose(q);else if(e.code==='Space'){e.preventDefault();heat(true)}else if(e.code==='Escape')pause()});
 $('snow').innerHTML=Array.from({length:18},(_,i)=>`<span class="sn" style="left:${(i*37)%100}%;animation-duration:${6+i%5*1.4}s;animation-delay:-${i*1.3}s;scale:${.5+i%3*.3}"></span>`).join('');
 const read=()=>{let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- sv=o&&o.day>0?{...fresh(),...o,up:{...fresh().up,...o.up}}:fresh()};
+ sv=o&&o.day>0?{...fresh(),...o,up:{...fresh().up,...o.up}}:fresh();
+ // 날짜로 세던 예전 진행: 규칙이 나이트메어와 같았으므로, 넘긴 날은 나이트메어의 같은 단계(10일을 넘기면 헬 1단계)로 옮긴다
+ if(o&&o.day>0&&!o.v){const c=Math.min(10,Math.max(o.best||0,o.day-1));sv.clear=Math.max(o.clear||0,c?10+c:0);if(o.day>1){moved=o.day;sv.day=10+Math.min(11,o.day)}keep()}};
 const boot=()=>{read();
  if(sv.up.mold){delete sv.up.mold;sv.money+=25000;keep()} // 9구가 기본이 되어, 예전에 산 큰 불판 값을 돌려준다
  if(sv.up.tray!==undefined){sv.money+=[0,8000,24000][sv.up.tray]||0;delete sv.up.tray;keep()} // 없앤 진열대 업그레이드 값도 돌려준다
@@ -560,7 +591,7 @@ const cloud={
  flush:()=>pause(),
  block:()=>{blocked=true;run=false},
  // 계정에서 받은 진행을 다시 읽는다. 게임오버 화면이면 결과는 그대로 두고 버튼만 바꾼다
- load:()=>{if(run){blocked=true;location.reload();return}read();mute();if($('res'))$('st').textContent=label();else intro()}};
+ load:()=>{if(run){blocked=true;location.reload();return}read();mute();if($('res')){$('st').textContent=label();$('card').querySelector('.pk')?.remove()}else intro()}};
 addEventListener('bungeo:over',e=>{const{sale,combo,day}=e.detail,r=[[0,sale],[1,combo]].filter(x=>x[1]>0).map(([stage,a])=>({stage,a,b:day}));
  queueMicrotask(()=>{if(r.length)NDRank.result($('res')||$('card'),{...r[0],more:r.slice(1),done:ranking})})});
 addEventListener('storage',e=>{if(e.key==='bungeo_tab'){blocked=true;run=false;location.reload()}});
