@@ -257,16 +257,17 @@
   function bunSame(a, b) { return !!a && !!b && same(bunCore(a), bunCore(b)); }
   function bunNew(d) { return d.day === 1 && !d.mid && !d.total; }
   function bunStage(d) { return d.v ? 100 + d.day : d.day; }   // v 가 없으면 날짜로 세던 예전 진행
-  function bunRecords(l) { return [[0, l.d.total, bunStage(l.d)], [1, l.d.combo, bunStage(l.d)]].filter(function (r) { return r[1] > 0; }); }
+  // e 가 없으면 랭킹을 비우기(2026-12-24) 전에 번 것이라 보내지 않는다. bunSent1 은 그 뒤로 보낸 기록
+  function bunRecords(l) { return !l.d.e ? [] : [[0, l.d.total, bunStage(l.d)], [1, l.d.combo, bunStage(l.d)]].filter(function (r) { return r[1] > 0; }); }
   function bunSubmit(l) {
-    var w = R.who(), sent = meta().bunSent || {};
+    var w = R.who(), sent = meta().bunSent1 || {};
     if (!w) return;
     bunRecords(l).forEach(function (r) {
       if (sent[r[0]] >= r[1]) return;
       R.rpc('game_submit', { p_token: w.token, p_game: 'bungeo', p_stage: r[0], p_a: r[1], p_b: r[2] }).then(function (x) {
-        var s = Object.assign({}, meta().bunSent), n = {};
+        var s = Object.assign({}, meta().bunSent1), n = {};
         if (x.error || me() !== w.nickname) return;
-        n[r[0]] = Math.max(r[1], s[r[0]] || 0); patch({ bunSent: Object.assign(s, n) });
+        n[r[0]] = Math.max(r[1], s[r[0]] || 0); patch({ bunSent1: Object.assign(s, n) });
       });
     });
   }
@@ -309,7 +310,7 @@
       if (d.error) { bunReady = d.error === 'net' && mine; if (bun) status(T('계정 연결 안 됨. 이 기기에는 저장됨', 'Account not connected. Saved on this device')); return; }
       // 로그인이 풀린 채 남은 다른 닉네임의 진행은 이 계정에 올리지 않는다
       if (l && mt.bunOwner && !mine) { del(BUN); l = null; if (bun && !cloud) bun.load(); }
-      if (!mine) { patch({ bunOwner: name, bunTag: null, bunData: null, bunSent: {}, bungeoSent: [] }); mt = meta(); }
+      if (!mine) { patch({ bunOwner: name, bunTag: null, bunData: null, bunSent1: {}, bungeoSent: [] }); mt = meta(); }
       if (bun) status();
       if (!cloud) { bunReady = true; return bunUp(); }
       if (l && cloud.clear) { bunClear(cloud.clear); l = bunLocal(); }
