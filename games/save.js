@@ -311,7 +311,7 @@
       if (bunNew(cloud)) return put('bungeo', l.raw, d.tag).then(function (r) { if (r.ok) bunDone(l, r.tag); });
       return choose(l, cloud, d, {
         slot: 'bungeo', title: T('이어 할 붕어빵 장사 선택', 'Choose Bungeoppang Tycoon progress'), note: T('한쪽만 고르면 다른 쪽 진행은 지워짐', 'The one you do not choose is deleted'),
-        describe: function (x) { var won = (x.total || 0).toLocaleString('ko-KR'); return T(x.day + '일째' + (x.mid ? ' 장사 중' : '') + '\n총매출 ' + won + '원', 'Day ' + x.day + (x.mid ? ', open' : '') + '\nTotal sales ₩' + won); },
+        describe: function (x) { var won = (x.total || 0).toLocaleString('ko-KR'); return T(x.day + '일째' + (x.mid ? ' 장사 중' : '') + '\n총수익 ' + won + '원', 'Day ' + x.day + (x.mid ? ', open' : '') + '\nTotal profit ₩' + won); },
         records: bunRecords,
         keep: function (raw, here) { if (here) bunSubmit(here); return true; },
         take: bunTake, kept: bunDone

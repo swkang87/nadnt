@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>붕어빵타이쿤 | 나든기술</title>
-<meta name="description" content="겨울밤 포장마차에서 붕어빵을 굽고 뒤집어 파는 장사 게임. 하루 목표 매출을 못 채우면 게임오버.">
+<meta name="description" content="겨울밤 포장마차에서 붕어빵을 굽고 뒤집어 파는 장사 게임. 하루 목표 수익을 못 채우면 게임오버.">
 <link rel="canonical" href="https://nadnt.com/games/bungeo.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="나든기술">
@@ -190,8 +190,8 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 #note{font-size:14px;color:#7c6547;text-align:center}
 </style>
 <div id="ov"><div id="card" role="dialog" aria-modal="true"></div></div>
-<script src="rank.js?v=56318df5"></script>
-<script src="save.js?v=e8576d11"></script>
+<script src="rank.js?v=889646c3"></script>
+<script src="save.js?v=c1705157"></script>
 <script>{
 // ───── 밸런스: 여기 숫자만 바꿔도 난이도가 달라집니다 ─────
 const DAY=75, PRICE=700, COST=100, BEAN=50; // 붕어빵 한 개 값 / 재료비: 반죽 한 번, 팥 한 번
@@ -206,7 +206,7 @@ const BREAK=3, FIX=8;                // 깡패가 부수는 틀 수 / 고쳐질 
 const DUST=5;                        // 거지의 재채기에 먼지가 앉는 틀 수(한 번 눌러 닦는다)
 const AGAIN=.35;                     // 뚱띵이 다 받고 더 달라고 할 확률
 const WHIM=[4,7];                    // 변덕쟁이 청년이 주문을 바꾸는 간격(초)
-const target=d=>9500+3000*d;          // 하루 목표 매출(재료비를 뺀 금액)
+const target=d=>9500+3000*d;          // 하루 목표 수익(재료비를 뺀 금액)
 const every=d=>Math.max(2.6,5-.3*d); // 손님 간격(초)
 const maxOrder=d=>Math.min(9,Math.max(3,d)); // 3일째까지 3개, 4일째 4개, … 9일째부터 9개
 const patience=d=>24*Math.max(.7,1-.03*d);
@@ -226,12 +226,12 @@ const fish=c=>`<svg viewBox="0 0 120 72" style="color:${c}"><use href="#fish"/><
 const TC=['#c9742a','#ffc21a','#f3dfae','#30201c'];
 const icon=k=>fish(TC[k]).replace('<svg',k===1?'<svg class="gd"':'<svg');
 
-// ───── 순위: 한 판(1일째부터 게임오버까지)의 매출 합계와 최대 콤보. 홈페이지 랭킹의 위 3명을 보여 준다 ─────
+// ───── 순위: 한 판(1일째부터 게임오버까지)의 수익 합계와 최대 콤보. 홈페이지 랭킹의 위 3명을 보여 준다 ─────
 let tops=[];
 const record=()=>dispatchEvent(new CustomEvent('bungeo:over',{detail:{sale:sv.total,combo:sv.combo,day:sv.day}}));
 const board=()=>'<div class="rk"></div>';
 // 닉네임은 다른 사람이 정한 글자라 textContent 로만 넣는다
-const drawRanks=()=>{const box=$('card').querySelector('.rk');if(!box)return;box.replaceChildren(...['매출','최대 콤보'].map((t,k)=>{
+const drawRanks=()=>{const box=$('card').querySelector('.rk');if(!box)return;box.replaceChildren(...['수익','최대 콤보'].map((t,k)=>{
  const d=document.createElement('div'),h=document.createElement('h3'),ol=document.createElement('ol'),top=(tops.find(x=>x.stage===k)?.top||[]).slice(0,3);h.textContent=t;
  ol.append(...top.map((r,i)=>{const li=document.createElement('li');li.className=r.me?'me':'';for(const[n,x]of[['i',i+1],['em',r.nickname],['span',k?r.a+'콤보':won(r.a)]])li.append(Object.assign(document.createElement(n),{textContent:x}));return li}));
  if(!top.length)ol.innerHTML='<li>기록 없음</li>';d.append(h,ol);return d}))};
@@ -482,7 +482,7 @@ const give=k=>{if(!run)return;const i=G.sel,c=G.c[i];
  drawPile()};
 
 // ───── 하루 진행 ─────
-// 매출은 판 돈에서 재료비를 뺀 금액이다. 하루 목표, 총매출, 랭킹이 모두 이 값을 쓴다
+// 수익은 판 돈에서 재료비를 뺀 금액이다. 하루 목표, 총수익, 랭킹이 모두 이 값을 쓴다
 const net=()=>G.sale-G.cost;
 const hud=()=>{$('day').textContent=sv.day+'일째';$('sale').textContent=won(net());$('tgt').textContent='/ '+won(target(sv.day)).slice(0,-1);$('gb').style.transform=`scaleX(${Math.max(0,Math.min(1,net()/target(sv.day)))})`;$('time').textContent=Math.ceil(G.t);$('cash').textContent='가진 돈 '+won(sv.money+net())};
 const setup=()=>{heat(false);buildPan();G={t:DAY,sale:0,ok:0,lost:0,burn:0,cost:0,nx:1,combo:sv.streak,pile:[],sel:-1,c:[null,null,null],m:SPOT.map(r=>({s:0,t:0,r}))};
@@ -502,7 +502,7 @@ const step=dt=>{if(Math.ceil(G.t)!==Math.ceil(G.t-dt))saveMid();G.t-=dt;G.nx-=dt
 const loop=n=>{if(!run)return;const dt=Math.min(.1,(n-last)/1000);last=n;step(dt);requestAnimationFrame(loop)};
 const go=()=>{$('ov').hidden=true;run=true;last=performance.now();requestAnimationFrame(loop)};
 const card=h=>{$('card').innerHTML=h;$('ov').hidden=false;$('ov').scrollTop=0;$('card').querySelector('.go')?.focus({preventScroll:true})};
-// 하루 중간 상태를 1초마다 저장해, 새로고침해도 그 시각과 매출에서 이어진다(하루를 처음부터 다시 할 수 없게)
+// 하루 중간 상태를 1초마다 저장해, 새로고침해도 그 시각과 수익에서 이어진다(하루를 처음부터 다시 할 수 없게)
 const saveMid=()=>{const{t,sale,ok,lost,burn,cost,combo,pile}=G;sv.mid={t,sale,ok,lost,burn,cost,combo,pile};keep()};
 const start=()=>{const w=NDSave.syncing();if(w){wake();const b=$('st');b.disabled=true;b.textContent='불러오는 중';const on=()=>{if($('ov').hidden||!b.isConnected)return;b.disabled=false;b.textContent=label()};w.then(on,on);return}
  read();try{localStorage.setItem('bungeo_tab',Date.now())}catch(e){}NDRank.play();wake();setup();if(sv.mid){Object.assign(G,sv.mid);drawPile();hud()}saveMid();NDSave.bungeo();go()};
@@ -511,7 +511,7 @@ const guideRow=(w,k)=>`<div class="gu">${person(k)}<div><strong>${w.n} <em>${w.d
 const guide=()=>`<details><summary>손님 안내 (${WHO.length}명)</summary>${WHO.map((w,k)=>[w,k]).sort((a,b)=>a[0].day-b[0].day).map(a=>guideRow(...a)).join('')}</details>`;
 const label=()=>sv.mid?sv.day+'일째 이어서 하기':sv.day>1?sv.day+'일째 장사 시작':'장사 시작';
 const intro=()=>{setup();card(`<h1>붕어빵타이쿤</h1>${fish('#d98a35')}
-<ol><li>빈 틀을 누르면 <b>반죽</b>, 또 누르면 <b>팥</b>. 노란 테두리가 뜨면 <b>뒤집고</b>, 다시 뜨면 <b>꺼내요</b>.</li><li>다 익고 1초 뒤 <b>빛날 때</b> 꺼내면 <b>황금붕어빵</b>, 2개로 쳐요.</li><li>불은 <b>가운데 틀</b>이 가장 세고, <b>네 귀퉁이</b>가 가장 약해요. 센 자리는 빨리 익고 빨리 타요.</li><li><b>화력</b>을 누르고 있으면 빨리 익고, 타는 것도 빨라요.</li><li>꺼낸 붕어빵은 차례로 쌓여요. <b>손님</b>을 고르고 <b>몇 개</b> 줄지 누르면 먼저 꺼낸 것부터 나가요.</li><li>주문보다 <b>더 주면</b> 보너스, 연속이면 콤보!</li><li><b>재료비</b>는 반죽 ${won(COST)}, 팥 ${won(BEAN)}. 남은 붕어빵은 다음 날 못 팔아요.</li><li>매출은 재료비를 뺀 금액. 하루 <b>목표 매출</b>을 못 채우면 게임오버예요.</li></ol>
+<ol><li>빈 틀을 누르면 <b>반죽</b>, 또 누르면 <b>팥</b>. 노란 테두리가 뜨면 <b>뒤집고</b>, 다시 뜨면 <b>꺼내요</b>.</li><li>다 익고 1초 뒤 <b>빛날 때</b> 꺼내면 <b>황금붕어빵</b>, 2개로 쳐요.</li><li>불은 <b>가운데 틀</b>이 가장 세고, <b>네 귀퉁이</b>가 가장 약해요. 센 자리는 빨리 익고 빨리 타요.</li><li><b>화력</b>을 누르고 있으면 빨리 익고, 타는 것도 빨라요.</li><li>꺼낸 붕어빵은 차례로 쌓여요. <b>손님</b>을 고르고 <b>몇 개</b> 줄지 누르면 먼저 꺼낸 것부터 나가요.</li><li>주문보다 <b>더 주면</b> 보너스, 연속이면 콤보!</li><li><b>재료비</b>는 반죽 ${won(COST)}, 팥 ${won(BEAN)}. 남은 붕어빵은 다음 날 못 팔아요.</li><li>수익은 재료비를 뺀 금액. 하루 <b>목표 수익</b>을 못 채우면 게임오버예요.</li></ol>
 <p style="font-size:14px">덜 익거나 탄 것은 뚱띵만 개수로 쳐요. 손님마다 까다로운 점이 달라요.</p>${guide()}
 <p style="font-size:14px">키보드: 숫자 키패드 틀, 스페이스 화력, Q·W·E 손님, 윗줄 숫자 1~9와 0(10개)으로 개수</p>
 <button class="go d" id="st">${label()}</button><p id="note" data-cloud-note></p>${sv.day>1||sv.mid?'<button class="lk" id="rs">처음부터 다시 하기</button>':''}${board()}`);
@@ -522,11 +522,11 @@ const endDay=()=>{run=false;delete sv.mid;heat(false);const n=net(),win=n>=targe
 // 목표를 못 채우면 게임오버: 순위에 남기고 돈, 업그레이드, 날짜를 처음으로 되돌린다
 const restart=()=>{const m=sv.mute,b=sv.best;sv=fresh();sv.mute=m;sv.best=b;keep();NDSave.bungeo()};
 const over=()=>{const{day:d,total,combo}=sv;record();beep(300,.6,'triangle',.12,110);
- const h=`<h1>게임 오버</h1><p>${d}일째 목표까지 <b>${won(target(d)-net())}</b> 모자랐어요.</p><p>오늘 매출 <b>${won(net())}</b> = 판 돈 ${won(G.sale)} − 재료비 <b>${won(G.cost)}</b></p>
-<p class="d" style="font-size:22px">총매출 ${won(total)}<br>최대 ${combo}콤보</p><div id="res"></div>${board()}<button class="go d" id="st">1일째부터 다시</button>`;
+ const h=`<h1>게임 오버</h1><p>${d}일째 목표까지 <b>${won(target(d)-net())}</b> 모자랐어요.</p><p>오늘 수익 <b>${won(net())}</b> = 판 돈 ${won(G.sale)} − 재료비 <b>${won(G.cost)}</b></p>
+<p class="d" style="font-size:22px">총수익 ${won(total)}<br>최대 ${combo}콤보</p><div id="res"></div>${board()}<button class="go d" id="st">1일째부터 다시</button>`;
  restart();card(h);ranking();$('st').onclick=start};
 const shop=s=>{card(`<h2>${s.d}일째 목표 달성!</h2>
-<p>오늘 매출 <b>${won(s.sale-s.cost)}</b> = 판 돈 ${won(s.sale)} − 재료비 <b>${won(s.cost)}</b></p><p>손님 ${s.ok}명 · 놓친 손님 ${s.lost}명 · 태운 것 ${s.burn}개</p><p>지금까지 총매출 <b>${won(sv.total)}</b> · 최대 <b>${sv.combo}콤보</b></p>
+<p>오늘 수익 <b>${won(s.sale-s.cost)}</b> = 판 돈 ${won(s.sale)} − 재료비 <b>${won(s.cost)}</b></p><p>손님 ${s.ok}명 · 놓친 손님 ${s.lost}명 · 태운 것 ${s.burn}개</p><p>지금까지 총수익 <b>${won(sv.total)}</b> · 최대 <b>${sv.combo}콤보</b></p>
 ${WHO.some(w=>w.day===sv.day)?`<p style="margin-top:14px"><b>${sv.day}일째에 새 손님이 와요!</b></p>`+WHO.map((w,k)=>w.day===sv.day?guideRow(w,k):'').join(''):''}<p class="d" style="font-size:22px">가진 돈 ${won(sv.money)}</p>
 ${UPS.map(([k,n,t,p,mx])=>{const l=sv.up[k],c=p*(l+1),f=l>=mx;return `<div class="up"><div><strong>${n}${mx>1?` ${l}/${mx}`:''}</strong>${t}</div><button data-k="${k}" data-c="${c}" ${f||sv.money<c?'disabled':''}>${f?'완료':won(c)}</button></div>`}).join('')}
 <button class="go d" id="st">${sv.day}일째 장사 시작</button>`);

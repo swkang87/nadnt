@@ -24,7 +24,7 @@
   var GAMES = {
     'bungeo': {
       name: T('붕어빵타이쿤', 'Bungeoppang Tycoon'),
-      stages: T(['매출', '최대 콤보'], ['Sales', 'Best combo']),
+      stages: T(['수익', '최대 콤보'], ['Profit', 'Best combo']),
       show: function (a, b, stage) { return (stage === 1 ? num(a) + T('콤보', ' combo') : T(num(a) + '원', '₩' + num(a))) + (b ? ' · ' + T(b + '일째', 'day ' + b) : ''); }
     },
     'drone-survey': {
@@ -184,7 +184,7 @@
   /* 닉네임: 아이디 하나에 5개까지. 기록과 진행은 닉네임마다 따로다. 바꾸면 화면을 다시 연다. */
   function nickInfo(n) {
     var r = n.lord, f = n.bungeo;
-    if (HERE === 'bungeo') return f ? [f[0] && T('매출 ' + num(f[0]) + '원', 'Sales ₩' + num(f[0])), f[1] && T('최대 ' + num(f[1]) + '콤보', 'Best combo ' + num(f[1]))].filter(Boolean).join(' · ') : '';
+    if (HERE === 'bungeo') return f ? [f[0] && T('수익 ' + num(f[0]) + '원', 'Profit ₩' + num(f[0])), f[1] && T('최대 ' + num(f[1]) + '콤보', 'Best combo ' + num(f[1]))].filter(Boolean).join(' · ') : '';
     if (!r) return '';
     var g = GAMES['snow-lord'];
     return [r[0] && furnace(r[0]), r[1] && T('엔딩 ', 'Ending ') + g.show(r[1], 0, 1), r[2] && T('기부 ', 'Donated ') + g.show(r[2], 0, 2)].filter(Boolean).join(' · ');
