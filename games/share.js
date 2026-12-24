@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════
    games/share.js — 게임 공통 스크립트
    · KBG.start(stage)          : 게임(스테이지) 시작 기록 (GA4 game_start)
-   · KBG.end(box, {clear,text}): 결과 기록 (GA4 game_end) + 결과 화면에 공유 버튼 추가
+   · KBG.end(box, {clear,text,rec}): 결과 기록 (GA4 game_end) + 결과 화면에 공유 버튼 추가, rec 가 있으면 랭킹 저장
    · 공유: navigator.share → 없으면 링크 복사
    · gtag 가 없으면 기록은 조용히 건너뛴다. 회사명은 공유 문구에 넣지 않는다.
 ══════════════════════════════════════════════════════════════ */
@@ -73,7 +73,8 @@
   }
 
   window.KBG = {
-    start: function (stage) {
+    start: function (stage, index) {
+      if (window.NDRank) { NDRank.stage(index || 0); NDRank.play(); }
       ga('game_start', { game_name: GAME, stage: String(stage || '') });
     },
     end: function (box, o) {
@@ -92,6 +93,7 @@
         share(text);
       });
       box.appendChild(b);
+      if (o.rec && window.NDRank) NDRank.result(box, o.rec, o.recNote);
     }
   };
 })();

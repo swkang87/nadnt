@@ -17,6 +17,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="rank.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +35,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <body>
 <nav class="kbg-bar">
   <a class="kbg-home" href="/"><img src="/logo.svg" alt=""><span>나든기술</span></a>
-  <a class="kbg-back" href="/games/">게임 목록</a>
+  <div data-rank-menu><a class="kbg-back" href="/games/">게임 목록</a></div>
 </nav>
 <style>
 header{max-width:720px;margin:0 auto;padding:22px 16px 12px}
@@ -207,7 +208,7 @@ function stageNav(){
 }
 
 function newRun(i){
- clearInterval(timer);cur=i;const st=ST[i];window.KBG&&KBG.start(st.name);
+ clearInterval(timer);cur=i;const st=ST[i];
  if(st.type)return newB(st);
  const secs=[];for(let k=0;k<N;k++){const p=st.gen(),r=sect(p.g,p.fl);secs.push({...r,g:p.g,fl:p.fl,tc:Math.round(r.cut*10)/10,tf:Math.round(r.fill*10)/10})}
  const mx=Math.max(...secs.map(s=>Math.max(s.tc,s.tf)));
@@ -342,7 +343,7 @@ function pick(btn){
  end.innerHTML=`<p class="note" style="margin-top:6px">${ok?'정답! +300점':'아쉬워요. 정답은 '+R.bAns+'예요. 자연상태 ÷ C, 실을 때 × L 순서를 확인하세요.'}</p>
  <div style="display:flex;gap:16px;align-items:center;margin:8px 0 14px"><div class="grade">${gr}</div><div><b style="font-size:20px">${fm(R.score)}점</b><br><span class="note">평균 면적 오차 ${Math.round(avg*100)}% · 감리 지적 ${R.warn}회</span></div></div>
  <div class="row2"><button class="btn" style="font-size:16px" data-a="retry">다시 하기</button><button class="go" data-a="nextStage">${cur<ST.length-1?'다음 스테이지 →':'처음 스테이지로'}</button></div>`;
- $('#panel').appendChild(end);window.KBG&&KBG.end(end.querySelector('.row2'),{clear:true,text:ST[cur].name+' '+gr+'등급 · '+fm(R.score)+'점'});stageNav();
+ $('#panel').appendChild(end);window.KBG&&KBG.end(end.querySelector('.row2'),{clear:true,text:ST[cur].name+' '+gr+'등급 · '+fm(R.score)+'점',rec:{stage:cur,a:Math.round(R.score)}});stageNav();
 }
 
 document.addEventListener('click',e=>{
@@ -352,7 +353,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.t){const t=b.dataset.t,r=$('#r'+t),raw=parseFloat($('#n'+t).value)||0,v=Math.round(Math.min(+r.max,Math.max(+r.min,raw+parseFloat(b.dataset.d)))*10)/10;$('#n'+t).value=v;r.value=v;if(R.st.type)live();return}
  const a=b.dataset.a;
  const B=!!R.st.type;
- if(a==='start')B?startRound():startStation();
+ if(a==='start'){window.KBG&&KBG.start(ST[cur].name,cur);B?startRound():startStation()}
  else if(a==='submit')B?submitB():submit();
  else if(a==='next'){R.i++;B?startRound():startStation()}
  else if(a==='finishB')finishB();
@@ -470,7 +471,7 @@ function finishB(){
  $('#panel').innerHTML=`<p class="verdict v-mid">${R.st.type==='p'?'부지 조성 완료':'종단 설계 완료'}</p>
  <div style="display:flex;gap:16px;align-items:center;margin:8px 0 14px"><div class="grade">${gr}</div><div><b style="font-size:20px">${fm(R.score)}점</b><br><span class="note">감리 지적 ${R.warn}회 · 완벽 밸런스 ${R.ans.filter(a=>a.v==='밸런스 완벽!').length}구간</span></div></div>
  <div class="row2"><button class="btn" style="font-size:16px" data-a="retry">다시 하기</button><button class="go" data-a="nextStage">처음 스테이지로</button></div>`;
- window.KBG&&KBG.end($('#panel').querySelector('.row2'),{clear:true,text:ST[cur].name+' '+gr+'등급 · '+fm(R.score)+'점'});
+ window.KBG&&KBG.end($('#panel').querySelector('.row2'),{clear:true,text:ST[cur].name+' '+gr+'등급 · '+fm(R.score)+'점',rec:{stage:cur,a:Math.round(R.score)}});
  stageNav();
 }
 
@@ -598,6 +599,7 @@ newRun(0);
   <p>이 게임의 수치와 규칙은 이해를 돕기 위해 단순화한 것입니다.</p>
   <a class="kbg-more" href="/games/">다른 게임도 해 보기 &rarr;</a>
 </section>
+<script src="rank.js"></script>
 <script src="share.js" data-game="토공량 산정 챌린지"></script>
 </body>
 </html>

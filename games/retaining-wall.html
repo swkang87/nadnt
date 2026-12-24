@@ -17,6 +17,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="rank.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -33,7 +34,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <body>
 <nav class="kbg-bar">
   <a class="kbg-home" href="/"><img src="/logo.svg" alt=""><span>나든기술</span></a>
-  <a class="kbg-back" href="/games/">게임 목록</a>
+  <div data-rank-menu><a class="kbg-back" href="/games/">게임 목록</a></div>
 </nav>
 
 <style>
@@ -603,13 +604,13 @@ function showResult(ev) {
       ${!failed.length && si < STAGES.length - 1 ? '<button data-act="next">다음 단계</button>' : ''}
     </div>`;
   $('result').classList.add('show');
-  window.KBG&&KBG.end($('result').querySelector('[data-act="again"]').parentNode, { clear: !failed.length, text: failed.length ? STAGES[si].name + ' — ' + head : STAGES[si].name + ' 설계 통과 · 별 ' + stars + '개' });
+  window.KBG&&KBG.end($('result').querySelector('[data-act="again"]').parentNode, { clear: !failed.length, text: failed.length ? STAGES[si].name + ' — ' + head : STAGES[si].name + ' 설계 통과 · 별 ' + stars + '개', rec: failed.length ? null : { stage: si, a: Math.round(c) }, recNote: warnMin ? '최소철근량 부족, 랭킹 제외' : '' });
   $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function run() {
   if (busy) return;
-  window.KBG&&KBG.start(STAGES[si].name);
+  window.KBG&&KBG.start(STAGES[si].name, si);
   busy = true; $('run').disabled = true;
   $('result').classList.remove('show');
   const ev = ENG.evaluate(S(), D), H = S().H;
@@ -685,6 +686,7 @@ loadStage(0);
   <p>이 게임의 수치와 규칙은 이해를 돕기 위해 단순화한 것입니다.</p>
   <a class="kbg-more" href="/games/">다른 게임도 해 보기 &rarr;</a>
 </section>
+<script src="rank.js"></script>
 <script src="share.js" data-game="옹벽 설계 게임"></script>
 </body>
 </html>

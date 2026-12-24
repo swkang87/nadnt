@@ -16,11 +16,12 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/games/rank.css">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="/"><img src="/logo.svg" alt="" width="54" height="46">나든기술</a>
-  <nav><a href="/games/" aria-current="page">게임</a></nav>
+  <nav data-rank-menu><a href="/games/" aria-current="page">게임</a></nav>
 </header>
 
 <main>
@@ -29,7 +30,7 @@
     <p class="lead">설치 없이 휴대폰과 PC에서 바로 할 수 있습니다.</p>
   </section>
 
-  <!-- 게임 추가: games/이름.html 과 games/og/이름.jpg(1200x630)를 넣고, 아래 li 하나를 복사해 이름과 설명을 바꿉니다. sitemap.xml 에도 주소를 넣습니다. -->
+  <!-- 게임 추가: games/이름.html 과 games/og/이름.jpg(1200x630)를 넣고, 아래 li 하나를 복사해 이름과 설명을 바꿉니다. sitemap.xml 에도 주소를 넣습니다. 랭킹은 games/rank.js 의 GAMES 와 db/games.sql 의 game.boards 에 추가합니다. -->
   <ul class="games">
     <li class="game">
       <a href="/games/drone-survey.html">
@@ -77,5 +78,6 @@
 </main>
 
 <footer>© 2026 나든기술</footer>
+<script src="/games/rank.js"></script>
 </body>
 </html>

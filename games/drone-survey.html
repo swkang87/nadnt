@@ -17,6 +17,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="rank.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -33,7 +34,7 @@ button:focus-visible,.stick:focus-visible{outline:3px solid var(--acc);outline-o
 <body>
 <nav class="kbg-bar">
   <a class="kbg-home" href="/"><img src="/logo.svg" alt=""><span>나든기술</span></a>
-  <a class="kbg-back" href="/games/">게임 목록</a>
+  <div data-rank-menu><a class="kbg-back" href="/games/">게임 목록</a></div>
 </nav>
 <style>
 header{max-width:1100px;margin:0 auto;padding:24px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
@@ -335,7 +336,7 @@ function paintHeat() {
   hx.putImageData(img, 0, 0); heatDirty = false;
 }
 
-function start() { if (!t0 && !over) { t0 = performance.now(); window.KBG&&KBG.start(MODES[mode].name + ' ' + (stage + 1) + '단계'); } }
+function start() { if (!t0 && !over) { t0 = performance.now(); window.KBG&&KBG.start(MODES[mode].name + ' ' + (stage + 1) + '단계', mode * STAGES.length + stage); } }
 function okCount() { let n = 0; for (let k = 0; k < cnt.length; k++) if (mask[k] && cnt[k] >= NEED) n++; return n; }
 
 function shoot() {
@@ -385,7 +386,7 @@ function end(why) {
     if (!b || n < b.n || (n === b.n && t < b.t)) localStorage.setItem(bestKey(), JSON.stringify({ n: n, t: t }));
   } catch (e) {}
   best();
-  window.KBG&&KBG.end($('again').parentNode, { clear: true, text: $('ot').textContent });
+  window.KBG&&KBG.end($('again').parentNode, { clear: true, text: $('ot').textContent, rec: { stage: mode * STAGES.length + stage, a: n, b: Math.round(t) } });
 }
 function best() {
   try { const b = JSON.parse(localStorage.getItem(bestKey()) || 'null');
@@ -558,6 +559,7 @@ setMode(0); requestAnimationFrame(frame);
   <p>이 게임의 수치와 규칙은 이해를 돕기 위해 단순화한 것입니다.</p>
   <a class="kbg-more" href="/games/">다른 게임도 해 보기 &rarr;</a>
 </section>
+<script src="rank.js"></script>
 <script src="share.js" data-game="드론 측량 챌린지"></script>
 </body>
 </html>

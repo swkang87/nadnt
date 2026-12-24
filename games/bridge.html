@@ -17,6 +17,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="rank.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +35,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <body>
 <nav class="kbg-bar">
   <a class="kbg-home" href="/"><img src="/logo.svg" alt=""><span>나든기술</span></a>
-  <a class="kbg-back" href="/games/">게임 목록</a>
+  <div data-rank-menu><a class="kbg-back" href="/games/">게임 목록</a></div>
 </nav>
 <style>
 header{background:var(--steel);color:#fff;border-bottom:6px solid var(--acc)}
@@ -266,7 +267,7 @@ function menu(){
 }
 function range(st,q){if(q.k!=='M')return{min:q.min,max:q.max};const max=Math.min(q.max,st.L);return{min:Math.min(q.min,Math.round(st.L*.4/10)*10),max}}
 function defs(st,t){const o={};for(const q of TYPES[t].params){const r=range(st,q);o[q.k]=Math.min(r.max,Math.max(r.min,q.k==='M'?Math.round(st.L*.5/10)*10:q.def))}return o}
-function open(i){S.si=i;window.KBG&&KBG.start(STAGES[i].name);S.ps={};S.res=null;S.t='girder';const st=STAGES[i];
+function open(i){S.si=i;window.KBG&&KBG.start(STAGES[i].name,i);S.ps={};S.res=null;S.t='girder';const st=STAGES[i];
  $('#menu').hidden=true;$('#play').hidden=false;$('#homeBtn').hidden=false;
  $('#bNo').textContent=`현장 ${i+1}`;$('#bName').textContent=st.name;$('#bText').textContent=st.brief;
  const f=[['총 길이',st.L.toLocaleString()+'m'],['좌안',st.banks[0]],['우안',st.banks[1]],['예산',st.budget.toLocaleString()+'억']];
@@ -403,7 +404,7 @@ function finish(r){const st=STAGES[S.si],i=S.si;S.anim=null;$('#go').disabled=fa
  ${(r.pass||S.tries>0)?why:'<div class="why full">힌트: '+(r.fatal?'형식이 이 현장 지반·조건과 맞는지 보세요.':'교각을 늘리거나 형고·높이를 키워 보세요. 경간이 너무 길면 다른 형식이 필요해요.')+'</div>'}
  <div class="acts full"><button data-a="retry">다시 설계</button>${i<STAGES.length-1?'<button class="pri" data-a="next">다음 현장</button>':'<button class="pri" data-a="home">현장 목록</button>'}</div></div>`;
  S.tries=(S.tries||0)+1;
- window.KBG&&KBG.end($('#result').querySelector('.acts'),{clear:r.pass,text:r.pass?st.name+' '+r.grade+'등급 · '+h:st.name+' — 다리가 무너졌어요!'});
+ window.KBG&&KBG.end($('#result').querySelector('.acts'),{clear:r.pass,text:r.pass?st.name+' '+r.grade+'등급 · '+h:st.name+' — 다리가 무너졌어요!',rec:r.pass?{stage:i,a:Math.round(r.total*100)}:null});
  $('#result').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'});
 }
 
@@ -427,6 +428,7 @@ menu();
   <p>이 게임의 수치와 규칙은 이해를 돕기 위해 단순화한 것입니다.</p>
   <a class="kbg-more" href="/games/">다른 게임도 해 보기 &rarr;</a>
 </section>
+<script src="rank.js"></script>
 <script src="share.js" data-game="교량 건설 챌린지"></script>
 </body>
 </html>

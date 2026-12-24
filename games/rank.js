@@ -1,0 +1,274 @@
+/* games/rank.js: 아이디(선택), 내 기록, 랭킹
+   게임은 로그인 없이도 그대로 된다. 서버 함수와 표는 db/games.sql 에 있다.
+   아래 KEY 는 브라우저에 공개해도 되는 키(publishable)다. */
+(function () {
+  'use strict';
+  var API = 'https://ervvgofkkqjffmegiwss.supabase.co/rest/v1/rpc/';
+  var KEY = 'sb_publishable_XxfE1poZuVnPLxW0-oJVvA_557eaHzZ';
+  var STORE = 'nd-game-login';
+
+  function num(n) { return Number(n).toLocaleString('ko-KR'); }
+  function time(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+  // 게임 추가: 여기에 이름, 단계, 기록 표시 방법을 넣고 db/games.sql 의 game.boards 에도 단계를 넣는다.
+  var GAMES = {
+    'drone-survey': {
+      name: '드론 측량 챌린지',
+      stages: [].concat.apply([], ['노멀', '나이트메어', '헬'].map(function (m) { return [1, 2, 3, 4, 5].map(function (n) { return m + ' ' + n + '단계'; }); })),
+      show: function (a, b) { return '사진 ' + num(a) + '장 · ' + time(b); }
+    },
+    'shoring': {
+      name: '흙막이 굴착 챌린지',
+      stages: ['1. 풍화토 · 지하 2층', '2. 매립층 · 지하수 · 10m', '3. 연약 점토 · 인접 건물 · 12m', '4. 넓은 부지 · 얕은 굴착 6m', '5. 도심 지하 4층 · 16m'],
+      show: function (a, b) { return (a / 10).toFixed(1) + '점 · ' + num(b) + '일'; }
+    },
+    'retaining-wall': {
+      name: '옹벽 설계 게임',
+      stages: ['1. 택지 경계 옹벽', '2. 절토부 높은 옹벽', '3. 도로변 옹벽', '4. 장마철 옹벽', '5. 연약지반 위 옹벽'],
+      show: function (a) { return '공사비 ' + num(a) + '만원'; }
+    },
+    'boring': {
+      name: '시추 조사 챌린지',
+      stages: ['1. 풍화토 평지', '2. 해안 매립지', '3. 연약 점토 렌즈'],
+      show: function (a) { return '이상 비용의 ' + (a / 10).toFixed(1) + '%'; }
+    },
+    'earthwork': {
+      name: '토공량 산정 챌린지',
+      stages: ['1. 평지 단순 절토', '2. 편절편성', '3. 산지 도로', '4. 계획고 밸런스', '5. 부지 조성'],
+      show: function (a) { return num(a) + '점'; }
+    },
+    'bridge': {
+      name: '교량 건설 챌린지',
+      stages: ['1. 마을 앞 소하천', '2. 도심 교차로 고가', '3. 철도 횡단 큰 강', '4. 깊은 계곡', '5. 항만 입구', '6. 해협 횡단'],
+      show: function (a) { return '공사비 ' + (a / 100).toFixed(2) + '억'; }
+    }
+  };
+  var ERR = {
+    bad_id: '아이디: 영문 소문자, 숫자, _ 4~20자',
+    bad_pw: '비밀번호: 4자 이상',
+    bad_nick: '닉네임: 한글, 영문, 숫자, _ 2~10자',
+    id_taken: '이미 있는 아이디',
+    nick_taken: '이미 있는 닉네임',
+    bad_login: '아이디 또는 비밀번호 틀림',
+    too_many: '시도가 너무 많음. 잠시 뒤 다시',
+    no_session: '다시 로그인 필요',
+    bad_record: '저장할 수 없는 기록',
+    net: '연결 실패. 잠시 뒤 다시'
+  };
+
+  var file = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+  var HERE = GAMES[file] ? file : '';
+  var last = 0;          // 마지막으로 한 단계
+  var pending = null;    // 로그인하면 저장할 기록
+  var who = null;
+  try { who = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+
+  function setWho(w) {
+    who = w;
+    try { if (w) localStorage.setItem(STORE, JSON.stringify(w)); else localStorage.removeItem(STORE); } catch (e) {}
+    paint();
+  }
+  function rpc(name, body) {
+    return fetch(API + name, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: KEY },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.status === 204 ? {} : r.json();
+    }).catch(function () { return { error: 'net' }; }).then(function (d) {
+      if (d && d.error === 'no_session') setWho(null);
+      return d || {};
+    });
+  }
+
+  // 화면 만들기. 닉네임 같은 값은 항상 글자로만 넣는다.
+  function el(tag, props) {
+    var n = document.createElement(tag), k;
+    for (k in props || {}) {
+      if (k === 'class') n.className = props[k];
+      else if (k === 'on') n.addEventListener('click', props[k]);
+      else if (k in n) n[k] = props[k];
+      else n.setAttribute(k, props[k]);
+    }
+    for (var i = 2; i < arguments.length; i++) if (arguments[i] != null) n.append(arguments[i]);
+    return n;
+  }
+  function btn(text, fn, cls) { return el('button', { type: 'button', class: 'ndr-btn ' + (cls || ''), textContent: text, on: fn }); }
+
+  var dlg = null, body = null, view = 0;
+  function open(title) {
+    if (!dlg) {
+      dlg = el('dialog', { class: 'ndr' });
+      // 게임의 단축키가 입력을 가로채지 않게 한다
+      ['keydown', 'keyup', 'keypress', 'input'].forEach(function (t) { dlg.addEventListener(t, function (e) { e.stopPropagation(); }); });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+      document.body.append(dlg);
+    }
+    var h = el('h2', { id: 'ndr-title', textContent: title });
+    body = el('div', { class: 'ndr-body' });
+    dlg.setAttribute('aria-labelledby', 'ndr-title');
+    dlg.replaceChildren(el('div', { class: 'ndr-in' }, el('div', { class: 'ndr-head' }, h, btn('닫기', function () { dlg.close(); }, 'ndr-text')), body));
+    if (!dlg.open) dlg.showModal();
+    return ++view;
+  }
+
+  function field(label, props) {
+    var i = el('input', Object.assign({ class: 'ndr-input', required: true, autocapitalize: 'none', spellcheck: false }, props));
+    return { row: el('label', { class: 'ndr-field' }, el('span', { textContent: label }), i), input: i };
+  }
+
+  function auth(signup) {
+    open(signup ? '아이디 만들기' : '로그인');
+    var id = field('아이디', { name: 'username', autocomplete: 'username', maxLength: 20, placeholder: signup ? '영문 소문자, 숫자 4~20자' : '' });
+    var pw = field('비밀번호', { name: 'password', type: 'password', autocomplete: signup ? 'new-password' : 'current-password', maxLength: 72, placeholder: signup ? '4자 이상' : '' });
+    var nick = signup ? field('닉네임', { name: 'nickname', autocomplete: 'nickname', maxLength: 10, placeholder: '랭킹에 표시, 2~10자' }) : null;
+    var msg = el('p', { class: 'ndr-msg', role: 'alert' });
+    var go = el('button', { type: 'submit', class: 'ndr-btn ndr-main', textContent: signup ? '만들기' : '로그인' });
+    var form = el('form', { class: 'ndr-form', noValidate: true },
+      signup ? el('p', { class: 'ndr-lead', textContent: '인증 없이 바로 만들기. 이메일, 전화번호 필요 없음' }) : null,
+      id.row, pw.row, nick && nick.row,
+      signup ? el('p', { class: 'ndr-note', textContent: '비밀번호 찾기 없음. 다른 사이트 비밀번호 사용 금지' }) : null,
+      msg, go,
+      btn(signup ? '이미 아이디 있음' : '아이디 만들기 (인증 없음)', function () { auth(!signup); }, 'ndr-text'));
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var i = id.input.value.trim().toLowerCase(), p = pw.input.value, n = nick && nick.input.value.trim();
+      var bad = signup && (!/^[a-z0-9_]{4,20}$/.test(i) ? 'bad_id' : p.length < 4 ? 'bad_pw' : !/^[가-힣A-Za-z0-9_]{2,10}$/.test(n) ? 'bad_nick' : '');
+      if (bad) { msg.textContent = ERR[bad]; return; }
+      go.disabled = true; msg.textContent = '';
+      rpc(signup ? 'game_signup' : 'game_login', signup ? { p_id: i, p_pw: p, p_nick: n } : { p_id: i, p_pw: p }).then(function (d) {
+        go.disabled = false;
+        if (!d.token) { msg.textContent = ERR[d.error] || ERR.net; return; }
+        setWho({ token: d.token, nickname: d.nickname });
+        if (pending) { dlg.close(); pending(); } else mine();
+      });
+    });
+    body.append(form);
+    id.input.focus();
+  }
+
+  function mine() {
+    if (!who) return auth(false);
+    var v = open(who.nickname + ' 기록');
+    body.append(el('p', { class: 'ndr-empty', textContent: '불러오는 중' }));
+    rpc('game_me', { p_token: who.token }).then(function (d) {
+      if (v !== view) return;
+      if (d.error === 'no_session') return auth(false);
+      body.replaceChildren();
+      if (d.error) body.append(el('p', { class: 'ndr-empty', textContent: ERR.net }));
+      else if (!d.records.length) body.append(el('p', { class: 'ndr-empty', textContent: '아직 기록 없음' }));
+      else Object.keys(GAMES).forEach(function (g) {
+        var rows = d.records.filter(function (r) { return r.game === g; });
+        if (!rows.length) return;
+        body.append(el('h3', { textContent: GAMES[g].name }), el('ul', { class: 'ndr-list' }, ...rows.map(function (r) {
+          return el('li', {}, el('span', { class: 'ndr-name', textContent: GAMES[g].stages[r.stage] }),
+            el('span', { class: 'ndr-rec', textContent: GAMES[g].show(r.a, r.b) }), el('b', { textContent: r.rank + '위' }));
+        })));
+      });
+      body.append(el('div', { class: 'ndr-foot' },
+        btn('로그아웃', function () { rpc('game_logout', { p_token: who.token }); setWho(null); dlg.close(); }),
+        btn('아이디 삭제', remove, 'ndr-text')));
+    });
+  }
+
+  function remove() {
+    open('아이디 삭제');
+    var msg = el('p', { class: 'ndr-msg', role: 'alert' });
+    body.append(el('p', { textContent: '아이디, 닉네임, 모든 기록 삭제. 되돌릴 수 없음' }), msg,
+      el('div', { class: 'ndr-foot' }, btn('삭제', function () {
+        rpc('game_delete', { p_token: who && who.token }).then(function (d) {
+          if (d.ok) { setWho(null); dlg.close(); } else msg.textContent = ERR[d.error] || ERR.net;
+        });
+      }, 'ndr-danger'), btn('취소', mine)));
+  }
+
+  function ranking(game, stage) {
+    game = game || HERE || Object.keys(GAMES)[0];
+    stage = stage == null ? (game === HERE ? last : 0) : stage;
+    var v = open('랭킹');
+    var gs = el('select', { class: 'ndr-input', 'aria-label': '게임' }, ...Object.keys(GAMES).map(function (g) { return el('option', { value: g, textContent: GAMES[g].name }); }));
+    var ss = el('select', { class: 'ndr-input', 'aria-label': '단계' }, ...GAMES[game].stages.map(function (s, i) { return el('option', { value: i, textContent: s }); }));
+    gs.value = game; ss.value = stage;
+    gs.addEventListener('change', function () { ranking(gs.value, 0); });
+    ss.addEventListener('change', function () { ranking(game, +ss.value); });
+    var out = el('div', { 'aria-live': 'polite' }, el('p', { class: 'ndr-empty', textContent: '불러오는 중' }));
+    body.append(el('div', { class: 'ndr-pick' }, gs, ss), out);
+    rpc('game_ranking', { p_game: game, p_stage: stage, p_token: who ? who.token : null }).then(function (d) {
+      if (v !== view) return;
+      if (d.error) return out.replaceChildren(el('p', { class: 'ndr-empty', textContent: ERR.net }));
+      var row = function (r) {
+        return el('li', { class: r.me ? 'ndr-me' : '' }, el('b', { textContent: r.rank }), el('span', { class: 'ndr-name', textContent: r.nickname }),
+          el('span', { class: 'ndr-rec', textContent: GAMES[game].show(r.a, r.b) }));
+      };
+      out.replaceChildren(d.top.length ? el('ol', { class: 'ndr-list ndr-rank' }, ...d.top.map(row)) : el('p', { class: 'ndr-empty', textContent: '아직 기록 없음. 첫 1위 도전' }));
+      if (d.me && d.me.rank > d.top.length) out.append(el('ol', { class: 'ndr-list ndr-rank' }, row({ rank: d.me.rank, nickname: who.nickname, a: d.me.a, b: d.me.b, me: true })));
+      if (!who) out.append(el('div', { class: 'ndr-foot' }, btn('아이디 만들고 기록 남기기', function () { auth(true); }, 'ndr-main')));
+    });
+  }
+
+  // 상단 버튼
+  var userBtn = null;
+  function paint() { if (userBtn) userBtn.textContent = who ? who.nickname : '로그인'; }
+  function mount() {
+    var bar = document.querySelector('[data-rank-menu]');
+    if (!bar) return;
+    userBtn = btn('', function () { pending = null; if (who) mine(); else auth(false); }, 'ndr-menu');
+    bar.append(btn('랭킹', function () { ranking(); }, 'ndr-menu'), userBtn);
+    paint();
+  }
+
+  // 목록에 인기 표시(많이 한 순서로 온다)
+  function popular() {
+    var cards = document.querySelectorAll('.game a');
+    if (!cards.length) return;
+    rpc('game_popular', {}).then(function (list) {
+      if (!Array.isArray(list)) return;
+      list.reverse().forEach(function (g) {
+        cards.forEach(function (a) {
+          if (a.getAttribute('href') !== '/games/' + g + '.html') return;
+          a.append(el('strong', { class: 'ndr-hot', textContent: '인기' }));
+          a.closest('ul').prepend(a.parentNode);   // 인기 게임을 맨 앞으로
+        });
+      });
+    });
+  }
+
+  var played = false;
+  window.NDRank = {
+    stage: function (s) { last = s; },
+    // 플레이 횟수. 로그인과 관계없이 페이지를 연 뒤 처음 시작할 때 한 번만 센다.
+    play: function () {
+      if (played || !HERE) return;
+      played = true;
+      rpc('game_play', { p_game: HERE });
+    },
+    // 결과 화면에 저장 결과를 붙인다. rec = {stage, a, b}. note 가 있으면 저장하지 않고 이유만 보인다
+    result: function (box, rec, note) {
+      if (!box || !HERE) return;
+      last = rec.stage;
+      var line = el('div', { class: 'ndr-result', role: 'status' });
+      var old = box.querySelector('.ndr-result');
+      if (old) old.remove();
+      box.append(line);
+      var rankBtn = function () { return btn('랭킹 보기', function () { ranking(HERE, rec.stage); }); };
+      if (note) return line.replaceChildren(el('span', { textContent: note }), rankBtn());
+      function save() {
+        pending = null;
+        if (!who) {
+          line.replaceChildren(btn('기록 남기기', function () { pending = save; auth(true); }, 'ndr-main'), rankBtn());
+          return;
+        }
+        line.replaceChildren(el('span', { textContent: '기록 저장 중' }));
+        rpc('game_submit', { p_token: who.token, p_game: HERE, p_stage: rec.stage, p_a: rec.a, p_b: rec.b || 0 }).then(function (d) {
+          if (d.error === 'no_session') return save();
+          if (d.error) return line.replaceChildren(el('span', { textContent: ERR[d.error] || ERR.net }), d.error === 'net' ? btn('다시 저장', save) : '');
+          line.replaceChildren(el('span', { textContent: (d.is_best ? '최고 기록 저장' : '내 최고 ' + GAMES[HERE].show(d.a, d.b)) + ' · ' + d.rank + '위' }), rankBtn());
+        });
+      }
+      save();
+    }
+  };
+  mount();
+  popular();
+})();

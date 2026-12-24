@@ -1,0 +1,52 @@
+/* games/rank.css: 로그인, 내 기록, 랭킹. 게임마다 다른 스타일에 섞이지 않게 .ndr 로 시작한다. */
+.ndr,.ndr *{box-sizing:border-box}
+.ndr{color-scheme:light;width:min(480px,calc(100vw - 24px));max-width:none;max-height:min(720px,calc(100dvh - 24px));margin:auto;padding:0;border:0;border-radius:6px;
+  background:#fff;color:#122B25;font:400 16px/1.55 "Plex KR","IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:auto;text-align:start}
+.ndr::backdrop{background:rgba(6,40,32,.62)}
+.ndr-in{padding:20px 22px 24px}
+.ndr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ndr h2,.ndr h3{font-family:inherit;font-weight:700;line-height:1.3;margin:0;color:inherit}
+.ndr h2{font-size:22px;overflow-wrap:anywhere}
+.ndr h3{font-size:16px;margin:18px 0 4px}
+.ndr p{margin:0}
+.ndr-form{display:grid;gap:14px}
+.ndr-field{display:grid;gap:4px;font-weight:700}
+.ndr .ndr-input{width:100%;min-width:0;height:46px;padding:0 12px;border:1px solid #7E9A90;border-radius:4px;background:#fff;color:#122B25;font-family:inherit;font-size:16px;line-height:1.2}
+.ndr .ndr-input::placeholder{color:#5B756C;opacity:1}
+.ndr .ndr-lead{background:#F3C64B;padding:10px 14px;border-radius:4px;font-weight:700}
+.ndr-note{font-size:14px;color:#3F5F56}
+.ndr-msg{color:#A92A1D;font-weight:700}
+.ndr-msg:empty{display:none}
+.ndr-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ndr-list{list-style:none;margin:0;padding:0}
+.ndr-list li{display:flex;align-items:baseline;gap:12px;padding:9px 8px;border-top:1px solid #D3DEDA}
+.ndr-list li:first-child{border-top:0}
+.ndr-list b{white-space:nowrap}
+.ndr-rank b{min-width:2ch;text-align:right;color:#1F5B4C}
+.ndr-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.ndr-rec{font-variant-numeric:tabular-nums;text-align:right}
+.ndr-list .ndr-me{background:#FBEDC4;font-weight:700}
+.ndr-empty{padding:28px 0;text-align:center;color:#3F5F56}
+.ndr-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+
+button.ndr-btn.ndr-btn{width:auto;min-height:44px;margin:0;padding:0 16px;border:1px solid #1F5B4C;border-radius:6px;background:#fff;color:#1F5B4C;
+  font:700 15px/1.2 "Plex KR","IBM Plex Sans KR","Noto Sans KR",sans-serif;cursor:pointer;box-shadow:none}
+button.ndr-btn.ndr-btn:hover{background:#E3EBE7}
+button.ndr-btn.ndr-main{background:#1F5B4C;color:#fff}
+button.ndr-btn.ndr-main:hover{background:#143F35}
+button.ndr-btn.ndr-danger{background:#A92A1D;border-color:#A92A1D;color:#fff}
+button.ndr-btn.ndr-text{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+button.ndr-btn.ndr-btn:disabled{opacity:.55;cursor:default}
+button.ndr-btn.ndr-btn:focus-visible,.ndr .ndr-input:focus-visible{outline:3px solid #F3C64B;outline-offset:2px}
+
+[data-rank-menu]{display:flex;align-items:center;gap:4px}
+button.ndr-btn.ndr-menu{border-color:transparent;background:none;color:inherit;padding:0 10px;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.ndr-btn.ndr-menu:hover{background:none;text-decoration:underline;text-underline-offset:4px}
+
+header [data-rank-menu]{gap:clamp(2px,1vw,14px)}
+header button.ndr-btn.ndr-menu{font-size:1.1rem}
+
+.ndr-result{flex:1 1 100%;grid-column:1/-1;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-weight:700}
+@media(max-width:420px){.ndr-pick{grid-template-columns:1fr}.kbg-bar .kbg-home span{display:none}}
+.game a{position:relative}
+.ndr-hot{position:absolute;top:0;right:0;padding:0 20px;border-radius:6px 6px 0 0;background:#D2382B;color:#fff;font-size:1.15rem;font-weight:700;line-height:38px}
