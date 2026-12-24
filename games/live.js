@@ -28,7 +28,7 @@
   }
   function list(b) {
     var d = board(b.stage), rows = d.top.map(function (r, i) { return { rank: i + 1, name: r.nickname, a: r.a, me: r.me }; });
-    if (d.me && d.me.rank > rows.length) rows.push({ rank: d.me.rank, name: R.who() ? R.who().nickname : 'noname', a: d.me.a, me: true });
+    if (d.me && d.me.rank > rows.length) rows.push({ rank: d.me.rank, name: R.who() ? R.who().nickname : '', a: d.me.a, me: true });
     return [el('h4', { textContent: en() ? b.en : b.ko }), el('ol', {}, ...(rows.length ? rows.map(function (r) {
       return el('li', { class: r.me ? 'me' : '' }, el('b', { textContent: r.rank }), el('span', { class: 'name', textContent: r.name }), el('span', { textContent: show(b.stage, r.a) }));
     }) : [el('li', {}, el('b'), el('span', { textContent: en() ? 'No record yet' : '첫 1위 도전' }))]))];
@@ -43,13 +43,13 @@
       paint(); box.querySelector('button').focus({ preventScroll: true });
     } }, ...(open ? [en() ? 'Close ranking' : '랭킹 접기'] : BOARDS.map(summary)));
     var full = open ? el('div', { class: 'full' }, ...[].concat.apply([], BOARDS.map(list)),
-      R.who() ? null : el('p', { textContent: en() ? 'Log in to use your nickname' : '로그인하면 내 닉네임으로 등록' })) : null;
+      R.who() ? null : el('p', { textContent: en() ? 'Log in to enter the ranking' : '로그인하면 랭킹 등록' })) : null;
     box.replaceChildren(...[full, button].filter(Boolean));
   }
   function refresh() {
     if (busy) return;
     busy = true; at = Date.now();
-    R.rpc('game_live', { p_game: 'snow-lord', p_stages: [1, 2], p_token: R.token() }).then(function (d) {
+    R.rpc('game_live', { p_game: 'snow-lord', p_stages: [1, 2], p_token: R.who() ? R.who().token : null }).then(function (d) {
       busy = false;
       if (Array.isArray(d)) data = d;
       paint();

@@ -119,13 +119,13 @@
   }
   var sending = false, retryAt = 0;
   function submit(V, skipGift) {
-    var name = me(), sent = meta().lordSent || {};
-    if (!(name || R.canGuest()) || sending || Date.now() < retryAt) return;
+    var w = R.who(), name = me(), sent = meta().lordSent || {};
+    if (!w || sending || Date.now() < retryAt) return;
     var todo = records(V).filter(function (r) { return sent[r[0]] !== r[1] && !(skipGift && r[0] === 2); });
     if (!todo.length) return;
     sending = true;
     Promise.all(todo.map(function (r) {
-      return R.submit('snow-lord', { stage: r[0], a: r[1], b: r[2] }).then(function (x) {
+      return R.rpc('game_submit', { p_token: w.token, p_game: 'snow-lord', p_stage: r[0], p_a: r[1], p_b: r[2] }).then(function (x) {
         if (x.error && x.error !== 'bad_record') { retryAt = Date.now() + EVERY; return; }
         if (me() !== name) return;
         var s = Object.assign({}, meta().lordSent); s[r[0]] = r[1]; patch({ lordSent: s });
@@ -186,9 +186,9 @@
             made = x; R.setNicks(x.nicks);
             return R.rpc('game_save', { p_token: x.token, p_slot: o.slot, p_data: l.raw, p_tag: newTag(), p_base: null }).then(function (r) {
               if (!r.ok) return err(T('저장 실패. 다시 누르면 이어서 저장', 'Save failed. Press again to retry'));
-              return R.claim(x.token, o.slot).then(function () { return Promise.all(o.records(l).map(function (q) {
+              return Promise.all(o.records(l).map(function (q) {
                 return R.rpc('game_submit', { p_token: x.token, p_game: o.slot, p_stage: q[0], p_a: q[1], p_b: q[2] });
-              })); }).then(function () {
+              })).then(function () {
                 R.rpc('game_logout', { p_token: x.token });
                 ui.dialog().removeEventListener('close', stop); ui.dialog().close(); o.take(d); resolve();
               });
@@ -260,13 +260,13 @@
   // e 가 없으면 랭킹을 비우기(2026-12-24) 전에 번 것이라 보내지 않는다. bunSent1 은 그 뒤로 보낸 기록
   function bunRecords(l) { return !l.d.e ? [] : [[0, l.d.total, bunStage(l.d)], [1, l.d.combo, bunStage(l.d)]].filter(function (r) { return r[1] > 0; }); }
   function bunSubmit(l) {
-    var name = me(), sent = meta().bunSent1 || {};
-    if (!name && !R.canGuest()) return;
+    var w = R.who(), sent = meta().bunSent1 || {};
+    if (!w) return;
     bunRecords(l).forEach(function (r) {
       if (sent[r[0]] >= r[1]) return;
-      R.submit('bungeo', { stage: r[0], a: r[1], b: r[2] }).then(function (x) {
+      R.rpc('game_submit', { p_token: w.token, p_game: 'bungeo', p_stage: r[0], p_a: r[1], p_b: r[2] }).then(function (x) {
         var s = Object.assign({}, meta().bunSent1), n = {};
-        if (x.error || me() !== name) return;
+        if (x.error || me() !== w.nickname) return;
         n[r[0]] = Math.max(r[1], s[r[0]] || 0); patch({ bunSent1: Object.assign(s, n) });
       });
     });
@@ -334,14 +334,14 @@
     ready: function (g) { game = g; status(); return R.entry().then(function () { return R.who() ? syncAll().catch(function () {}) : null; }); },
     readyBungeo: function (g) { bun = g; return R.entry().then(function () { return R.who() ? syncAll().catch(function () {}) : null; }); },
     // 붕어빵 게임에서 하루가 끝나거나 멈췄을 때
-    bungeo: function () { if (bunReady) bunUp(); else if (R.canGuest() && bunLocal()) bunSubmit(bunLocal()); },
+    bungeo: function () { if (bunReady) bunUp(); },
     note: function () { status(); },
     syncing: function () { return syncing; },
     // 게임이 브라우저에 저장할 때마다(2초) 부른다. 레벨이 오르면 바로 올리고, 기부는 멈춘 뒤에 랭킹에 보낸다.
     saved: function (V) {
       var lv = rankOf({ V: V }).a, g = giftOf(V);
       if (ready && lv > level && level) upload();
-      if (ready || R.canGuest()) submit(V, g !== gift);
+      if (ready) submit(V, g !== gift);
       level = lv; gift = g;
     },
     // 게임 화면을 떠나기 전에 남은 진행을 계정에 올린다
