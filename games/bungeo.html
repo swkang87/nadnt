@@ -218,7 +218,7 @@ const BREAK=3, FIX=8;                // 깡패가 부수는 틀 수 / 고쳐질 
 const DUST=5;                        // 거지의 재채기에 먼지가 앉는 틀 수(한 번 눌러 닦는다)
 const AGAIN=.35;                     // 뚱띵이 다 받고 더 달라고 할 확률
 const WHIM=[4,7];                    // 변덕쟁이 청년이 주문을 바꾸는 간격(초)
-const target=d=>[8000+1500*nth(d),9500+3000*nth(d),40000+2000*nth(d)][mode(d)]; // 단계 목표 수익(재료비를 뺀 금액)
+const target=d=>[8000+1500*nth(d),9500+3000*nth(d),44000+2200*nth(d)][mode(d)]; // 단계 목표 수익(재료비를 뺀 금액)
 const fund=d=>{let n=0;while(--d>0)n+=target(d);return n}; // 중간 단계부터 시작할 때 가진 돈: 앞 단계 목표만큼 번 것으로 친다
 const every=d=>Math.max(2.6,5-.3*pace(d)); // 손님 간격(초)
 const maxOrder=d=>Math.min(9,Math.max(3,pace(d))); // 3단계까지 3개, 4단계 4개, … 9단계부터 9개
