@@ -49,6 +49,25 @@ body #menu.ov{padding-top:52px;justify-content:flex-start}body #menu #lobby{marg
 #live.open{width:min(236px,70vw)}
 #live .new{animation:liveNew 1.6s}@keyframes liveNew{0%,60%{background:#ac214a}}
 @media(max-height:520px) and (min-width:790px){#live{left:114px;bottom:14px}}
+/* 휴대폰: 엄지로 끄는 아래쪽을 비운다. 버튼은 왼쪽 위 메뉴로 모으고 최대 출력만 따로 둔다. 랭킹 줄은 손가락이 지나간다 */
+#side{position:absolute;z-index:6;left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 168px);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+#side [hidden],#side[hidden]{display:none!important}
+@media(min-height:536px){#hud:has(#gateBar:not([hidden])) #side{top:calc(max(10px,env(safe-area-inset-top)) + 200px)}}
+#more{pointer-events:auto;position:relative;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:#17324fe0;color:#fff;border:2px solid #fff}
+#more em{position:absolute;right:-8px;top:-9px;min-width:22px;height:22px;padding:0 4px;border:2px solid #fff;border-radius:12px;background:var(--red);font:14px/18px Jua,sans-serif;text-align:center}
+html.touch #side #max{position:static;width:60px;height:60px;font-size:16px}
+html.touch #pad:not(.open)>:not(#quickEvents),html.touch #pad:not(.open) #spinBtn,html.touch #pad:not(.open) #raidBtn:not(.danger){display:none}
+html.touch #pad.open{position:absolute;left:62px;top:0;width:min(276px,calc(100vw - 82px));display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;border-radius:18px;background:#112d48f2;border:2px solid #d9eeffbb;pointer-events:auto}
+html.touch #pad.open #quickEvents{display:contents}
+html.touch #pad #quickEvents{position:static;transform:none}
+html.touch #pad button{position:relative;inset:auto;width:100%;height:auto;min-width:60px;min-height:58px;padding:5px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid #fff;border-radius:14px;box-shadow:none;font-size:14px;line-height:1.15;text-align:center;color:#fff;background:#28557f;pointer-events:auto}
+html.touch #pad #lord{background:var(--gold);color:var(--ink)}
+html.touch #pad button.danger{background:#b3303c}html.touch #pad #giftRoute[aria-pressed=true]{background:#ac214a}
+html.touch #pad svg{width:24px;height:24px;margin:0}
+html.touch #live:not(.open){left:0;right:0;bottom:env(safe-area-inset-bottom);width:auto}
+html.touch #live:not(.open) button{pointer-events:none;display:flex;justify-content:center;gap:12px;border-radius:0;padding:2px 8px;font-size:12px;background:#17324f9c}
+html.touch #live:not(.open) .top{display:flex;min-width:0;gap:4px}html.touch #live .top>*{white-space:nowrap}
+html.touch #live.open{left:74px;bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 168px)}
 #lobby .cloud{text-align:center;font-size:14px;margin:10px 0 0;word-break:keep-all}
 </style>
 <canvas id="gl" aria-label="게임 화면"></canvas><canvas id="fc" aria-label="낚시 화면" hidden></canvas>
@@ -228,6 +247,7 @@ h1{font-size:clamp(46px,13.500vw,62px);line-height:1.05;margin:0 0 auto;padding-
 <div id="coldAlert" role="alert" hidden></div>
 <div id="visitor" hidden role="status"><span id="visitWords"></span></div>
 <div id="live" hidden></div>
+<div id="side" hidden><button id="more" aria-expanded="false" aria-controls="pad"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><em hidden></em></button><div id="pad"><button id="rankBtn"></button></div></div>
 <button id="giftRoute" hidden aria-pressed="false"><span>♥</span><b></b></button>
 <div id="complaint" hidden></div>
 <div id="trapNote" role="status" hidden></div>
@@ -3369,7 +3389,7 @@ function hud(){updateMorale();$('hud').classList.toggle('rain',mode==='camp'&&!!
   $('cap').hidden=mode!=='castle';if(C&&mode==='castle'){$('cap').children[0].style.transform=`scaleX(${C.a/100})`;$('cap').children[1].style.transform=`scaleX(${C.b/100})`;$('cap').lastChild.textContent=msg(369,Math.floor(C.a),clock(Math.max(0,C.t)),C.sv,Math.floor(C.b))}
   $('vista').hidden=mode!=='camp';$('fortMap').hidden=mode!=='castle';if(mode==='castle')siegeMap();$('ral').hidden=mode!=='castle';if(C){$('ral').disabled=C.rcd>0;$('ral').textContent=C.rcd>0?Math.ceil(C.rcd):msg(370)}
   eventHud();
-  $('lord').hidden=mode!=='camp'||V.fur<LV.hero&&!V.gear.some(l=>l);$('lord').lastChild.hidden=!canGear()&&!canStar()}
+  $('lord').hidden=mode!=='camp'||V.fur<LV.hero&&!V.gear.some(l=>l);$('lord').lastChild.hidden=!canGear()&&!canStar();sideHud()}
 
 /* ===== 영주 창 ===== */
 let tab=0;const HI=['M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v8M8 12h8','M5 19L17 7M14 4l6 6 1-7zM8 13l3 3','M6 3c8 2 13 9 13 18M6 3l13 18M4 20L16 8M16 8h-4M16 8v4'],IC=['M14 4l6 6-3 3-6-6zM11 7L4 20M8 13l3 2','M8 4L4 8v12h16V8l-4-4-4 3zM12 7v13','M8 3v11l-4 4v3h14v-4l-5-3V3z'],GI='M7 4h10l4 6-9 11L3 10zM3 10h18M9 10l3 11 3-11',PI={hyena:'M4 5l3 4h10l3-4v8l-8 8-8-8zM12 3v5M9 13h.1M15 13h.1',wolf:'M4 4l4 4h8l4-4v8l-8 9-8-9zM9 12h.1M15 12h.1',ox:'M3 5c0 5 4 5 4 5h10s4 0 4-5M7 10v6l5 5 5-5v-6M10 14h.1M14 14h.1',mam:'M6 9a6 6 0 0 1 12 0v4M6 9v5c0 3-2 4-3 4M12 12v7c0 2 3 2 3 0M9 10h.1M15 10h.1M18 13c0 3 2 4 3 4'};
@@ -3609,11 +3629,39 @@ addEventListener('pagehide',save);addEventListener('keydown',e=>{
   if(!$('storage').hidden)$('closeSave').click();else if(!paused)openStorage()
 });
 const sU=()=>$('snd').textContent=mute?msg(413):msg(414);sU();$('snd').onclick=()=>{mute=!mute;st.set('mute',mute);sU();audio()};
-let jid=null,jx,jy;const joy=$('joy');function joyEnd(){jid=null;joy.hidden=true;inp.x=inp.z=0}
-$('gl').addEventListener('pointerdown',e=>{if(mode==='menu'||paused||jid!==null)return;jid=e.pointerId;try{$('gl').setPointerCapture(jid)}catch(x){}jx=e.clientX;jy=e.clientY;joy.hidden=false;joy.style.left=jx+'px';joy.style.top=jy+'px';joy.firstChild.style.transform=''});
+/* 휴대폰 메뉴: 흩어진 버튼을 한곳에 모은다. 하는 일은 그대로다 */
+const touch=matchMedia('(pointer:coarse)').matches;
+function menuOpen(on){$('pad').classList.toggle('open',on);$('more').setAttribute('aria-expanded',on)}
+if(touch){
+  document.documentElement.classList.add('touch');
+  $('side').insertBefore($('max'),$('pad'));
+  $('pad').append($('quickEvents'),$('lord'),$('vista'),$('giftRoute'));
+  $('more').onclick=()=>menuOpen(!$('pad').classList.contains('open'));
+  $('rankBtn').onclick=()=>window.NDLive?.toggle();
+  // 고르거나 메뉴 밖을 누르면 접는다
+  $('pad').addEventListener('click',()=>menuOpen(false));
+  addEventListener('pointerdown',e=>{if(!e.target.closest?.('#side'))menuOpen(false)});
+}
+function sideHud(){
+  if(!touch)return;
+  $('side').hidden=mode!=='camp'||!!J;
+  const raid=$('raidBtn').querySelector('em'),count=!S.raid&&!raid.hidden?raid.textContent:'',e=$('more').querySelector('em');
+  const text=count||(!$('lord').hidden&&!$('lord').lastChild.hidden||S.tickets>0?'!':'');
+  e.hidden=!text;if(e.textContent!==text)e.textContent=text;
+  $('more').setAttribute('aria-label',EN?'Menu':'메뉴');$('rankBtn').textContent=EN?'Ranking':'랭킹'
+}
+let jid=null,jx,jy;const joy=$('joy');
+function joyStart(id,x,y){jid=id;jx=x;jy=y;joy.hidden=false;joy.style.left=x+'px';joy.style.top=y+'px';joy.firstChild.style.transform=''}
+// 버튼 위에서 끌기 시작해도 이동한다. 10px 넘게 끌면 그 버튼은 눌리지 않는다
+let press=null,dragged=false;
+$('hud').addEventListener('pointerdown',e=>{dragged=false;press=e.pointerType!=='mouse'&&jid===null&&!paused&&e.target.closest('button')?{id:e.pointerId,x:e.clientX,y:e.clientY}:null});
+$('hud').addEventListener('click',e=>{if(dragged){dragged=false;e.stopPropagation();e.preventDefault()}},true);
+addEventListener('pointermove',e=>{if(!press||e.pointerId!==press.id||hyp(e.clientX-press.x,e.clientY-press.y)<10)return;if(jid===null&&!paused&&mode!=='menu'){dragged=true;joyStart(press.id,press.x,press.y)}press=null});
+function joyEnd(){jid=null;joy.hidden=true;inp.x=inp.z=0}
+$('gl').addEventListener('pointerdown',e=>{if(mode==='menu'||paused||jid!==null)return;joyStart(e.pointerId,e.clientX,e.clientY);try{$('gl').setPointerCapture(jid)}catch(x){}});
 addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;let dx=e.clientX-jx,dy=e.clientY-jy,d=hyp(dx,dy);if(d>56){jx+=dx*(1-56/d);jy+=dy*(1-56/d);joy.style.left=jx+'px';joy.style.top=jy+'px';dx*=56/d;dy*=56/d;d=56}joy.firstChild.style.transform=`translate(${dx}px,${dy}px)`;const m=d<6?0:Math.min(1,d/34)/d;inp.x=dx*m;inp.z=dy*m});
 $('fc').addEventListener('pointerdown',()=>{if(F&&!paused)F.hold=true});
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(F)F.hold=false;if(e.pointerId===jid)joyEnd()});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(press&&e.pointerId===press.id)press=null;if(F)F.hold=false;if(e.pointerId===jid)joyEnd()});
 const keys=new Set(),KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
 function key(e,on){if(mode==='menu'||paused){keys.clear();return;}if(e.code==='Space'&&!paused){e.preventDefault();if(F)F.hold=on;else if(on&&!e.repeat)mode==='camp'?setBoost(!S.boost):rally();return}const k=KM[e.code];if(!k)return;e.preventDefault();on?keys.add(k):keys.delete(k);if(paused)return;const x=keys.has('r')-keys.has('l'),z=keys.has('d')-keys.has('u'),d=hyp(x,z)||1;inp.x=x/d;inp.z=z/d}
 addEventListener('keydown',e=>key(e,true));addEventListener('keyup',e=>key(e,false));addEventListener('blur',()=>{keys.clear();if(F)F.hold=false;joyEnd()});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();joyEnd();if(F)F.hold=false;save()}});

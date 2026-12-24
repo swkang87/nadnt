@@ -59,6 +59,6 @@
     if (document.hidden || box.hidden || !box.offsetParent) return;
     if (Date.now() - at >= EVERY) refresh(); else paint();
   }, 1000);
-  window.NDLive = { refresh: refresh };
+  window.NDLive = { refresh: refresh, toggle: function () { open = !open; paint(); } };
   paint();
 })();
