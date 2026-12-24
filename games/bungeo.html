@@ -528,9 +528,9 @@ const guideRow=(w,k)=>`<div class="gu">${person(k)}<div><strong>${w.n} <em>${nam
 const guide=()=>`<details><summary>손님 안내 (${WHO.length}명)</summary>${WHO.map((w,k)=>[w,k]).sort((a,b)=>debut[a[1]]-debut[b[1]]).map(a=>guideRow(...a)).join('')}</details>`;
 const RULE=['아홉 틀이 모두 같은 속도로 익고, 황금은 1초 동안 빛나요.','가운데 틀은 빨리, 네 귀퉁이는 늦게 익어요. 황금은 0.7초 동안만 빛나요.','황금이 0.5초만 빛나요. 모든 손님이 1단계부터 몰려와요.'];
 const label=()=>name()+(sv.mid?' 이어서 하기':' 시작');
-// 깬 단계 가운데 하나를 골라 거기서부터 새로 시작한다
+// 깬 단계와 그 바로 다음 단계 가운데 하나를 골라 거기서부터 새로 시작한다
 const playing=()=>!!(sv.mid||sv.total||sv.day>1&&!sv.from);
-const picker=open=>sv.clear?`<details class="pk"${open?' open':''}><summary>깬 단계에서 시작하기</summary>${MODES.map((m,k)=>`<p>${m}</p><div>${Array.from({length:10},(_,i)=>{const d=k*10+i+1;return `<button data-d="${d}" aria-label="${name(d)}" ${d>sv.clear?'disabled':''}>${i+1}</button>`}).join('')}</div>`).join('')}<p id="pm" role="status"></p></details>`:'';
+const picker=open=>sv.clear?`<details class="pk"${open?' open':''}><summary>단계 골라서 시작하기</summary>${MODES.map((m,k)=>`<p>${m}</p><div>${Array.from({length:10},(_,i)=>{const d=k*10+i+1;return `<button data-d="${d}" aria-label="${name(d)}" ${d>sv.clear+1?'disabled':''}>${i+1}</button>`}).join('')}</div>`).join('')}<p id="pm" role="status"></p></details>`:'';
 const picks=()=>$('card').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;
  if(playing()&&!b.classList.contains('on')){$('card').querySelector('.pk .on')?.classList.remove('on');b.classList.add('on');$('pm').textContent=`지금 하던 장사를 끝내고 ${name(d)}부터 시작할까요? 한 번 더 누르면 시작해요.`;return}
  quit(d)});
