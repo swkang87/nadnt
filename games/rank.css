@@ -43,8 +43,8 @@ button.ndr-btn.ndr-btn:focus-visible,.ndr .ndr-input:focus-visible{outline:3px s
 button.ndr-btn.ndr-menu{border-color:transparent;background:none;color:inherit;padding:0 10px;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button.ndr-btn.ndr-menu:hover{background:none;text-decoration:underline;text-underline-offset:4px}
 
-header [data-rank-menu]{gap:clamp(2px,1vw,14px)}
-header button.ndr-btn.ndr-menu{font-size:1.1rem}
+.games-head [data-rank-menu]{gap:10px;margin-top:20px}
+.games-head button.ndr-btn.ndr-menu{border-color:#1F5B4C;background:#fff;color:#1F5B4C;padding:0 20px;font-size:1rem}
 
 .ndr-result{flex:1 1 100%;grid-column:1/-1;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-weight:700}
 @media(max-width:420px){.ndr-pick{grid-template-columns:1fr}.kbg-bar .kbg-home span{display:none}}

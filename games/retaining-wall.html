@@ -604,7 +604,7 @@ function showResult(ev) {
       ${!failed.length && si < STAGES.length - 1 ? '<button data-act="next">다음 단계</button>' : ''}
     </div>`;
   $('result').classList.add('show');
-  window.KBG&&KBG.end($('result').querySelector('[data-act="again"]').parentNode, { clear: !failed.length, text: failed.length ? STAGES[si].name + ' — ' + head : STAGES[si].name + ' 설계 통과 · 별 ' + stars + '개', rec: failed.length ? null : { stage: si, a: Math.round(c) }, recNote: warnMin ? '최소철근량 부족, 랭킹 제외' : '' });
+  window.KBG&&KBG.end($('result').querySelector('[data-act="again"]').parentNode, { clear: !failed.length, text: failed.length ? STAGES[si].name + ' — ' + head : STAGES[si].name + ' 설계 통과 · 별 ' + stars + '개', rec: failed.length ? null : { stage: si, a: Math.round(c / 10000) }, recNote: warnMin ? '최소철근량 부족, 랭킹 제외' : '' });
   $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
