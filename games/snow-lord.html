@@ -1494,7 +1494,7 @@ function refreshEvent(){
     const a=S.raid,locked=V.fur<7;
     const info=(EN?'Shields ':'방패 ')+V.army[0]+(EN?' · Lancers ':' · 창 ')+V.army[1]+(EN?' · Archers ':' · 궁 ')+V.army[2];
     const eta=locked?(EN?'Unlocks at furnace level 7':'용광로 7레벨에 개방'):!raidFree()?(EN?'Wait for the current event to end.':'진행 중인 마을 이벤트가 끝나면 출전할 수 있어요.'):(EN?'Next attack in about ':'자동 침공까지 약 ')+Math.ceil(S.raidIn)+(EN?'s':'초');
-    content(a?(EN?'Reinforcements':'지원병 훈련'):(EN?'Rival invasion':'타 영주 침공'),a?(EN?'All troops leave the northern barracks. Recruits march to your gate or the last gate under attack.':'모든 지원병은 북쪽 훈련소에서 출발합니다.\n현재 전장이나 적이 남은 성문까지 달려갑니다.'):(EN?'Defend both gates against two waves in 48 seconds. Tap North or South to join. Fallen troops are lost. Recruits leave the northern barracks.':'48초 안에 두 차례의 침공을 막으세요.\n북문과 남문을 눌러 전장을 오갈 수 있어요.\n쓰러진 병사는 즉시 전사합니다.\n지원병은 북쪽 훈련소에서 출발합니다.'),
+    content(a?(EN?'Reinforcements':'지원병 훈련'):(EN?'Rival invasion':'타 영주 침공'),a?(EN?'All troops leave the northern barracks. Recruits march to your gate or the last gate under attack.':'모든 지원병은 북쪽 훈련소에서 출발합니다.\n현재 전장이나 적이 남은 성문까지 달려갑니다.'):southOpen()?(EN?'Defend both gates against two waves in 48 seconds. Tap North or South to join. Fallen troops are lost. Recruits leave the northern barracks.':'48초 안에 두 차례의 침공을 막으세요.\n북문과 남문을 눌러 전장을 오갈 수 있어요.\n쓰러진 병사는 즉시 전사합니다.\n지원병은 북쪽 훈련소에서 출발합니다.'):(EN?'Defend the north gate against two waves in 48 seconds. The south gate is attacked from Fire Crystal 1. Fallen troops are lost.':'48초 안에 두 차례의 침공을 막으세요.\n남문 침공은 불의 수정 1단계부터 시작됩니다.\n쓰러진 병사는 즉시 전사합니다.\n지원병은 북쪽 훈련소에서 출발합니다.'),
     info+'\n'+(a?(EN?'Standing ':'전투 중 ')+a.blue.length+(EN?' · Rivals ':'명 · 적군 ')+a.red.length+(EN?'':'명'):eta),
     a?(EN?'Defeat costs 50% of resources.':'방어에 실패하면 보유 자원의 50%를 잃습니다.'):(EN?'Victory grants 6 shards. Defeat costs 50% of money, wood, meat, coal, iron, alloy and fire crystals, including shop supplies.':'승리 시 영웅 조각 6개 획득\n패배 시 돈·목재·생고기·석탄·철광석·합금·불의 수정의 50% 약탈 (판매대 포함)'),
     a?(EN?'Back to battle':'전투 복귀'):locked?(EN?'Locked':'개방 전'):(EN?'Join at the north gate':'북문으로 출전'),!a&&(locked||!raidFree()))
@@ -1519,6 +1519,20 @@ $('actGo').onclick=()=>{
   if(!S.raid){startRaid();joinDefence()}
   hud()
 };
+// Rival soldiers fight at half health and half damage. Their lord keeps full strength.
+const RIVAL_POWER=.5;
+const rivalHp=ty=>[18,15,12][ty]*(.9+V.fur*.014)*RIVAL_POWER;
+// The south gate is only attacked once the furnace reaches Fire Crystal 1.
+const southOpen=()=>V.fc>=1;
+function easeRaid(a){
+  // Battles saved under the older rules: soften the soldiers and call off the southern flank.
+  if(!a)return;
+  if(!a.eased){
+    for(const u of a.red)if(!u.lord){u.hp*=RIVAL_POWER;u.max*=RIVAL_POWER}
+    a.eased=1
+  }
+  if(!southOpen())a.red=a.red.filter(u=>u.lord||gateSide(u)<0)
+}
 function raidUnit(ty,x,z,hp,lord=false){
   return {ty,x,z,hp,max:hp,lord,ry:0,cd:rnd(.15,.65),ac:0,hit:0,axe:0,ph:rnd(0,6),walk:false}
 }
@@ -1533,6 +1547,7 @@ for(const [side,button] of gateControls)button.onclick=()=>{
 function gateHud(a){
   $('gateBar').hidden=!a;
   if(!a)return;
+  $('gateS').hidden=!southOpen();
   for(const [side,b] of gateControls){
     let allies=0,rivals=0,leader=false;
     for(const u of a.blue)if(gateSide(u)===side)allies++;
@@ -1574,19 +1589,19 @@ function raidWave(a){
   a.wave++;a.next=-1;gdT=0;
   for(let i=0;i<count;i++){
     const ty=(i+a.wave)%3,rank=Math.floor(i/7);
-    a.red.push(raidUnit(ty,(i%7-(Math.min(count-rank*7,7)-1)/2)*1.42,-21-rank*1.12,[18,15,12][ty]*(.9+V.fur*.014)))
+    a.red.push(raidUnit(ty,(i%7-(Math.min(count-rank*7,7)-1)/2)*1.42,-21-rank*1.12,rivalHp(ty)))
   }
   if(a.wave===2)a.red.push(raidUnit(0,0,-24,Math.round(1.18*(42+V.fur+Math.min(110,armyN()*1.1))),true));
   // Add a simultaneous flanking force without borrowing any northern soldiers.
-  const flank=Math.ceil(count/2);
+  const flank=southOpen()?Math.ceil(count/2):0;
   for(let i=0;i<flank;i++){
     const ty=(i+a.wave+1)%3,rank=Math.floor(i/7);
-    const u=raidUnit(ty,(i%7-(Math.min(flank-rank*7,7)-1)/2)*1.42,21+rank*1.12,[18,15,12][ty]*(.9+V.fur*.014));
+    const u=raidUnit(ty,(i%7-(Math.min(flank-rank*7,7)-1)/2)*1.42,21+rank*1.12,rivalHp(ty));
     u.ry=Math.PI;a.red.push(u)
   }
   for(const u of a.blue)u.post=gateSide(u);
   beep('horn',165,.8,'sawtooth',.05,83);
-  big(a.wave===1?(EN?'Both gates!':'양쪽 성문 침공!'):(EN?'Lord at North!':'북문에 적 영주!'))
+  big(a.wave===1?(southOpen()?(EN?'Both gates!':'양쪽 성문 침공!'):(EN?'North gate!':'북문 침공!')):(EN?'Lord at North!':'북문에 적 영주!'))
 }
 
 function joinDefence(side=-1){
@@ -1635,7 +1650,7 @@ function crossVillage(u,dt){
 
 function startRaid(){
   if(mode!=='camp'||S.raid||!raidFree()||V.fur<7)return;
-  const a=S.raid={watch:true,t:48,hp:100,blue:[],red:[],wave:0,next:-1,sent:[0,0,0],fallen:0,lost:[0,0,0],frozen:0};
+  const a=S.raid={watch:true,t:48,hp:100,blue:[],red:[],wave:0,next:-1,eased:1,sent:[0,0,0],fallen:0,lost:[0,0,0],frozen:0};
   for(const z of Z)if(z.k==='gate'){z.w=0;z.on=false}
   S.g.on=0;S.g.up=0;S.nt=0;gdT=0;musterVillage(a);raidWave(a);save()
 }
@@ -1670,11 +1685,11 @@ function raidFighter(a,u,enemy,dt){
     u.ac=.19;u.cd=u.lord?.85:u.ty===2?1:.68;
     if(u.ty===2&&flies.length<100)fly('arr',u.x,1,u.z,()=>[tx,1,tz],null,.21,1.35);
     if(target){
-      const power=u.lord?5.1:enemy?7.6:2.25*(1+V.hs[u.ty]*.1+V.fc*.07);
+      const power=u.lord?5.1:enemy?7.6*RIVAL_POWER:2.25*(1+V.hs[u.ty]*.1+V.fc*.07);
       raidHit(target,power*ADV(u.ty,target.ty));
       beep('clink',enemy?242:486,.06,'triangle',.07,121,.08)
     }else{
-      a.hp=Math.max(0,a.hp-(u.lord?9:12));
+      a.hp=Math.max(0,a.hp-(u.lord?9:12*RIVAL_POWER));
       S.shake=Math.max(S.shake,.105);burst(0,1.3,0,'fire',3);beep('raidBreach',110,.14,'square',.045,55,.18)
     }
   }
@@ -1728,7 +1743,7 @@ function stepRaid(dt){
 }
 function raidHint(o){
   const a=S.raid;
-  return o(a.watch?(EN?'Tap a gate to join':'성문을 눌러 참전하세요'):!a.red.length?(EN?'Both gates · Next wave soon':'양쪽 성문에 적 지원군이 옵니다!'):'',null)
+  return o(a.watch?(EN?'Tap a gate to join':'성문을 눌러 참전하세요'):!a.red.length?southOpen()?(EN?'Both gates · Next wave soon':'양쪽 성문에 적 지원군이 옵니다!'):(EN?'North gate · Next wave soon':'북문에 적 지원군이 옵니다!'):'',null)
 
 
 }
@@ -1955,7 +1970,8 @@ function weather(dt){
   {const q=Math.min(S.gnaw,((boss||J)?.2:.6)*(V.hon===0&&V.hs[0]?1-V.hs[0]*.12:1)*dt);S.gnaw-=q;S.temp-=q}
   if(S.boost){V.coal=Math.max(0,V.coal-6*dt);S.temp=Math.min(HEAT_MAX,S.temp+1.7*dt);if(Math.random()<dt*30)burst(0,4.6,0,V.fc?'zap':'fire',1);if(V.coal<=0){setBoost(false);news(msg(128))}else if(S.temp>=HEAT_MAX&&!S.bz)setBoost(false)}
   S.temp=Math.min(HEAT_MAX,S.temp);
-  if(!onStrike()){const u=S.temp<=-35?80:S.temp<=-30?60:S.temp<=-20?40:S.temp<=-10?20:0;if(u===80&&S.unrest<80)S.coldAlertUntil=S.t+1.4;S.unrest=u}
+  if(!canStrike()){const chill=S.temp<=-35;if(chill&&!S.chill){S.frozen=0;S.coldAlertUntil=S.t+1.4}S.chill=chill;S.unrest=0}
+  else if(!onStrike()){const u=S.temp<=-35?80:S.temp<=-30?60:S.temp<=-20?40:S.temp<=-10?20:0;if(u===80&&S.unrest<80)S.coldAlertUntil=S.t+1.4;S.unrest=u}
   if(S.temp<=-40){recordOutage();freezeSoldiers();S.temp=-5;S.out0=1;const l=V.cash*COLD.loss;V.cash-=l;big(msg(129));news(l>=1?msg(130)+num(l)+msg(131):msg(132));S.shake=.5;beep('off',220,.8,'triangle',.14,60)}
   const shut=S.temp<-20;if(shut&&!S.shut)news(msg(133));S.shut=shut;
   // 일꾼 식사: 판매대에서 하나씩 꺼내 먹는다
@@ -2530,7 +2546,7 @@ function guide(){const o=(t,x,z)=>({t,x,z}),tr=()=>near(trees,t=>t.hp>0)||{x:0,z
   if(mode==='castle')return o(siegeHint(),null);
   if(J){const e=J.joe||J.e.reduce((b,q)=>!b||hyp(q.x,q.z)<hyp(b.x,b.z)?q:b,null);
     return o(msg(298,J.w,Math.max(0,Math.ceil(J.t)),J.slam?msg(299):J.joe?msg(300)+Math.ceil(100*J.joe.hp/J.joe.max)+'%':msg(301)),e?e.x:0,e?e.z:0)}
-  if(S.raid)return raidHint(o);if(onStrike())return strikeHint(o,tr);if(S.raidIn<=10&&V.fur>=7&&raidFree())return o((EN?'Invasion in ':'적 영주 침공까지 ')+Math.ceil(S.raidIn)+(EN?'s · Both gates':'초 · 북문과 남문을 지키세요'),null);
+  if(S.raid)return raidHint(o);if(onStrike())return strikeHint(o,tr);if(S.raidIn<=10&&V.fur>=7&&raidFree())return o((EN?'Invasion in ':'적 영주 침공까지 ')+Math.ceil(S.raidIn)+(southOpen()?(EN?'s · Both gates':'초 · 북문과 남문을 지키세요'):(EN?'s · North gate':'초 · 북문을 지키세요')),null);
   if(giftRoute||nearGift())return giftHint(o);
   if(S.bzw>0&&S.temp>-10)return o(msg(302),null);
   if((S.bz>0||S.temp<=-10)&&V.fur>=LV.coal&&!S.boost&&V.coal>=1&&S.temp<HEAT_MAX)return o(msg(303,S.bz>0?msg(304)+Math.ceil(S.bz)+msg(305):msg(306)),null);
@@ -3323,11 +3339,13 @@ let fogK=0,frK=-1;function drawWeather(t,dt){const on=mode==='camp',bz=on&&S.bz>
 function ob(dt){gdT-=dt;if(gdT>0)return;gdT=.1;gd=mode==='menu'?null:guide();const s=gd?gd.t:'';if($('ob').textContent!==s)$('ob').textContent=s}
 const canGear=()=>V.fur>=LV.gear&&V.gear.some(l=>l<gearMax()&&V.steel>=gCost(l)[0]&&V.cash>=gCost(l)[1]);
 const RES=[['l',()=>P.l,()=>1,()=>P.l>=cap()],['m',()=>P.m,()=>1,()=>P.m>=cap()],['c',()=>V.coal,()=>V.fur>=LV.coal||V.coal],['i',()=>V.iron,()=>V.fur>=LV.iron||V.iron],['s',()=>V.steel,()=>V.fur>=LV.trap||V.steel],['f',()=>V.cry,()=>V.fur>=LV.castle||V.cry]];
-const STRIKE_LOGS=10;
+const STRIKE_LOGS=10,STRIKE_LEVEL=20;
+// Residents only grow unhappy and strike from this furnace level.
+const canStrike=()=>V.fur>=STRIKE_LEVEL;
 const onStrike=()=>S.unrest>=100;
 function recordOutage(){
   S.coldAlertUntil=S.t+2.8;S.returnUntil=0;
-  if(onStrike())return;
+  if(onStrike()||!canStrike())return;
   S.unrest=100;
   S.strikeWood=0;gdT=0;
   for(const n of npcs){n.t=null;n.dig=0}
@@ -3355,8 +3373,8 @@ function strikeHint(o,tr){
 }
 function updateMorale(){
   const panel=$('morale'),e=$('coldAlert');
-  panel.hidden=mode!=='camp';
-  if(panel.hidden){e.hidden=true;return}
+  panel.hidden=mode!=='camp'||!canStrike();
+  if(mode!=='camp'){e.hidden=true;return}
   const strike=onStrike(),value=S.unrest;
   const key=value+'-'+EN;
   if(panel.dataset.key!==key){
@@ -3374,6 +3392,7 @@ function updateMorale(){
   if(!visible)return;
   const text=returning?(EN?'Strike over · Discontent reset':'파업 종료 · 주민 불만이 해소됐습니다'):
     strike?(S.frozen?(EN?'Strike · '+S.frozen+' froze to death':'주민 파업 · 병사 '+S.frozen+'명 동사'):(EN?'“We’re freezing!” · Residents on strike':'“너무 추워요!” · 주민 파업')):
+    !canStrike()?(S.chill?(armyN()?(EN?'Outage: 10% troop loss':'불이 꺼지면 병력 10% 사망'):(EN?'The furnace is dying!':'용광로가 곧 꺼집니다!')):(S.frozen?(EN?S.frozen+' froze to death':'병사 '+S.frozen+'명 동사'):(EN?'Fire out!':'용광로가 꺼졌습니다'))):
     value===80?(armyN()?(EN?'Outage: strike and 10% troop loss':'불이 꺼지면 파업 · 병력 10% 사망'):(EN?'Furnace outage means a strike!':'주민 불만 80% · 불이 꺼지면 즉시 파업합니다!')):
     (EN?'Residents are growing unhappy':'주민들의 불만이 쌓이고 있습니다');
   e.classList.toggle('settled',returning);
@@ -3530,13 +3549,13 @@ function archive(){
 function restore(d){
   const camp=d.camp;
   Object.assign(P,camp.P);Object.assign(S,camp.S,{sv:0});delete S.feast;delete S.hunts;S.meatCarry=camp.S.meatCarry??10*(camp.S.meatHalf??0);delete S.meatHalf;S.tickets=camp.S.tickets??0;
-  restoreArmy(S.raid);
+  restoreArmy(S.raid);easeRaid(S.raid);
   S.whc=Math.min(S.whc,V.whale?190:150);
   if(camp.S.stormPace===2&&!S.bz&&!S.bzw&&S.bzc>0)S.bzc*=2;
   // 예전 간격으로 저장된 남은 시간은 새 간격에 맞춰 늘린다(평균 54.5초 → 142초)
   if(camp.S.stormPace!==4&&!S.bz&&!S.bzw&&S.bzc>0)S.bzc*=2.6;
   S.stormPace=4;
-  S.unrest=camp.S.unrest??0;S.strikeWood=onStrike()?camp.S.strikeWood??0:0;
+  S.unrest=canStrike()?camp.S.unrest??0:0;S.strikeWood=onStrike()?camp.S.strikeWood??0:0;
   ({foes,drops,cust,boss,wild,trees,ores,npcs}=camp);
   if(camp.S.orderScale!==2)for(const c of cust)if(!c.out)c.need*=2;
   S.orderScale=2;
@@ -3585,7 +3604,7 @@ function begin(input,avatar){
 function summary(d){
   if(!d)return msg(397);
   const v=d.V||d,m={camp:msg(398),snow:msg(172),castle:msg(59),fish:msg(58),joe:msg(399)};
-  return msg(154)+v.fur+(v.fc?msg(400)+v.fc+msg(13):'')+' · $'+num(v.cash)+'\n'+(d.J?msg(401):m[d.mode]||msg(402))+msg(403)+clock(v.time||0)+giftSummary(v)+(d.camp?.S?.unrest?'\n'+(EN?'Discontent ':'주민 불만 ')+d.camp.S.unrest+'%'+(d.camp.S.unrest===100?(EN?' · On strike · Wood ':' · 파업 중 · 목재 ')+(d.camp.S.strikeWood||0)+'/'+STRIKE_LOGS:''):'')
+  return msg(154)+v.fur+(v.fc?msg(400)+v.fc+msg(13):'')+' · $'+num(v.cash)+'\n'+(d.J?msg(401):m[d.mode]||msg(402))+msg(403)+clock(v.time||0)+giftSummary(v)+(d.camp?.S?.unrest&&v.fur>=STRIKE_LEVEL?'\n'+(EN?'Discontent ':'주민 불만 ')+d.camp.S.unrest+'%'+(d.camp.S.unrest===100?(EN?' · On strike · Wood ':' · 파업 중 · 목재 ')+(d.camp.S.strikeWood||0)+'/'+STRIKE_LOGS:''):'')
 }
 function statusMsg(s){$('saveMsg').textContent=s;$('saveMsg').hidden=!s}
 function updateStorage(){
