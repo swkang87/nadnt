@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>게임 | 나든기술</title>
+<title data-en="Games | Nadeun Tech">게임 | 나든기술</title>
 <meta name="description" content="나든기술이 만든 웹게임. 드론 측량, 흙막이 굴착, 옹벽 설계, 시추 조사, 토공량 산정, 교량 건설, 설원 3D, 붕어빵 장사 게임을 휴대폰과 PC에서 바로 해 볼 수 있습니다.">
 <link rel="canonical" href="https://nadnt.com/games/">
 <meta property="og:type" content="website">
@@ -15,97 +15,98 @@
 <meta name="theme-color" content="#1F5B4C">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=2">
+<script src="/lang.js?v=2"></script>
 <link rel="stylesheet" href="/games/rank.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/"><img src="/logo.svg" alt="" width="54" height="46">나든기술</a>
-  <nav><a href="/games/" aria-current="page">게임</a></nav>
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="54" height="46"><span lang="ko">나든기술</span><span lang="en">Nadeun Tech</span></a>
+  <nav><a href="/games/" aria-current="page"><span lang="ko">게임</span><span lang="en">Games</span></a><a class="lang" href="?lang=en" lang="en">English</a><a class="lang" href="?lang=ko" lang="ko">한국어</a></nav>
 </header>
 
 <main>
   <section class="games-head">
-    <h1>게임</h1>
-    <p class="lead">설치 없이 휴대폰과 PC에서 바로 할 수 있습니다.</p>
+    <h1><span lang="ko">게임</span><span lang="en">Games</span></h1>
+    <p class="lead"><span lang="ko">설치 없이 휴대폰과 PC에서 바로 할 수 있습니다.</span><span lang="en">No install. Phone and PC.</span></p>
     <ul class="games-note">
-      <li>로그인 없이 플레이 가능</li>
-      <li>로그인하고 플레이하면 기록과 진행 저장</li>
-      <li>닉네임 5개까지, 닉네임마다 따로 저장</li>
+      <li><span lang="ko">로그인 없이 플레이 가능</span><span lang="en">Login optional</span></li>
+      <li><span lang="ko">로그인하고 플레이하면 기록과 진행 저장</span><span lang="en">Log in to save records and progress</span></li>
+      <li><span lang="ko">닉네임 5개까지, 닉네임마다 따로 저장</span><span lang="en">Up to 5 nicknames, saved separately</span></li>
     </ul>
     <div data-rank-menu></div>
   </section>
 
-  <div class="kinds" role="group" aria-label="게임 분류" hidden>
-    <button type="button" data-kind="" aria-pressed="true">전체보기</button>
-    <button type="button" data-kind="build" aria-pressed="false">건설</button>
-    <button type="button" data-kind="etc" aria-pressed="false">기타</button>
+  <div class="kinds" role="group" aria-label="게임 분류" data-en-label="Game categories" hidden>
+    <button type="button" data-kind="" aria-pressed="true"><span lang="ko">전체보기</span><span lang="en">All</span></button>
+    <button type="button" data-kind="build" aria-pressed="false"><span lang="ko">건설</span><span lang="en">Construction</span></button>
+    <button type="button" data-kind="etc" aria-pressed="false"><span lang="ko">기타</span><span lang="en">Other</span></button>
   </div>
 
-  <!-- 게임 추가: games/이름.html 과 games/og/이름.jpg(1200x630)를 넣고, 아래 li 하나를 복사해 이름, 설명, 분류(data-kind: build 건설, etc 기타)를 바꿉니다. sitemap.xml 에도 주소를 넣습니다. data-fixed 가 있는 앞의 두 게임은 자리가 고정이고, 인기 게임은 그 뒤부터 옵니다. 랭킹은 games/rank.js 의 GAMES 와 db/games.sql 의 game.boards 에 추가합니다. -->
+  <!-- 게임 추가: games/이름.html 과 games/og/이름.jpg(1200x630)를 넣고, 아래 li 하나를 복사해 이름과 설명(lang="ko" 한국어, lang="en" 영어 둘 다), 분류(data-kind: build 건설, etc 기타)를 바꿉니다. sitemap.xml 에도 주소를 넣습니다. 게임 안에 영어가 있으면 li 에 data-english 를 넣습니다. data-fixed 가 있는 앞의 두 게임은 자리가 고정이고, 인기 게임은 그 뒤부터 옵니다. 랭킹은 games/rank.js 의 GAMES 와 db/games.sql 의 game.boards 에 추가합니다. -->
   <ul class="games">
     <li class="game" data-kind="etc" data-fixed>
       <a href="/games/bungeo.html">
-        <h2>붕어빵타이쿤</h2>
+        <h2><span lang="ko">붕어빵타이쿤</span><span lang="en">Bungeoppang Tycoon</span></h2>
         <img src="/games/og/bungeo.jpg" alt="" width="1200" height="630">
-        <p>겨울밤 포장마차에서 붕어빵을 굽고 뒤집어 파는 장사 게임. 하루 목표 매출을 못 채우면 게임오버.</p>
+        <p><span lang="ko">겨울밤 포장마차에서 붕어빵을 굽고 뒤집어 파는 장사 게임. 하루 목표 매출을 못 채우면 게임오버.</span><span lang="en">Street stall game. Bake, flip and sell fish-shaped bread. Miss the daily sales goal and it is game over.</span></p>
       </a>
     </li>
-    <li class="game" data-kind="etc" data-fixed>
+    <li class="game" data-kind="etc" data-fixed data-english>
       <a href="/games/snow-lord.html">
-        <h2>광고 보고 온 영주</h2>
+        <h2><span lang="ko">광고 보고 온 영주</span><span lang="en">Lord of the Snow</span></h2>
         <img src="/games/og/snow-lord.jpg" alt="" width="1200" height="630" loading="lazy">
-        <p>눈보라 속에서 나무, 고기, 석탄, 철광을 모아 용광로를 키우는 혼자 하는 3D 게임.</p>
+        <p><span lang="ko">눈보라 속에서 나무, 고기, 석탄, 철광을 모아 용광로를 키우는 혼자 하는 3D 게임.</span><span lang="en">Single-player 3D game in a blizzard. Gather wood, meat, coal and iron. Grow the furnace.</span></p>
       </a>
     </li>
     <li class="game" data-kind="build">
       <a href="/games/drone-survey.html">
-        <h2>드론 측량 챌린지</h2>
+        <h2><span lang="ko">드론 측량 챌린지</span><span lang="en">Drone Survey Challenge</span></h2>
         <img src="/games/og/drone-survey.jpg" alt="" width="1200" height="630" loading="lazy">
-        <p>드론을 조종해 부지 전체를 사진이 겹치게 찍는 측량 게임. 고도를 높이면 넓게 찍히지만 150m를 넘기면 단속에 걸립니다.</p>
+        <p><span lang="ko">드론을 조종해 부지 전체를 사진이 겹치게 찍는 측량 게임. 고도를 높이면 넓게 찍히지만 150m를 넘기면 단속에 걸립니다.</span><span lang="en">Drone survey game. Cover the whole site with overlapping photos. Stay under 150m.</span></p>
       </a>
     </li>
     <li class="game" data-kind="build">
       <a href="/games/shoring.html">
-        <h2>흙막이 굴착 챌린지</h2>
+        <h2><span lang="ko">흙막이 굴착 챌린지</span><span lang="en">Excavation Shoring Challenge</span></h2>
         <img src="/games/og/shoring.jpg" alt="" width="1200" height="630" loading="lazy">
-        <p>땅을 파 내려가며 제때 버팀보를 거는 흙막이 가시설 게임. 벽이 관리기준 이상 밀리면 무너집니다.</p>
+        <p><span lang="ko">땅을 파 내려가며 제때 버팀보를 거는 흙막이 가시설 게임. 벽이 관리기준 이상 밀리면 무너집니다.</span><span lang="en">Excavation game. Dig down, brace in time. Too much wall movement and it collapses.</span></p>
       </a>
     </li>
     <li class="game" data-kind="build">
       <a href="/games/retaining-wall.html">
-        <h2>옹벽 설계 게임</h2>
+        <h2><span lang="ko">옹벽 설계 게임</span><span lang="en">Retaining Wall Design</span></h2>
         <img src="/games/og/retaining-wall.jpg" alt="" width="1200" height="630" loading="lazy">
-        <p>옹벽의 형식·치수·콘크리트 강도·철근을 정해 무너지지 않으면서 가장 싸게 짓는 설계 게임.</p>
+        <p><span lang="ko">옹벽의 형식·치수·콘크리트 강도·철근을 정해 무너지지 않으면서 가장 싸게 짓는 설계 게임.</span><span lang="en">Design game. Pick type, size, concrete and rebar. Cheapest wall that stands wins.</span></p>
       </a>
     </li>
     <li class="game" data-kind="build">
       <a href="/games/boring.html">
-        <h2>시추 조사 챌린지</h2>
+        <h2><span lang="ko">시추 조사 챌린지</span><span lang="en">Boring Survey Challenge</span></h2>
         <img src="/games/og/boring.jpg" alt="" width="1200" height="630" loading="lazy">
-        <p>시추를 적게 하고도 땅속 지지층을 맞혀 말뚝 길이를 정하는 지반조사 게임.</p>
+        <p><span lang="ko">시추를 적게 하고도 땅속 지지층을 맞혀 말뚝 길이를 정하는 지반조사 게임.</span><span lang="en">Ground survey game. Fewer borings, find the bearing layer, set the pile length.</span></p>
       </a>
     </li>
     <li class="game" data-kind="build">
       <a href="/games/earthwork.html">
-        <h2>토공량 산정 챌린지</h2>
+        <h2><span lang="ko">토공량 산정 챌린지</span><span lang="en">Earthwork Volume Challenge</span></h2>
         <img src="/games/og/earthwork.jpg" alt="" width="1200" height="630" loading="lazy">
-        <p>횡단면을 보고 절토·성토 면적을 어림하고 토적표와 덤프 대수까지 맞히는 토공 설계 게임.</p>
+        <p><span lang="ko">횡단면을 보고 절토·성토 면적을 어림하고 토적표와 덤프 대수까지 맞히는 토공 설계 게임.</span><span lang="en">Earthwork game. Estimate cut and fill from cross sections, then volumes and dump trucks.</span></p>
       </a>
     </li>
     <li class="game" data-kind="build">
       <a href="/games/bridge.html">
-        <h2>교량 건설 챌린지</h2>
+        <h2><span lang="ko">교량 건설 챌린지</span><span lang="en">Bridge Building Challenge</span></h2>
         <img src="/games/og/bridge.jpg" alt="" width="1200" height="630" loading="lazy">
-        <p>현장 조건에 맞는 교량 형식을 골라 트럭을 건너게 하는 교량 설계 게임.</p>
+        <p><span lang="ko">현장 조건에 맞는 교량 형식을 골라 트럭을 건너게 하는 교량 설계 게임.</span><span lang="en">Bridge design game. Pick the right bridge for the site. Get the truck across.</span></p>
       </a>
     </li>
   </ul>
 </main>
 
-<footer>© 2026 나든기술</footer>
-<script src="/games/rank.js"></script>
-<script src="/games/save.js"></script>
-<script src="/games/kinds.js"></script>
+<footer>© 2026 <span lang="ko">나든기술</span><span lang="en">Nadeun Tech</span></footer>
+<script src="/games/rank.js?v=2"></script>
+<script src="/games/save.js?v=2"></script>
+<script src="/games/kinds.js?v=2"></script>
 </body>
 </html>

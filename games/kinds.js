@@ -11,7 +11,7 @@
   bar.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
-    history.replaceState(null, '', b.dataset.kind ? '#' + b.dataset.kind : location.pathname);
+    history.replaceState(null, '', b.dataset.kind ? '#' + b.dataset.kind : location.pathname + location.search);
     show(b.dataset.kind);
   });
   window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });

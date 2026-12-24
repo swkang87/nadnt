@@ -36,7 +36,9 @@
   still(function () { scatter(); desk.classList.add('messy'); });
   btn.hidden = false;
   btn.addEventListener('click', function () {
-    btn.textContent = desk.classList.toggle('messy') ? '정리하기' : '다시 흩어 놓기';
+    var messy = desk.classList.toggle('messy');
+    btn.querySelector('[lang=ko]').textContent = messy ? '정리하기' : '다시 흩어 놓기';
+    btn.querySelector('[lang=en]').textContent = messy ? 'Tidy up' : 'Scatter again';
   });
   window.addEventListener('resize', function () { still(scatter); });
   if (document.fonts) document.fonts.ready.then(function () { still(scatter); });

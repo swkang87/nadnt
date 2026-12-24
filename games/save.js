@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var R = window.NDRank, ui = R.ui, el = ui.el, btn = ui.btn;
+  var T = (R && R.T) || function (ko) { return ko; };   // 옛 rank.js 가 캐시에 남아 있어도 저장은 된다
   var META = 'nd-game-sync';                       // 이 기기의 진행이 누구 것이고 어디까지 계정에 올렸는지
   var LORD = 'lord_camp_v4';
   var LORD_KEYS = [LORD, LORD + '_previous', LORD + '_archive'];
@@ -100,10 +101,10 @@
   function rankOf(d) { return { a: d.V.fur + (d.V.fc || 0), b: Math.floor(d.V.time || 0) }; }
   function describe(d) {
     var r = rankOf(d);
-    return R.games['snow-lord'].show(r.a, r.b) + '\n' + new Date(d.at).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }) + ' 저장';
+    return R.games['snow-lord'].show(r.a, r.b) + '\n' + T('', 'Saved ') + new Date(d.at).toLocaleString(T('ko-KR', 'en-US'), { dateStyle: 'medium', timeStyle: 'short' }) + T(' 저장', '');
   }
   function status(text) {
-    text = text || (R.who() ? '계정에 자동 저장. 다른 기기에서 로그인하면 이어하기' : '로그인 없이 플레이 가능. 로그인하면 계정에 저장, 다른 기기에서 이어하기');
+    text = text || (R.who() ? T('계정에 자동 저장. 다른 기기에서 로그인하면 이어하기', 'Saved to your account. Log in on another device to continue') : T('로그인 없이 플레이 가능. 로그인하면 계정에 저장, 다른 기기에서 이어하기', 'Login optional. Log in to save and continue on other devices'));
     document.querySelectorAll('[data-cloud-note]').forEach(function (n) { n.textContent = text; });
   }
   /* 랭킹 기록은 저장된 진행에서 다시 계산한 값이라 여러 번 보내도 더해지지 않는다. 서버에는 가장 좋은 값만 남는다.
@@ -133,7 +134,7 @@
   }
   function uploaded(l, tag) {
     patch({ lordTag: tag, lordAt: l.at, lordTime: l.d.V.time || 0 });
-    status('계정에 저장됨 · ' + new Date().toLocaleTimeString('ko-KR', { timeStyle: 'short' }));
+    status(T('계정에 저장됨 · ', 'Saved to account · ') + new Date().toLocaleTimeString(T('ko-KR', 'en-US'), { timeStyle: 'short' }));
     submit(l.d.V);
   }
   function upload(leaving) {
@@ -145,15 +146,15 @@
       busy = null;
       if (r.ok) uploaded(l, r.tag);
       else if (r.error === 'conflict') { ready = false; if (!leaving) syncLord(); }
-      else if (r.error === 'no_session') { ready = false; status('로그인 풀림. 이 기기에는 저장됨'); }
-      else status('계정 저장 실패, 다시 시도 예정. 이 기기에는 저장됨');
+      else if (r.error === 'no_session') { ready = false; status(T('로그인 풀림. 이 기기에는 저장됨', 'Logged out. Saved on this device')); }
+      else status(T('계정 저장 실패, 다시 시도 예정. 이 기기에는 저장됨', 'Account save failed, will retry. Saved on this device'));
       return r;
     });
     return busy;
   }
   function takeCloud(d) {
     if (game) game.block();
-    if (!set(LORD, d.data)) { if (game) game.unblock(); status('보관 공간 부족. 계정 진행을 받지 못함'); return false; }
+    if (!set(LORD, d.data)) { if (game) game.unblock(); status(T('보관 공간 부족. 계정 진행을 받지 못함', 'Not enough storage. Account progress not loaded')); return false; }
     var c = parse(d.data);
     patch({ lordTag: d.tag, lordAt: c.at, lordTime: c.V.time || 0, lordSent: {} });
     ready = true; status();
@@ -162,7 +163,7 @@
     return true;
   }
   var LORD_PICK = {
-    slot: 'snow-lord', title: '이어 할 진행 선택', note: '한쪽만 고르면 다른 쪽은 이 기기의 게임 안 "저장 관리"에 보관', describe: describe,
+    slot: 'snow-lord', title: T('이어 할 진행 선택', 'Choose progress to continue'), note: T('한쪽만 고르면 다른 쪽은 이 기기의 게임 안 "저장 관리"에 보관', 'The other one is kept on this device, in the in-game save menu (저장 관리)'), describe: describe,
     records: function (l) { return records(l.d.V); },
     keep: function (raw) { return set(LORD + '_archive', raw); },
     take: takeCloud,
@@ -173,18 +174,18 @@
       var msg = el('p', { class: 'ndr-msg', role: 'alert' });
       if (game && game.started) game.pause();
       ui.open(o.title);
-      var stop = function () { status('계정 저장 꺼짐. 진행을 고르면 다시 저장'); resolve(); };
+      var stop = function () { status(T('계정 저장 꺼짐. 진행을 고르면 다시 저장', 'Account saving off. Choose progress to resume')); resolve(); };
       function card(title, text, pick) {
         return el('button', { type: 'button', class: 'ndr-btn ndr-pickone', on: function () { ui.dialog().removeEventListener('close', stop); pick(); } }, el('b', { textContent: title }), el('span', { textContent: text }));
       }
       function both() {
         var made = null;   // 저장만 실패했을 때 같은 닉네임을 다시 만들지 않는다
-        R.nickForm('둘 다 남기기', '이 기기 진행을 저장할 새 닉네임', function (n, err) {
+        R.nickForm(T('둘 다 남기기', 'Keep both'), T('이 기기 진행을 저장할 새 닉네임', 'New nickname for the progress on this device'), function (n, err) {
           (made ? Promise.resolve(made) : R.rpc('game_nick_add', { p_token: R.who() && R.who().token, p_nick: n })).then(function (x) {
             if (!x.token) return err(x.error);
             made = x; R.setNicks(x.nicks);
             return R.rpc('game_save', { p_token: x.token, p_slot: o.slot, p_data: l.raw, p_tag: newTag(), p_base: null }).then(function (r) {
-              if (!r.ok) return err('저장 실패. 다시 누르면 이어서 저장');
+              if (!r.ok) return err(T('저장 실패. 다시 누르면 이어서 저장', 'Save failed. Press again to retry'));
               return Promise.all(o.records(l).map(function (q) {
                 return R.rpc('game_submit', { p_token: x.token, p_game: o.slot, p_stage: q[0], p_a: q[1], p_b: q[2] });
               })).then(function () {
@@ -198,17 +199,17 @@
       }
       function fail(t) { msg.textContent = t; ui.dialog().addEventListener('close', stop, { once: true }); }
       ui.body().append(
-        el('p', { textContent: '닉네임 ' + me() + ': 계정과 이 기기의 진행이 다름' }),
+        el('p', { textContent: T('닉네임 ' + me() + ': 계정과 이 기기의 진행이 다름', me() + ': account and device progress differ') }),
         el('div', { class: 'ndr-two' },
-          (R.who().nicks || 1) < 5 ? card('둘 다 남기기', '계정 진행은 그대로, 이 기기 진행은 새 닉네임으로', both) : null,
-          card('계정 진행', o.describe(cloud), function () {
-            if (!o.keep(l.raw, l)) return fail('보관 공간 부족');
+          (R.who().nicks || 1) < 5 ? card(T('둘 다 남기기', 'Keep both'), T('계정 진행은 그대로, 이 기기 진행은 새 닉네임으로', 'Account progress stays. This device goes to a new nickname'), both) : null,
+          card(T('계정 진행', 'Account progress'), o.describe(cloud), function () {
+            if (!o.keep(l.raw, l)) return fail(T('보관 공간 부족', 'Not enough storage'));
             ui.dialog().close(); o.take(d); resolve();
           }),
-          card('이 기기 진행', o.describe(l.d), function () {
-            if (!o.keep(d.data)) return fail('보관 공간 부족');
+          card(T('이 기기 진행', 'This device'), o.describe(l.d), function () {
+            if (!o.keep(d.data)) return fail(T('보관 공간 부족', 'Not enough storage'));
             put(o.slot, l.raw, d.tag).then(function (r) {
-              if (!r.ok) return fail('저장 실패. 잠시 뒤 다시');
+              if (!r.ok) return fail(T('저장 실패. 잠시 뒤 다시', 'Save failed. Try again later'));
               o.kept(l, r.tag); ui.dialog().close(); resolve();
             });
           })),
@@ -221,7 +222,7 @@
     return load('snow-lord').then(function (d) {
       if (me() !== name) return;
       var mt = meta(), l = local(), mine = mt.owner === name, cloud = parse(d.data);
-      if (d.error) { ready = d.error === 'net' && mine; status('계정 연결 안 됨. 이 기기에는 저장됨'); return; }
+      if (d.error) { ready = d.error === 'net' && mine; status(T('계정 연결 안 됨. 이 기기에는 저장됨', 'Account not connected. Saved on this device')); return; }
       // 로그인이 풀린 채 남은 다른 아이디의 진행은 내 계정에 올리지 않는다
       if (l && mt.owner && !mine) { set(LORD + '_archive', l.raw); del(LORD); del(LORD + '_previous'); l = null; if (game && game.started) { game.block(); if (!cloud) { location.reload(); return; } } }
       if (!mine) patch({ lordTag: null, lordAt: null, lordTime: null, lordSent: {}, 'snow-lordSent': [], owner: name }), mt = meta();
@@ -270,7 +271,7 @@
   }
   function bunDone(l, tag) {
     patch({ bunTag: tag, bunData: l.raw }); bunReady = true;
-    if (bun) status('계정에 저장됨 · ' + new Date().toLocaleTimeString('ko-KR', { timeStyle: 'short' }));
+    if (bun) status(T('계정에 저장됨 · ', 'Saved to account · ') + new Date().toLocaleTimeString(T('ko-KR', 'en-US'), { timeStyle: 'short' }));
     bunSubmit(l);
   }
   function bunTake(d) {
@@ -287,7 +288,7 @@
       bunBusy = null;
       if (r.ok) bunDone(l, r.tag);
       else if (r.error === 'conflict') { bunReady = false; if (!quiet) syncBun(); }
-      else if (bun) status(r.error === 'no_session' ? '로그인 풀림. 이 기기에는 저장됨' : '계정 저장 실패, 다시 시도 예정. 이 기기에는 저장됨');
+      else if (bun) status(r.error === 'no_session' ? T('로그인 풀림. 이 기기에는 저장됨', 'Logged out. Saved on this device') : T('계정 저장 실패, 다시 시도 예정. 이 기기에는 저장됨', 'Account save failed, will retry. Saved on this device'));
       return r;
     });
     return bunBusy;
@@ -297,7 +298,7 @@
     return load('bungeo').then(function (d) {
       if (me() !== name) return;
       var mt = meta(), l = bunLocal(), mine = mt.bunOwner === name, cloud = parse(d.data);
-      if (d.error) { bunReady = d.error === 'net' && mine; if (bun) status('계정 연결 안 됨. 이 기기에는 저장됨'); return; }
+      if (d.error) { bunReady = d.error === 'net' && mine; if (bun) status(T('계정 연결 안 됨. 이 기기에는 저장됨', 'Account not connected. Saved on this device')); return; }
       // 로그인이 풀린 채 남은 다른 닉네임의 진행은 이 계정에 올리지 않는다
       if (l && mt.bunOwner && !mine) { del(BUN); l = null; if (bun && !cloud) bun.load(); }
       if (!mine) { patch({ bunOwner: name, bunTag: null, bunData: null, bunSent: {}, bungeoSent: [] }); mt = meta(); }
@@ -309,8 +310,8 @@
       if (mine ? bunSame(l.d, parse(mt.bunData)) : bunNew(l.d)) return bunTake(d);
       if (bunNew(cloud)) return put('bungeo', l.raw, d.tag).then(function (r) { if (r.ok) bunDone(l, r.tag); });
       return choose(l, cloud, d, {
-        slot: 'bungeo', title: '이어 할 붕어빵 장사 선택', note: '한쪽만 고르면 다른 쪽 진행은 지워짐',
-        describe: function (x) { return x.day + '일째' + (x.mid ? ' 장사 중' : '') + '\n총매출 ' + (x.total || 0).toLocaleString('ko-KR') + '원'; },
+        slot: 'bungeo', title: T('이어 할 붕어빵 장사 선택', 'Choose Bungeoppang Tycoon progress'), note: T('한쪽만 고르면 다른 쪽 진행은 지워짐', 'The one you do not choose is deleted'),
+        describe: function (x) { var won = (x.total || 0).toLocaleString('ko-KR'); return T(x.day + '일째' + (x.mid ? ' 장사 중' : '') + '\n총매출 ' + won + '원', 'Day ' + x.day + (x.mid ? ', open' : '') + '\nTotal sales ₩' + won); },
         records: bunRecords,
         keep: function (raw, here) { if (here) bunSubmit(here); return true; },
         take: bunTake, kept: bunDone

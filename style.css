@@ -20,6 +20,13 @@ ul{list-style:none}
 .top{padding:28px var(--edge);display:flex;align-items:center;justify-content:space-between;gap:20px}
 .top nav a{display:block;padding:10px 0;font-weight:700;font-size:1.1rem;color:var(--cabinet);text-decoration:none;border-bottom:3px solid transparent}
 .top nav a:hover,.top nav a[aria-current]{border-color:var(--folder)}
+.top nav{display:flex;align-items:center;gap:clamp(12px,2.5vw,28px)}
+/* 영문 보기: 글을 lang="ko" 와 lang="en" 으로 나란히 두고, 고른 언어(html 의 lang, lang.js)만 보인다. 전환 링크는 반대쪽 언어만 보인다. */
+html[lang=ko] body [lang=en]:not(.lang),html[lang=en] body [lang=ko]:not(.lang),html[lang=ko] .lang[lang=ko],html[lang=en] .lang[lang=en]{display:none}
+.top nav .lang{font-weight:400;font-size:1rem}
+/* 영문 목록에서 게임 안의 글이 어느 언어인지 알린다. 영어가 있는 게임은 li 에 data-english 를 넣는다. */
+html[lang=en] .game p::after{content:"In-game text: Korean";display:block;margin-top:8px;font-size:.9rem;font-weight:700;color:#3F5F56}
+html[lang=en] .game[data-english] p::after{content:"In-game text: English";color:var(--cabinet)}
 .brand{display:inline-flex;align-items:center;gap:14px;font-weight:700;font-size:1.4rem;color:var(--cabinet);text-decoration:none}
 
 .hero{padding:clamp(12px,3vh,40px) var(--edge) clamp(36px,6vh,64px)}
@@ -70,6 +77,7 @@ dd{font-weight:700}
 footer{padding:24px var(--edge) 40px;font-size:.95rem;color:#3F5F56}
 
 @media(max-width:860px){.hero{grid-template-columns:1fr}.hero-mark{width:185px;order:-1}}
+@media(max-width:480px){.top{gap:12px}.brand{gap:10px;font-size:1.15rem;white-space:nowrap}}
 @media(max-width:720px){
   .groups{grid-template-columns:1fr;gap:4px}
   .about{grid-template-columns:1fr}

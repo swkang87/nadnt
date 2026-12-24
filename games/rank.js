@@ -6,68 +6,75 @@
   var API = 'https://ervvgofkkqjffmegiwss.supabase.co/rest/v1/rpc/';
   var KEY = 'sb_publishable_XxfE1poZuVnPLxW0-oJVvA_557eaHzZ';
   var STORE = 'nd-game-login';
+  // 영문 보기(lang.js). 목록 페이지와, 영어가 있는 영주 게임(게임 안에서 고른 언어)에서만 영어가 된다.
+  var EN = document.documentElement.lang === 'en';
+  if (/\/snow-lord(\.html)?$/.test(location.pathname)) try { EN = localStorage.getItem('lord_language') === '"en"'; } catch (e) {}
+  function T(ko, en) { return EN ? en : ko; }
 
   function num(n) { return Number(n).toLocaleString('ko-KR'); }
   function time(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
   function clock(s) { return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(function (n, i) { return i ? String(n).padStart(2, '0') : n; }).join(':'); }
-  function hours(s) { var m = Math.floor(s / 60); return m < 60 ? m + '분' : Math.floor(m / 60) + '시간 ' + m % 60 + '분'; }
+  function hours(s) { var m = Math.floor(s / 60); return m < 60 ? m + T('분', 'm') : Math.floor(m / 60) + T('시간 ', 'h ') + m % 60 + T('분', 'm'); }
 
+  function furnace(a) { return a > 30 ? T('불의 수정 ' + (a - 30) + '단계', 'Fire Crystal ' + (a - 30)) : T('용광로 ' + a + '레벨', 'Furnace Lv. ' + a); }
+
+  // 글은 T('한국어', 'English') 로 넣는다.
   // 게임 추가: 여기에 이름, 단계, 기록 표시 방법을 넣고 db/games.sql 의 game.boards 에도 단계를 넣는다.
   var GAMES = {
     'bungeo': {
-      name: '붕어빵타이쿤',
-      stages: ['매출', '최대 콤보'],
-      show: function (a, b, stage) { return (stage === 1 ? num(a) + '콤보' : num(a) + '원') + (b ? ' · ' + b + '일째' : ''); }
+      name: T('붕어빵타이쿤', 'Bungeoppang Tycoon'),
+      stages: T(['매출', '최대 콤보'], ['Sales', 'Best combo']),
+      show: function (a, b, stage) { return (stage === 1 ? num(a) + T('콤보', ' combo') : T(num(a) + '원', '₩' + num(a))) + (b ? ' · ' + T(b + '일째', 'day ' + b) : ''); }
     },
     'drone-survey': {
-      name: '드론 측량 챌린지',
-      stages: [].concat.apply([], ['노멀', '나이트메어', '헬'].map(function (m) { return [1, 2, 3, 4, 5].map(function (n) { return m + ' ' + n + '단계'; }); })),
-      show: function (a, b) { return '사진 ' + num(a) + '장 · ' + time(b); }
+      name: T('드론 측량 챌린지', 'Drone Survey Challenge'),
+      stages: [].concat.apply([], T(['노멀', '나이트메어', '헬'], ['Normal', 'Nightmare', 'Hell']).map(function (m) { return [1, 2, 3, 4, 5].map(function (n) { return m + ' ' + n + T('단계', ''); }); })),
+      show: function (a, b) { return T('사진 ' + num(a) + '장', num(a) + ' photos') + ' · ' + time(b); }
     },
     'shoring': {
-      name: '흙막이 굴착 챌린지',
-      stages: ['1. 풍화토 · 지하 2층', '2. 매립층 · 지하수 · 10m', '3. 연약 점토 · 인접 건물 · 12m', '4. 넓은 부지 · 얕은 굴착 6m', '5. 도심 지하 4층 · 16m'],
-      show: function (a, b) { return (a / 10).toFixed(1) + '점 · ' + num(b) + '일'; }
+      name: T('흙막이 굴착 챌린지', 'Excavation Shoring Challenge'),
+      stages: T(['1. 풍화토 · 지하 2층', '2. 매립층 · 지하수 · 10m', '3. 연약 점토 · 인접 건물 · 12m', '4. 넓은 부지 · 얕은 굴착 6m', '5. 도심 지하 4층 · 16m'], ['1. Weathered soil · 2 basements', '2. Fill · groundwater · 10m', '3. Soft clay · nearby building · 12m', '4. Wide site · shallow 6m', '5. Downtown · 4 basements · 16m']),
+      show: function (a, b) { return (a / 10).toFixed(1) + T('점', ' pts') + ' · ' + num(b) + T('일', ' days'); }
     },
     'retaining-wall': {
-      name: '옹벽 설계 게임',
-      stages: ['1. 택지 경계 옹벽', '2. 절토부 높은 옹벽', '3. 도로변 옹벽', '4. 장마철 옹벽', '5. 연약지반 위 옹벽'],
-      show: function (a) { return '공사비 ' + num(a) + '만원'; }
+      name: T('옹벽 설계 게임', 'Retaining Wall Design'),
+      stages: T(['1. 택지 경계 옹벽', '2. 절토부 높은 옹벽', '3. 도로변 옹벽', '4. 장마철 옹벽', '5. 연약지반 위 옹벽'], ['1. Housing lot boundary', '2. High cut slope', '3. Roadside', '4. Rainy season', '5. Soft ground']),
+      show: function (a) { return T('공사비 ' + num(a) + '만원', 'Cost ₩' + num(a * 10000)); }
     },
     'boring': {
-      name: '시추 조사 챌린지',
-      stages: ['1. 풍화토 평지', '2. 해안 매립지', '3. 연약 점토 렌즈'],
-      show: function (a) { return '이상 비용의 ' + (a / 10).toFixed(1) + '%'; }
+      name: T('시추 조사 챌린지', 'Boring Survey Challenge'),
+      stages: T(['1. 풍화토 평지', '2. 해안 매립지', '3. 연약 점토 렌즈'], ['1. Flat weathered soil', '2. Coastal landfill', '3. Soft clay lens']),
+      show: function (a) { return T('이상 비용의 ' + (a / 10).toFixed(1) + '%', (a / 10).toFixed(1) + '% of ideal cost'); }
     },
     'earthwork': {
-      name: '토공량 산정 챌린지',
-      stages: ['1. 평지 단순 절토', '2. 편절편성', '3. 산지 도로', '4. 계획고 밸런스', '5. 부지 조성'],
-      show: function (a) { return num(a) + '점'; }
+      name: T('토공량 산정 챌린지', 'Earthwork Volume Challenge'),
+      stages: T(['1. 평지 단순 절토', '2. 편절편성', '3. 산지 도로', '4. 계획고 밸런스', '5. 부지 조성'], ['1. Simple cut on flat land', '2. Half cut, half fill', '3. Mountain road', '4. Grade balance', '5. Site grading']),
+      show: function (a) { return num(a) + T('점', ' pts'); }
     },
     'bridge': {
-      name: '교량 건설 챌린지',
-      stages: ['1. 마을 앞 소하천', '2. 도심 교차로 고가', '3. 철도 횡단 큰 강', '4. 깊은 계곡', '5. 항만 입구', '6. 해협 횡단'],
-      show: function (a) { return '공사비 ' + (a / 100).toFixed(2) + '억'; }
+      name: T('교량 건설 챌린지', 'Bridge Building Challenge'),
+      stages: T(['1. 마을 앞 소하천', '2. 도심 교차로 고가', '3. 철도 횡단 큰 강', '4. 깊은 계곡', '5. 항만 입구', '6. 해협 횡단'], ['1. Village stream', '2. City overpass', '3. Wide river, rail crossing', '4. Deep valley', '5. Harbor entrance', '6. Strait crossing']),
+      show: function (a) { return T('공사비 ' + (a / 100).toFixed(2) + '억', 'Cost ₩' + num(a * 1000000)); }
     },
     'snow-lord': {
-      name: '광고 보고 온 영주',
-      stages: ['용광로 레벨', '최단 시간 엔딩', '기부왕'],
-      show: function (a, b, stage) { return stage === 1 ? clock(a) : stage === 2 ? num(a) + '점' : (a > 30 ? '불의 수정 ' + (a - 30) + '단계' : '용광로 ' + a + '레벨') + ' · ' + hours(b); }
+      name: T('광고 보고 온 영주', 'Lord of the Snow'),
+      stages: T(['용광로 레벨', '최단 시간 엔딩', '기부왕'], ['Furnace level', 'Fastest ending', 'Top donor']),
+      show: function (a, b, stage) { return stage === 1 ? clock(a) : stage === 2 ? num(a) + T('점', ' pts') : furnace(a) + ' · ' + hours(b); }
     }
   };
   var ERR = {
-    bad_id: '아이디: 영문 소문자, 숫자, _ 4~20자',
-    bad_pw: '비밀번호: 4자 이상',
-    bad_nick: '닉네임: 한글, 영문, 숫자, _ 2~10자',
-    id_taken: '이미 있는 아이디',
-    nick_taken: '이미 있는 닉네임',
-    nick_limit: '닉네임은 5개까지',
-    bad_login: '아이디 또는 비밀번호 틀림',
-    too_many: '시도가 너무 많음. 잠시 뒤 다시',
-    no_session: '다시 로그인 필요',
-    bad_record: '저장할 수 없는 기록',
-    net: '연결 실패. 잠시 뒤 다시'
+    bad_id: T('아이디: 영문 소문자, 숫자, _ 4~20자', 'ID: 4–20 characters, a–z, 0–9, _'),
+    bad_pw: T('비밀번호: 4자 이상', 'Password: 4+ characters'),
+    bad_nick: T('닉네임: 한글, 영문, 숫자, _ 2~10자', 'Nickname: 2–10 characters, letters (Korean or A–Z), 0–9, _'),
+    id_taken: T('이미 있는 아이디', 'ID already taken'),
+    nick_taken: T('이미 있는 닉네임', 'Nickname already taken'),
+    nick_limit: T('닉네임은 5개까지', 'Up to 5 nicknames'),
+    bad_login: T('아이디 또는 비밀번호 틀림', 'Wrong ID or password'),
+    too_many: T('시도가 너무 많음. 잠시 뒤 다시', 'Too many attempts. Try again later'),
+    no_session: T('다시 로그인 필요', 'Please log in again'),
+    bad_record: T('저장할 수 없는 기록', 'Record cannot be saved'),
+    net: T('연결 실패. 잠시 뒤 다시', 'Connection failed. Try again later')
   };
 
   var file = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
@@ -124,7 +131,7 @@
     var h = el('h2', { id: 'ndr-title', textContent: title });
     body = el('div', { class: 'ndr-body' });
     dlg.setAttribute('aria-labelledby', 'ndr-title');
-    dlg.replaceChildren(el('div', { class: 'ndr-in' }, el('div', { class: 'ndr-head' }, h, btn('닫기', function () { dlg.close(); }, 'ndr-text')), body));
+    dlg.replaceChildren(el('div', { class: 'ndr-in' }, el('div', { class: 'ndr-head' }, h, btn(T('닫기', 'Close'), function () { dlg.close(); }, 'ndr-text')), body));
     if (!dlg.open) dlg.showModal();
     return ++view;
   }
@@ -135,19 +142,19 @@
   }
 
   function auth(signup) {
-    open(signup ? '아이디 만들기' : '로그인');
-    var id = field('아이디', { name: 'username', autocomplete: 'username', maxLength: 20, placeholder: signup ? '영문 소문자, 숫자 4~20자' : '' });
-    var pw = field('비밀번호', { name: 'password', type: 'password', autocomplete: signup ? 'new-password' : 'current-password', maxLength: 72, placeholder: signup ? '4자 이상' : '' });
-    var nick = signup ? field('닉네임', { name: 'nickname', autocomplete: 'nickname', maxLength: 10, placeholder: '랭킹에 표시, 2~10자' }) : null;
+    open(signup ? T('아이디 만들기', 'Create ID') : T('로그인', 'Log in'));
+    var id = field(T('아이디', 'ID'), { name: 'username', autocomplete: 'username', maxLength: 20, placeholder: signup ? T('영문 소문자, 숫자 4~20자', '4–20 characters, a–z, 0–9') : '' });
+    var pw = field(T('비밀번호', 'Password'), { name: 'password', type: 'password', autocomplete: signup ? 'new-password' : 'current-password', maxLength: 72, placeholder: signup ? T('4자 이상', '4+ characters') : '' });
+    var nick = signup ? field(T('닉네임', 'Nickname'), { name: 'nickname', autocomplete: 'nickname', maxLength: 10, placeholder: T('랭킹에 표시, 2~10자', 'Shown in rankings, 2–10 characters') }) : null;
     var msg = el('p', { class: 'ndr-msg', role: 'alert' });
-    var go = el('button', { type: 'submit', class: 'ndr-btn ndr-main', textContent: signup ? '만들기' : '로그인' });
+    var go = el('button', { type: 'submit', class: 'ndr-btn ndr-main', textContent: signup ? T('만들기', 'Create') : T('로그인', 'Log in') });
     var form = el('form', { class: 'ndr-form', noValidate: true },
-      signup ? el('p', { class: 'ndr-lead', textContent: '인증 없이 바로 만들기. 이메일, 전화번호 필요 없음' }) : null,
-      el('p', { class: 'ndr-note', textContent: '로그인하고 플레이하면 기록과 진행 저장. 로그인 없이도 플레이 가능' }),
+      signup ? el('p', { class: 'ndr-lead', textContent: T('인증 없이 바로 만들기. 이메일, 전화번호 필요 없음', 'No verification. No email or phone number') }) : null,
+      el('p', { class: 'ndr-note', textContent: T('로그인하고 플레이하면 기록과 진행 저장. 로그인 없이도 플레이 가능', 'Log in to save records and progress. Login optional') }),
       id.row, pw.row, nick && nick.row,
-      signup ? el('p', { class: 'ndr-note', textContent: '비밀번호 찾기 없음. 다른 사이트 비밀번호 사용 금지' }) : null,
+      signup ? el('p', { class: 'ndr-note', textContent: T('비밀번호 찾기 없음. 다른 사이트 비밀번호 사용 금지', 'No password recovery. Do not reuse a password from another site') }) : null,
       msg, go,
-      btn(signup ? '이미 아이디 있음' : '아이디 만들기 (인증 없음)', function () { auth(!signup); }, 'ndr-text'));
+      btn(signup ? T('이미 아이디 있음', 'Already have an ID') : T('아이디 만들기 (인증 없음)', 'Create ID (no verification)'), function () { auth(!signup); }, 'ndr-text'));
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var i = id.input.value.trim().toLowerCase(), p = pw.input.value, n = nick && nick.input.value.trim();
@@ -177,24 +184,24 @@
   /* 닉네임: 아이디 하나에 5개까지. 기록과 진행은 닉네임마다 따로다. 바꾸면 화면을 다시 연다. */
   function nickInfo(n) {
     var r = n.lord, f = n.bungeo;
-    if (HERE === 'bungeo') return f ? [f[0] && '매출 ' + num(f[0]) + '원', f[1] && '최대 ' + num(f[1]) + '콤보'].filter(Boolean).join(' · ') : '';
+    if (HERE === 'bungeo') return f ? [f[0] && T('매출 ' + num(f[0]) + '원', 'Sales ₩' + num(f[0])), f[1] && T('최대 ' + num(f[1]) + '콤보', 'Best combo ' + num(f[1]))].filter(Boolean).join(' · ') : '';
     if (!r) return '';
     var g = GAMES['snow-lord'];
-    return [r[0] && (r[0] > 30 ? '불의 수정 ' + (r[0] - 30) + '단계' : '용광로 ' + r[0] + '레벨'), r[1] && '엔딩 ' + g.show(r[1], 0, 1), r[2] && '기부 ' + g.show(r[2], 0, 2)].filter(Boolean).join(' · ');
+    return [r[0] && furnace(r[0]), r[1] && T('엔딩 ', 'Ending ') + g.show(r[1], 0, 1), r[2] && T('기부 ', 'Donated ') + g.show(r[2], 0, 2)].filter(Boolean).join(' · ');
   }
   // 고르면 그 닉네임을, 그냥 닫거나 목록을 못 받으면 null 을 넘긴다
   function chooser(session, done) {
-    var v = open('사용할 닉네임'), ended = false;
+    var v = open(T('사용할 닉네임', 'Choose a nickname')), ended = false;
     function finish(n) { if (ended) return; ended = true; dlg.removeEventListener('close', closed); if (dlg.open) dlg.close(); done(n); }
     function closed() { finish(null); }
     dlg.addEventListener('close', closed);
-    body.append(el('p', { class: 'ndr-empty', textContent: '불러오는 중' }));
+    body.append(el('p', { class: 'ndr-empty', textContent: T('불러오는 중', 'Loading') }));
     rpc('game_nicks', { p_token: session.token }).then(function (d) {
       if (v !== view || ended) return;
       if (!d.nicks || d.nicks.length < 2) return finish(null);
       body.replaceChildren(el('div', { class: 'ndr-nicks' }, ...d.nicks.map(function (n) {
         return el('button', { type: 'button', class: 'ndr-btn ndr-pickone', on: function () { finish(n.nickname); } },
-          el('b', { textContent: n.nickname + (n.me ? ' (최근)' : '') }), el('span', { textContent: nickInfo(n) }));
+          el('b', { textContent: n.nickname + (n.me ? T(' (최근)', ' (last used)') : '') }), el('span', { textContent: nickInfo(n) }));
       })));
       body.querySelector('button').focus();
     });
@@ -215,8 +222,8 @@
   }
   function nickForm(title, note, send) {
     open(title);
-    var nick = field('닉네임', { name: 'nickname', autocomplete: 'off', maxLength: 10, placeholder: '랭킹에 표시, 2~10자' });
-    var msg = el('p', { class: 'ndr-msg', role: 'alert' }), go = el('button', { type: 'submit', class: 'ndr-btn ndr-main', textContent: '만들기' });
+    var nick = field(T('닉네임', 'Nickname'), { name: 'nickname', autocomplete: 'off', maxLength: 10, placeholder: T('랭킹에 표시, 2~10자', 'Shown in rankings, 2–10 characters') });
+    var msg = el('p', { class: 'ndr-msg', role: 'alert' }), go = el('button', { type: 'submit', class: 'ndr-btn ndr-main', textContent: T('만들기', 'Create') });
     var form = el('form', { class: 'ndr-form', noValidate: true }, el('p', { class: 'ndr-note', textContent: note }), nick.row, msg, go);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -229,7 +236,7 @@
     nick.input.focus();
   }
   function addNick() {
-    nickForm('닉네임 추가', '닉네임마다 기록과 진행 따로 저장. 만들면 새 닉네임으로 바뀜', function (n, fail) {
+    nickForm(T('닉네임 추가', 'Add nickname'), T('닉네임마다 기록과 진행 따로 저장. 만들면 새 닉네임으로 바뀜', 'Separate records and progress per nickname. Switches to the new one'), function (n, fail) {
       var old = who && who.token;
       rpc('game_nick_add', { p_token: old, p_nick: n }).then(function (d) {
         if (!d.token) return fail(d.error);
@@ -240,25 +247,25 @@
           if (ok) return;
           rpc('game_logout', { p_token: d.token });
           if (who) setWho(Object.assign({}, who, { nicks: d.nicks }));
-          fail('닉네임은 만듦. 지금 진행을 저장하지 못해 바꾸지는 못함');
+          fail(T('닉네임은 만듦. 지금 진행을 저장하지 못해 바꾸지는 못함', 'Nickname created, but not switched: current progress could not be saved'));
         });
       });
     });
   }
   function nickBar(list) {
     var msg = el('p', { class: 'ndr-msg', role: 'alert' });
-    var box = el('div', { class: 'ndr-chips', role: 'group', 'aria-label': '닉네임' }, ...list.map(function (n) {
+    var box = el('div', { class: 'ndr-chips', role: 'group', 'aria-label': T('닉네임', 'Nickname') }, ...list.map(function (n) {
       return el('button', { type: 'button', class: 'ndr-btn' + (n.me ? ' ndr-main' : ''), textContent: n.nickname, 'aria-pressed': n.me, on: function () {
         if (n.me) return;
         box.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
         switchTo(n.nickname).then(function (ok) {
           if (ok) return;
           box.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
-          msg.textContent = '지금 진행을 저장하지 못해 바꿀 수 없음. 잠시 뒤 다시';
+          msg.textContent = T('지금 진행을 저장하지 못해 바꿀 수 없음. 잠시 뒤 다시', 'Cannot switch: current progress not saved. Try again later');
         });
       } });
-    }), list.length < 5 ? btn('+ 닉네임 추가', addNick, 'ndr-text') : null);
-    return el('div', {}, el('p', { class: 'ndr-note', textContent: '닉네임마다 기록과 진행 따로 저장. 5개까지' }), box, msg);
+    }), list.length < 5 ? btn(T('+ 닉네임 추가', '+ Add nickname'), addNick, 'ndr-text') : null);
+    return el('div', {}, el('p', { class: 'ndr-note', textContent: T('닉네임마다 기록과 진행 따로 저장. 5개까지', 'Separate records and progress per nickname. Up to 5') }), box, msg);
   }
 
   // 닉네임이 둘 이상이면 게임에 들어올 때 한 번 고른다. 새로고침 때는 다시 묻지 않는다.
@@ -289,8 +296,8 @@
 
   function mine() {
     if (!who) return auth(false);
-    var v = open(who.nickname + ' 기록');
-    body.append(el('p', { class: 'ndr-empty', textContent: '불러오는 중' }));
+    var v = open(who.nickname + T(' 기록', ': records'));
+    body.append(el('p', { class: 'ndr-empty', textContent: T('불러오는 중', 'Loading') }));
     Promise.all([rpc('game_me', { p_token: who.token }), rpc('game_nicks', { p_token: who.token })]).then(function (both) {
       var d = both[0], nicks = both[1].nicks;
       if (v !== view) return;
@@ -301,18 +308,18 @@
         body.append(nickBar(nicks));
       }
       if (d.error) body.append(el('p', { class: 'ndr-empty', textContent: ERR.net }));
-      else if (!d.records.length) body.append(el('p', { class: 'ndr-empty', textContent: '아직 기록 없음' }));
+      else if (!d.records.length) body.append(el('p', { class: 'ndr-empty', textContent: T('아직 기록 없음', 'No records yet') }));
       else Object.keys(GAMES).forEach(function (g) {
         var rows = d.records.filter(function (r) { return r.game === g; });
         if (!rows.length) return;
         body.append(el('h3', { textContent: GAMES[g].name }), el('ul', { class: 'ndr-list' }, ...rows.map(function (r) {
           return el('li', {}, el('span', { class: 'ndr-name', textContent: GAMES[g].stages[r.stage] }),
-            el('span', { class: 'ndr-rec', textContent: GAMES[g].show(r.a, r.b, r.stage) }), el('b', { textContent: r.rank + '위' }));
+            el('span', { class: 'ndr-rec', textContent: GAMES[g].show(r.a, r.b, r.stage) }), el('b', { textContent: T(r.rank + '위', '#' + r.rank) }));
         })));
       });
       body.append(el('div', { class: 'ndr-foot' },
-        btn('로그아웃', logout),
-        btn('아이디 삭제', remove, 'ndr-text')));
+        btn(T('로그아웃', 'Log out'), logout),
+        btn(T('아이디 삭제', 'Delete ID'), remove, 'ndr-text')));
     });
   }
 
@@ -328,26 +335,26 @@
   }
 
   function remove() {
-    open('아이디 삭제');
+    open(T('아이디 삭제', 'Delete ID'));
     var msg = el('p', { class: 'ndr-msg', role: 'alert' });
-    body.append(el('p', { textContent: '아이디, 닉네임, 모든 기록과 계정에 저장된 진행 삭제. 되돌릴 수 없음' }), msg,
-      el('div', { class: 'ndr-foot' }, btn('삭제', function () {
+    body.append(el('p', { textContent: T('아이디, 닉네임, 모든 기록과 계정에 저장된 진행 삭제. 되돌릴 수 없음', 'Deletes your ID, nicknames, all records and saved progress. Cannot be undone') }), msg,
+      el('div', { class: 'ndr-foot' }, btn(T('삭제', 'Delete'), function () {
         rpc('game_delete', { p_token: who && who.token }).then(function (d) {
           if (d.ok) { setWho(null); if (window.NDSave) NDSave.forget(); dlg.close(); } else msg.textContent = ERR[d.error] || ERR.net;
         });
-      }, 'ndr-danger'), btn('취소', mine)));
+      }, 'ndr-danger'), btn(T('취소', 'Cancel'), mine)));
   }
 
   function ranking(game, stage) {
     game = game || HERE || Object.keys(GAMES)[0];
     stage = stage == null ? (game === HERE ? last : 0) : stage;
-    var v = open('랭킹');
-    var gs = el('select', { class: 'ndr-input', 'aria-label': '게임' }, ...Object.keys(GAMES).map(function (g) { return el('option', { value: g, textContent: GAMES[g].name }); }));
-    var ss = el('select', { class: 'ndr-input', 'aria-label': '단계' }, ...GAMES[game].stages.map(function (s, i) { return el('option', { value: i, textContent: s }); }));
+    var v = open(T('랭킹', 'Rankings'));
+    var gs = el('select', { class: 'ndr-input', 'aria-label': T('게임', 'Game') }, ...Object.keys(GAMES).map(function (g) { return el('option', { value: g, textContent: GAMES[g].name }); }));
+    var ss = el('select', { class: 'ndr-input', 'aria-label': T('단계', 'Stage') }, ...GAMES[game].stages.map(function (s, i) { return el('option', { value: i, textContent: s }); }));
     gs.value = game; ss.value = stage;
     gs.addEventListener('change', function () { ranking(gs.value, 0); });
     ss.addEventListener('change', function () { ranking(game, +ss.value); });
-    var out = el('div', { 'aria-live': 'polite' }, el('p', { class: 'ndr-empty', textContent: '불러오는 중' }));
+    var out = el('div', { 'aria-live': 'polite' }, el('p', { class: 'ndr-empty', textContent: T('불러오는 중', 'Loading') }));
     body.append(el('div', { class: 'ndr-pick' }, gs, ss), out);
     rpc('game_ranking', { p_game: game, p_stage: stage, p_token: who ? who.token : null }).then(function (d) {
       if (v !== view) return;
@@ -356,20 +363,20 @@
         return el('li', { class: r.me ? 'ndr-me' : '' }, el('b', { textContent: r.rank }), el('span', { class: 'ndr-name', textContent: r.nickname }),
           el('span', { class: 'ndr-rec', textContent: GAMES[game].show(r.a, r.b, stage) }));
       };
-      out.replaceChildren(d.top.length ? el('ol', { class: 'ndr-list ndr-rank' }, ...d.top.map(row)) : el('p', { class: 'ndr-empty', textContent: '아직 기록 없음. 첫 1위 도전' }));
+      out.replaceChildren(d.top.length ? el('ol', { class: 'ndr-list ndr-rank' }, ...d.top.map(row)) : el('p', { class: 'ndr-empty', textContent: T('아직 기록 없음. 첫 1위 도전', 'No records yet. Be the first') }));
       if (d.me && d.me.rank > d.top.length) out.append(el('ol', { class: 'ndr-list ndr-rank' }, row({ rank: d.me.rank, nickname: who.nickname, a: d.me.a, b: d.me.b, me: true })));
-      if (!who) out.append(el('div', { class: 'ndr-foot' }, btn('아이디 만들고 기록 남기기', function () { auth(true); }, 'ndr-main')));
+      if (!who) out.append(el('div', { class: 'ndr-foot' }, btn(T('아이디 만들고 기록 남기기', 'Create ID and save records'), function () { auth(true); }, 'ndr-main')));
     });
   }
 
   // 상단 버튼
   var userBtn = null;
-  function paint() { if (userBtn) userBtn.textContent = who ? who.nickname : '로그인'; }
+  function paint() { if (userBtn) userBtn.textContent = who ? who.nickname : T('로그인', 'Log in'); }
   function mount() {
     var bar = document.querySelector('[data-rank-menu]');
     if (!bar) return;
     userBtn = btn('', function () { pending = null; if (who) mine(); else auth(false); }, 'ndr-menu');
-    bar.append(btn('랭킹', function () { ranking(); }, 'ndr-menu'), userBtn);
+    bar.append(btn(T('랭킹', 'Rankings'), function () { ranking(); }, 'ndr-menu'), userBtn);
     paint();
   }
 
@@ -383,7 +390,7 @@
       list.reverse().forEach(function (g) {
         cards.forEach(function (a) {
           if (a.getAttribute('href') !== '/games/' + g + '.html') return;
-          a.append(el('strong', { class: 'ndr-hot', textContent: '인기' }));
+          a.append(el('strong', { class: 'ndr-hot', textContent: T('인기', 'Popular') }));
           var li = a.closest('li'), fixed = li.parentNode.querySelectorAll('[data-fixed]');
           if (!li.hasAttribute('data-fixed')) fixed[fixed.length - 1].after(li);
         });
@@ -394,7 +401,7 @@
   var played = false;
   window.NDRank = {
     // save.js 가 쓰는 것
-    games: GAMES, rpc: rpc,
+    games: GAMES, rpc: rpc, T: T,
     who: function () { return who; },
     entry: function () { return entry; },
     nickForm: nickForm,
