@@ -198,8 +198,8 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 #note{font-size:14px;color:#7c6547;text-align:center}
 </style>
 <div id="ov"><div id="card" role="dialog" aria-modal="true"></div></div>
-<script src="rank.js?v=ca62484e"></script>
-<script src="save.js?v=360d7ebd"></script>
+<script src="rank.js?v=72d1d43f"></script>
+<script src="save.js?v=b035b58f"></script>
 <script>{
 // ───── 밸런스: 여기 숫자만 바꿔도 난이도가 달라집니다 ─────
 // 단계는 1~30으로 센다: 1~10 노멀, 11~20 나이트메어, 21~30 헬
@@ -249,7 +249,7 @@ const drawRanks=()=>{const box=$('card').querySelector('.rk');if(!box)return;box
  const d=document.createElement('div'),h=document.createElement('h3'),ol=document.createElement('ol'),top=(tops.find(x=>x.stage===k)?.top||[]).slice(0,3);h.textContent=t;
  ol.append(...top.map((r,i)=>{const li=document.createElement('li');li.className=r.me?'me':'';for(const[n,x]of[['i',i+1],['em',r.nickname],['span',k?r.a+'콤보':won(r.a)]])li.append(Object.assign(document.createElement(n),{textContent:x}));return li}));
  if(!top.length)ol.innerHTML='<li>기록 없음</li>';d.append(h,ol);return d}))};
-const ranking=()=>{drawRanks();NDRank.rpc('game_live',{p_game:'bungeo',p_stages:[0,1],p_token:NDRank.who()?.token??null}).then(d=>{if(Array.isArray(d)){tops=d;drawRanks()}})};
+const ranking=()=>{drawRanks();NDRank.rpc('game_live',{p_game:'bungeo',p_stages:[0,1],p_token:NDRank.token()}).then(d=>{if(Array.isArray(d)){tops=d;drawRanks()}})};
 
 // ───── 소리 ─────
 let ac;
