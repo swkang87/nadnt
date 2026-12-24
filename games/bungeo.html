@@ -28,11 +28,13 @@ h1,h2,.d{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-h
 #app{height:100%;touch-action:none;display:flex;flex-direction:column}
 .in{width:100%;max-width:560px;margin:0 auto;padding-inline:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:400px){#goal p{font-size:13px!important;letter-spacing:-.3px}#hud .in{gap:8px!important}}
 /* 홈페이지 상단 바는 카드가 떠 있을 때만, 장사 중에는 왼쪽 위 뒤로가기만 보인다 */
 .kbg-bar{position:fixed;inset:0 0 auto}
 body:has(#ov[hidden]) .kbg-bar{display:none}
 #ov{padding-top:60px!important}
 #back{position:absolute;left:6px;top:0;z-index:4;width:44px;height:44px;border-radius:0 0 12px 12px;background:#a92817;display:grid;place-items:center}
+#cash{position:absolute;right:max(16px,calc(50% - 264px));top:0;padding:3px 10px 4px;border-radius:0 0 10px 10px;background:var(--ink);color:var(--gold);font-size:15px;line-height:16px;white-space:nowrap}
 #back svg{width:22px;fill:none;stroke:var(--cream);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body>
 <nav class="kbg-bar">
@@ -91,7 +93,7 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 .pop{position:absolute;z-index:5;font-size:24px;color:var(--gold);pointer-events:none;animation:pop 1s forwards;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;white-space:nowrap;transform:translateX(-50%)}
 @keyframes pop{to{transform:translate(-50%,-46px);opacity:0}}
 </style>
-<div id="awn"><button id="back" aria-label="뒤로가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+<div id="awn"><span id="cash" class="d"></span><button id="back" aria-label="뒤로가기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
 <div id="street"><svg id="town" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <path d="M0 300V130h70V80h90v60h60V50h110v100h80V100h100v50h70V60h100v80h60v-30h60v190z" fill="#6b3563"/>
 <g fill="#ffd77a"><path d="M88 100h14v16H88zM120 100h14v16h-14zM88 134h14v16H88zM240 74h16v18h-16zM272 74h16v18h-16zM304 108h12v18h-12zM240 142h16v18h-16zM430 122h14v16h-14zM462 156h14v16h-14zM600 84h16v18h-16zM632 84h16v18h-16zM664 118h14v18h-14zM600 150h16v18h-16z"/></g>
@@ -172,7 +174,7 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 <script src="save.js?v=e8576d11"></script>
 <script>{
 // ───── 밸런스: 여기 숫자만 바꿔도 난이도가 달라집니다 ─────
-const DAY=75, PRICE=700;
+const DAY=75, PRICE=700, COST=100; // 붕어빵 한 개 값 / 반죽을 한 번 부을 때 나가는 재료비
 const COOK=3.2, SAFE=3.6;            // 한 면 익는 시간 / 익은 뒤 타기까지 여유(초)
 const MAX=20;                        // 쌓아 둘 수 있는 붕어빵 개수
 const GLOW=1, GLOW_LEN=1;            // 다 익고 몇 초 뒤부터 / 몇 초 동안 빛나는지(이때 꺼내면 황금)
@@ -188,7 +190,7 @@ const UPS=[
  ['soup','어묵 국물 서비스','손님이 20% 더 기다림',10000,3]];
 
 const $=i=>document.getElementById(i), won=n=>n.toLocaleString('ko-KR')+'원';
-const KEY='bungeo-night-1', fresh=()=>({day:1,money:0,best:0,total:0,combo:0,mute:false,up:{fire:0,soup:0}});
+const KEY='bungeo-night-1', fresh=()=>({day:1,money:0,best:0,total:0,combo:0,streak:0,mute:false,up:{fire:0,soup:0}});
 let sv=fresh(), G=null, run=false, fire=false;
 const heat=on=>{fire=on;$('heat').classList.toggle('on',on);$('pan').classList.toggle('fire',on)};
 let blocked=false;                   // 다른 탭이 이어받았거나 닉네임을 바꾸는 중이면 저장하지 않는다
@@ -229,7 +231,7 @@ const shake=el=>{el.classList.remove('no');void el.offsetWidth;el.classList.add(
 // s: 0 빈 틀, 1 반죽, 2 앞면, 3 뒷면, 4 탐
 const need=m=>m.s===3?cook()*.8:cook();
 const tap=i=>{if(!run)return;const m=G.m[i],v=mel[i];if(!m)return;
- if(m.s===0){m.s=1;m.t=0;beep(240,.12,'sine',.18,150)}
+ if(m.s===0){m.s=1;m.t=0;G.cost+=COST;hud();beep(240,.12,'sine',.18,150)}
  else if(m.s===1){m.s=2;m.t=0;beep(330,.08)}
  else if(m.s===2&&m.t<need(m)){shake(v.e);pop(v.e,'아직!');beep(160,.08,'square',.05)}
  else if(m.s===2){m.s=3;m.t=0;m.w=performance.now();beep(420,.12,'triangle',.14,620)}
@@ -357,7 +359,8 @@ const give=k=>{if(!run)return;const i=G.sel,c=G.c[i];
   const pay=c.g*PRICE;G.combo=0;G.sale+=pay;if(pay){G.ok++;pop(c.e,'+'+won(pay))}else G.lost++;
   say(c.e,pay?`${c.g}개 값만 낼게요`:'이건 못 먹겠네요');beep(300,.25,'sawtooth',.06,180);gone(i);drawPile();return}
  if(rest>0){c.od.innerHTML=orderHTML(c);c.e.setAttribute('aria-label',`손님 ${i+1}: ${c.od.textContent}`);say(c.e,`${rest}개 더 주세요`);beep(520,.08);drawPile();return}
- const more=-rest,sulk=c.who===3&&!more,pay=c.n*PRICE,tip=!sulk&&c.t/c.max>.6?Math.ceil(pay*.2/100)*100:0;
+ // 진상손님은 주문보다 1개 많은 것이 기본이라, 덤은 그다음부터 센다(more가 -1이면 투덜댄다)
+ const more=-rest-(c.who===3?1:0),sulk=more<0,pay=c.n*PRICE,tip=!sulk&&c.t/c.max>.6?Math.ceil(pay*.2/100)*100:0;
  G.combo=more>0?G.combo+1:0;sv.combo=Math.max(sv.combo,G.combo);const bonus=more>0?BONUS*Math.min(COMBO_MAX,G.combo):0;
  G.sale+=pay+tip+bonus;G.ok++;pop(c.e,'+'+won(pay+tip+bonus)+(tip?' 팁!':''));
  if(sulk){say(c.e,'덤도 안 줘요? 쳇!',1);beep(300,.25,'sawtooth',.06,180)}
@@ -366,8 +369,8 @@ const give=k=>{if(!run)return;const i=G.sel,c=G.c[i];
 const gone=i=>{slots[i].replaceChildren();G.c[i]=null;if(G.sel===i)G.sel=-1};
 
 // ───── 하루 진행 ─────
-const hud=()=>{$('day').textContent=sv.day+'일째';$('sale').textContent=won(G.sale);$('tgt').textContent='/ '+won(target(sv.day));$('gb').style.transform=`scaleX(${Math.min(1,G.sale/target(sv.day))})`;$('time').textContent=Math.ceil(G.t)};
-const setup=()=>{heat(false);buildPan();G={t:DAY,sale:0,ok:0,lost:0,burn:0,nx:1,combo:0,pile:[],sel:-1,c:[null,null,null],m:mel.map(()=>({s:0,t:0}))};
+const hud=()=>{$('day').textContent=sv.day+'일째';$('sale').textContent=won(G.sale);$('tgt').textContent='/ '+won(target(sv.day)).slice(0,-1);$('gb').style.transform=`scaleX(${Math.min(1,G.sale/target(sv.day))})`;$('time').textContent=Math.ceil(G.t);$('cash').textContent='가진 돈 '+won(sv.money+G.sale-G.cost)};
+const setup=()=>{heat(false);buildPan();G={t:DAY,sale:0,ok:0,lost:0,burn:0,cost:0,nx:1,combo:sv.streak,pile:[],sel:-1,c:[null,null,null],m:mel.map(()=>({s:0,t:0}))};
  slots.forEach(s=>s.replaceChildren());mel.forEach((_,i)=>drawMold(i));drawPile();hud()};
 let last=0;
 // 화력은 익는 속도와 타는 속도를 함께 올린다. 다 익은 뒤 빛이 끝날 때까지는 화력과 상관없이 실제 초로 잰다.
@@ -382,28 +385,28 @@ const loop=n=>{if(!run)return;const dt=Math.min(.1,(n-last)/1000);last=n;step(dt
 const go=()=>{$('ov').hidden=true;run=true;last=performance.now();requestAnimationFrame(loop)};
 const card=h=>{$('card').innerHTML=h;$('ov').hidden=false;$('ov').scrollTop=0;$('card').querySelector('.go')?.focus({preventScroll:true})};
 // 하루 중간 상태를 1초마다 저장해, 새로고침해도 그 시각과 매출에서 이어진다(하루를 처음부터 다시 할 수 없게)
-const saveMid=()=>{const{t,sale,ok,lost,burn,combo,pile}=G;sv.mid={t,sale,ok,lost,burn,combo,pile};keep()};
+const saveMid=()=>{const{t,sale,ok,lost,burn,cost,combo,pile}=G;sv.mid={t,sale,ok,lost,burn,cost,combo,pile};keep()};
 const start=()=>{const w=NDSave.syncing();if(w){wake();const b=$('st');b.disabled=true;b.textContent='불러오는 중';const on=()=>{if($('ov').hidden||!b.isConnected)return;b.disabled=false;b.textContent=label()};w.then(on,on);return}
  read();try{localStorage.setItem('bungeo_tab',Date.now())}catch(e){}NDRank.play();wake();setup();if(sv.mid){Object.assign(G,sv.mid);drawPile();hud()}saveMid();NDSave.bungeo();go()};
 
 const label=()=>sv.mid?sv.day+'일째 이어서 하기':sv.day>1?sv.day+'일째 장사 시작':'장사 시작';
 const intro=()=>{setup();card(`<h1>붕어빵타이쿤</h1>${fish('#d98a35')}
-<ol><li>빈 틀을 누르면 <b>반죽</b>, 또 누르면 <b>팥</b>. 노란 테두리가 뜨면 <b>뒤집고</b>, 다시 뜨면 <b>꺼내요</b>.</li><li>다 익고 1초 뒤 <b>빛날 때</b> 꺼내면 <b>황금붕어빵</b>, 2개로 쳐요.</li><li><b>화력</b>을 누르고 있으면 빨리 익고, 타는 것도 빨라요.</li><li>꺼낸 붕어빵은 차례로 쌓여요. <b>손님</b>을 고르고 <b>몇 개</b> 줄지 누르면 먼저 꺼낸 것부터 나가요.</li><li>주문보다 <b>더 주면</b> 보너스, 연속이면 콤보!</li><li>하루 <b>목표 매출</b>을 못 채우면 게임오버예요.</li></ol>
-<p style="font-size:14px">덜 익거나 탄 것은 뚱뚱한 손님만 개수로 쳐요. 할아버지께 탄 것은 금물, 진상손님은 덤을 바라요.</p>
+<ol><li>빈 틀을 누르면 <b>반죽</b>, 또 누르면 <b>팥</b>. 노란 테두리가 뜨면 <b>뒤집고</b>, 다시 뜨면 <b>꺼내요</b>.</li><li>다 익고 1초 뒤 <b>빛날 때</b> 꺼내면 <b>황금붕어빵</b>, 2개로 쳐요.</li><li><b>화력</b>을 누르고 있으면 빨리 익고, 타는 것도 빨라요.</li><li>꺼낸 붕어빵은 차례로 쌓여요. <b>손님</b>을 고르고 <b>몇 개</b> 줄지 누르면 먼저 꺼낸 것부터 나가요.</li><li>주문보다 <b>더 주면</b> 보너스, 연속이면 콤보!</li><li>반죽을 부을 때마다 <b>재료비 ${won(COST)}</b>. 남은 붕어빵은 다음 날 못 팔아요.</li><li>하루 <b>목표 매출</b>을 못 채우면 게임오버예요.</li></ol>
+<p style="font-size:14px">덜 익거나 탄 것은 뚱뚱한 손님만 개수로 쳐요. 할아버지께 탄 것은 금물, 진상손님은 1개 더 주는 것이 기본이에요.</p>
 <p style="font-size:14px">키보드: 숫자 키패드 틀, 스페이스 화력, Q·W·E 손님, 윗줄 숫자 1~9와 0(10개)으로 개수</p>
 <button class="go d" id="st">${label()}</button><p id="note" data-cloud-note></p>${sv.day>1||sv.mid?'<button class="lk" id="rs">처음부터 다시 하기</button>':''}${board()}`);
  NDSave.note();ranking();
  $('st').onclick=start;if($('rs'))$('rs').onclick=()=>{const b=$('rs');if(!b.dataset.y){b.dataset.y=1;b.textContent='정말 지울까요? 한 번 더 누르면 초기화';return}if(sv.mid)sv.total+=sv.mid.sale;record();restart();intro()}};
-const endDay=()=>{run=false;delete sv.mid;heat(false);const win=G.sale>=target(sv.day),d=sv.day;sv.money+=G.sale;sv.total+=G.sale;if(!win)return over();sv.best=Math.max(sv.best,d);sv.day++;keep();NDSave.bungeo();
- const s={d,sale:G.sale,ok:G.ok,lost:G.lost,burn:G.burn};[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110));shop(s)};
+const endDay=()=>{run=false;delete sv.mid;heat(false);const win=G.sale>=target(sv.day),d=sv.day;sv.money+=G.sale-G.cost;sv.total+=G.sale;sv.streak=G.combo;if(!win)return over();sv.best=Math.max(sv.best,d);sv.day++;keep();NDSave.bungeo();
+ const s={d,sale:G.sale,ok:G.ok,lost:G.lost,burn:G.burn,cost:G.cost};[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110));shop(s)};
 // 목표를 못 채우면 게임오버: 순위에 남기고 돈, 업그레이드, 날짜를 처음으로 되돌린다
 const restart=()=>{const m=sv.mute,b=sv.best;sv=fresh();sv.mute=m;sv.best=b;keep();NDSave.bungeo()};
 const over=()=>{const{day:d,total,combo}=sv;record();beep(300,.6,'triangle',.12,110);
- const h=`<h1>게임 오버</h1><p>${d}일째 목표까지 <b>${won(target(d)-G.sale)}</b> 모자랐어요.</p>
+ const h=`<h1>게임 오버</h1><p>${d}일째 목표까지 <b>${won(target(d)-G.sale)}</b> 모자랐어요.</p><p>오늘 쓴 재료비 <b>${won(G.cost)}</b></p>
 <p class="d" style="font-size:22px">총매출 ${won(total)}<br>최대 ${combo}콤보</p><div id="res"></div>${board()}<button class="go d" id="st">1일째부터 다시</button>`;
  restart();card(h);ranking();$('st').onclick=start};
 const shop=s=>{card(`<h2>${s.d}일째 목표 달성!</h2>
-<p>오늘 매출 <b>${won(s.sale)}</b> · 손님 ${s.ok}명 · 놓친 손님 ${s.lost}명 · 태운 것 ${s.burn}개</p><p>지금까지 총매출 <b>${won(sv.total)}</b> · 최대 <b>${sv.combo}콤보</b></p>
+<p>오늘 매출 <b>${won(s.sale)}</b> · 손님 ${s.ok}명 · 놓친 손님 ${s.lost}명 · 태운 것 ${s.burn}개</p><p>오늘 쓴 재료비 <b>${won(s.cost)}</b></p><p>지금까지 총매출 <b>${won(sv.total)}</b> · 최대 <b>${sv.combo}콤보</b></p>
 <p class="d" style="font-size:22px">가진 돈 ${won(sv.money)}</p>
 ${UPS.map(([k,n,t,p,mx])=>{const l=sv.up[k],c=p*(l+1),f=l>=mx;return `<div class="up"><div><strong>${n}${mx>1?` ${l}/${mx}`:''}</strong>${t}</div><button data-k="${k}" data-c="${c}" ${f||sv.money<c?'disabled':''}>${f?'완료':won(c)}</button></div>`}).join('')}
 <button class="go d" id="st">${sv.day}일째 장사 시작</button>`);
