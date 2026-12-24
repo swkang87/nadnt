@@ -26,8 +26,8 @@ create table game.boards (
   game   text not null,
   stage  int  not null,
   a_desc boolean not null,
-  a_min  int not null,
-  a_max  int not null,
+  a_min  bigint not null,
+  a_max  bigint not null,
   b_max  int not null,
   primary key (game, stage)
 );
@@ -43,7 +43,7 @@ create table game.records (
   player_id   uuid not null references game.players on delete cascade,
   game        text not null,
   stage       int  not null,
-  a           int  not null,
+  a           bigint not null,   -- 기부 점수는 int 범위를 넘을 수 있다
   b           int  not null,
   achieved_at timestamptz not null default now(),
   primary key (player_id, game, stage),
@@ -144,7 +144,7 @@ create function game.rank_of(p_player uuid, p_game text, p_stage int) returns in
       < (case when d.a_desc then -m.a else m.a end, m.b, m.achieved_at)
 $$;
 
-create function public.game_submit(p_token text, p_game text, p_stage int, p_a int, p_b int) returns json
+create function public.game_submit(p_token text, p_game text, p_stage int, p_a bigint, p_b int) returns json
 language plpgsql volatile security definer set search_path = '' as $$
 declare v_player uuid := game.player_of(p_token); d game.boards; m game.records; v_new boolean := false;
 begin
@@ -200,9 +200,9 @@ end $$;
 
 revoke all on all functions in schema game from public;
 revoke all on function public.game_signup(text, text, text), public.game_login(text, text), public.game_logout(text),
-  public.game_submit(text, text, int, int, int), public.game_ranking(text, int, text), public.game_me(text), public.game_delete(text) from public;
+  public.game_submit(text, text, int, bigint, int), public.game_ranking(text, int, text), public.game_me(text), public.game_delete(text) from public;
 grant execute on function public.game_signup(text, text, text), public.game_login(text, text), public.game_logout(text),
-  public.game_submit(text, text, int, int, int), public.game_ranking(text, int, text), public.game_me(text), public.game_delete(text) to anon;
+  public.game_submit(text, text, int, bigint, int), public.game_ranking(text, int, text), public.game_me(text), public.game_delete(text) to anon;
 
 -- 플레이 횟수(비회원 포함, 날짜별 합계만 저장)와 인기 게임
 create table game.plays (
@@ -237,7 +237,10 @@ revoke all on function public.game_play(text), public.game_popular() from public
 grant execute on function public.game_play(text), public.game_popular() to anon;
 
 -- 광고 보고 온 영주: a = 용광로 레벨(31~35 는 불의 수정 1~5단계), b = 플레이 시간(초)
-insert into game.boards values ('snow-lord', 0, true, 2, 35, 100000000);
+insert into game.boards values
+  ('snow-lord', 0, true,  2,   35,               100000000),
+  ('snow-lord', 1, false, 300, 100000000,        0),   -- 엔딩까지 걸린 플레이 시간(초, 짧을수록 좋음)
+  ('snow-lord', 2, true,  1,   9007199254740991, 0);   -- 한 게임의 누적 연맹 기부 점수
 
 -- 이어하기 저장. slot 은 게임 이름, 'best' 는 단계별 최고 등급 모음.
 -- tag 는 저장할 때마다 브라우저가 새로 만드는 표시로, 다른 기기의 저장을 모르고 덮어쓰는 것을 막는다.
@@ -283,3 +286,20 @@ end $$;
 
 revoke all on function public.game_load(text, text), public.game_save(text, text, text, text, text) from public;
 grant execute on function public.game_load(text, text), public.game_save(text, text, text, text, text) to anon;
+
+-- 게임 화면에 띄우는 랭킹: 여러 단계의 위 5명과 내 순위를 한 번에
+create function public.game_live(p_game text, p_stages int[], p_token text default null) returns json
+language plpgsql stable security definer set search_path = '' as $$
+declare v_player uuid := game.player_of(p_token);
+begin
+  return (select coalesce(json_agg(json_build_object('stage', d.stage,
+      'top', (select coalesce(json_agg(json_build_object('nickname', p.nickname, 'a', t.a, 'me', coalesce(t.player_id = v_player, false)) order by t.n), '[]')
+              from (select r.player_id, r.a, row_number() over (order by case when d.a_desc then -r.a else r.a end, r.b, r.achieved_at) n
+                    from game.records r where r.game = d.game and r.stage = d.stage order by n limit 5) t
+              join game.players p on p.id = t.player_id),
+      'me', (select json_build_object('rank', game.rank_of(v_player, d.game, d.stage), 'a', r.a)
+             from game.records r where r.player_id = v_player and r.game = d.game and r.stage = d.stage)) order by d.stage), '[]')
+    from game.boards d where d.game = p_game and d.stage = any (p_stages));
+end $$;
+revoke all on function public.game_live(text, int[], text) from public;
+grant execute on function public.game_live(text, int[], text) to anon;

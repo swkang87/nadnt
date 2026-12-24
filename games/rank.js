@@ -10,6 +10,7 @@
   function num(n) { return Number(n).toLocaleString('ko-KR'); }
   function time(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
+  function clock(s) { return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(function (n, i) { return i ? String(n).padStart(2, '0') : n; }).join(':'); }
   function hours(s) { var m = Math.floor(s / 60); return m < 60 ? m + '분' : Math.floor(m / 60) + '시간 ' + m % 60 + '분'; }
 
   // 게임 추가: 여기에 이름, 단계, 기록 표시 방법을 넣고 db/games.sql 의 game.boards 에도 단계를 넣는다.
@@ -46,8 +47,8 @@
     },
     'snow-lord': {
       name: '광고 보고 온 영주',
-      stages: ['용광로 레벨'],
-      show: function (a, b) { return (a > 30 ? '불의 수정 ' + (a - 30) + '단계' : '용광로 ' + a + '레벨') + ' · ' + hours(b); }
+      stages: ['용광로 레벨', '최단 시간 엔딩', '기부왕'],
+      show: function (a, b, stage) { return stage === 1 ? clock(a) : stage === 2 ? num(a) + '점' : (a > 30 ? '불의 수정 ' + (a - 30) + '단계' : '용광로 ' + a + '레벨') + ' · ' + hours(b); }
     }
   };
   var ERR = {
@@ -174,7 +175,7 @@
         if (!rows.length) return;
         body.append(el('h3', { textContent: GAMES[g].name }), el('ul', { class: 'ndr-list' }, ...rows.map(function (r) {
           return el('li', {}, el('span', { class: 'ndr-name', textContent: GAMES[g].stages[r.stage] }),
-            el('span', { class: 'ndr-rec', textContent: GAMES[g].show(r.a, r.b) }), el('b', { textContent: r.rank + '위' }));
+            el('span', { class: 'ndr-rec', textContent: GAMES[g].show(r.a, r.b, r.stage) }), el('b', { textContent: r.rank + '위' }));
         })));
       });
       body.append(el('div', { class: 'ndr-foot' },
@@ -221,7 +222,7 @@
       if (d.error) return out.replaceChildren(el('p', { class: 'ndr-empty', textContent: ERR.net }));
       var row = function (r) {
         return el('li', { class: r.me ? 'ndr-me' : '' }, el('b', { textContent: r.rank }), el('span', { class: 'ndr-name', textContent: r.nickname }),
-          el('span', { class: 'ndr-rec', textContent: GAMES[game].show(r.a, r.b) }));
+          el('span', { class: 'ndr-rec', textContent: GAMES[game].show(r.a, r.b, stage) }));
       };
       out.replaceChildren(d.top.length ? el('ol', { class: 'ndr-list ndr-rank' }, ...d.top.map(row)) : el('p', { class: 'ndr-empty', textContent: '아직 기록 없음. 첫 1위 도전' }));
       if (d.me && d.me.rank > d.top.length) out.append(el('ol', { class: 'ndr-list ndr-rank' }, row({ rank: d.me.rank, nickname: who.nickname, a: d.me.a, b: d.me.b, me: true })));
@@ -290,7 +291,7 @@
         rpc('game_submit', { p_token: who.token, p_game: HERE, p_stage: rec.stage, p_a: rec.a, p_b: rec.b || 0 }).then(function (d) {
           if (d.error === 'no_session') return save();
           if (d.error) return line.replaceChildren(el('span', { textContent: ERR[d.error] || ERR.net }), d.error === 'net' ? btn('다시 저장', save) : '');
-          line.replaceChildren(el('span', { textContent: (d.is_best ? '최고 기록 저장' : '내 최고 ' + GAMES[HERE].show(d.a, d.b)) + ' · ' + d.rank + '위' }), rankBtn());
+          line.replaceChildren(el('span', { textContent: (d.is_best ? '최고 기록 저장' : '내 최고 ' + GAMES[HERE].show(d.a, d.b, last)) + ' · ' + d.rank + '위' }), rankBtn());
         });
       }
       save();

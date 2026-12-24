@@ -37,6 +37,18 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .kbg-bar{position:fixed;inset:0 0 auto;z-index:13}
 body:not(:has(#menu:not([hidden]))):not(:has(#storage:not([hidden]))) .kbg-bar{display:none}
 body #menu.ov{padding-top:52px;justify-content:flex-start}body #menu #lobby{margin-block:auto}
+#live{position:absolute;left:14px;bottom:max(164px,calc(env(safe-area-inset-bottom) + 164px));width:min(196px,54vw);font-size:13px;line-height:1.25;color:#fff}
+#live button{pointer-events:auto;display:block;width:100%;text-align:left;color:inherit;background:#17324fc4;border-radius:13px;padding:5px 9px}
+#live .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 6px;line-height:18px}
+#live .top small,#live h4{font-size:12px;font-weight:400;color:#ffe48a;margin:0}
+#live .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#live .full{background:#17324ff0;border-radius:13px;padding:8px 10px;margin-bottom:5px}
+#live ol{list-style:none;margin:2px 0 8px;padding:0}
+#live li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:5px;padding:2px 0}
+#live li.me{color:#ffe48a}#live .full p{margin:0;color:#d3ebfc}
+#live.open{width:min(236px,70vw)}
+#live .new{animation:liveNew 1.6s}@keyframes liveNew{0%,60%{background:#ac214a}}
+@media(max-height:520px) and (min-width:790px){#live{left:114px;bottom:14px}}
 #lobby .cloud{text-align:center;font-size:14px;margin:10px 0 0;word-break:keep-all}
 </style>
 <canvas id="gl" aria-label="게임 화면"></canvas><canvas id="fc" aria-label="낚시 화면" hidden></canvas>
@@ -215,6 +227,7 @@ h1{font-size:clamp(46px,13.500vw,62px);line-height:1.05;margin:0 0 auto;padding-
 <div id="ob"></div><div id="big" class="o"></div><div id="lbs"></div><div id="tip" role="status" hidden><img id="tipFace" alt=""><div><b>짱구의 꿀팁</b><span id="tipText"></span></div></div><div id="chat"></div>
 <div id="coldAlert" role="alert" hidden></div>
 <div id="visitor" hidden role="status"><span id="visitWords"></span></div>
+<div id="live" hidden></div>
 <button id="giftRoute" hidden aria-pressed="false"><span>♥</span><b></b></button>
 <div id="complaint" hidden></div>
 <div id="trapNote" role="status" hidden></div>
@@ -330,6 +343,7 @@ html[lang=en] #max{font-size:18px}
 </script>
 <script src="rank.js"></script>
 <script src="save.js"></script>
+<script src="live.js"></script>
 <script>
 {
 let EN=false;
@@ -1946,7 +1960,7 @@ const OPEN={3:msg(135),4:msg(136),5:msg(137),7:msg(138),8:msg(139),9:msg(140),10
 function levelUp(){V.w=0;V.m=0;V.coal-=needC(V.fur);V.iron-=needI(V.fur);if(V.fur<30)V.fur++;else{V.cry-=FCC[V.fc];V.fc++}growthTime=calm?0:3.25;S.ring=1;S.shake=.4;S.temp=Math.min(HEAT_MAX,S.temp+COLD.up);for(const f of foes)if(hyp(f.x,f.z)<13)hurt(f,1e9,1);foes=foes.filter(f=>!f.dead);burst(0,4,0,V.fc?'zap':'fire',40);beep('lv',330,.6,'triangle',.14,1100);
   big(V.fc?msg(153)+V.fc+msg(13):msg(154)+V.fur);if(V.fur>=LV.hero&&!V.hs[0])V.hs[0]=1;if(!V.fc&&OPEN[V.fur])news(OPEN[V.fur]);if(V.fur===LV.gem&&!V.fc)for(const k of Object.keys(V.gems).sort((a,b)=>V.gems[b]-V.gems[a])){const i=V.slot.indexOf(null);if(i>=0&&V.gems[k]&&!V.slot.includes(k))V.slot[i]=k}S.g.cd=Math.min(S.g.cd,6);save();}
 // 끝 장면은 화면이 비었을 때 띄운다. end=2가 되어야 본 것으로 친다
-function ending(){if(V.fc<5||V.end===2||growthTime>1.9||J||boss||S.raid)return;V.end=2;save();sheet(msg(155),msg(156,clock(V.time),V.bears,V.wins),msg(157));showGiftAward()}
+function ending(){if(V.fc<5||V.end===2||growthTime>1.9||J||boss||S.raid)return;V.end=2;V.endTime=V.time;save();sheet(msg(155),msg(156,clock(V.time),V.bears,V.wins),msg(157));showGiftAward()}
 function bought(z){S.shake=.2;burst(z.x,.5,z.z,'spark',26);beep('buy',523,.35,'triangle',.14,1046);big(z.id==='wood'?msg(158):z.id==='hunt'?msg(159):z.id==='miner'?msg(160):z.id==='axe'?msg(161)+nAxe()+msg(162):z.id==='pack'?msg(163)+cap()+msg(164):z.id==='boot'?msg(165):z.n+'!');if(z.id==='wood'||z.id==='hunt'||z.id==='miner')addNpc(z.id);save()}
 function go(n,x,z,sp,near,dt){const d=hyp(x-n.x,z-n.z);if(d<near)return true;n.x+=(x-n.x)/d*sp*dt;n.z+=(z-n.z)/d*sp*dt;n.ry=Math.atan2(x-n.x,z-n.z);return false}
 function npc(n,dt){n.cd-=dt;n.dig=Math.max(0,(n.dig||0)-dt);if(n.k==='miner'){return miner(n,dt)}const w=n.k==='wood',max=10;
@@ -3347,7 +3361,7 @@ function hud(){updateMorale();$('hud').classList.toggle('rain',mode==='camp'&&!!
   for(const[k,v,on,full]of RES){const e=$('r_'+k);e.hidden=!on();const t=num(v());if(e.lastChild.textContent!==t)e.lastChild.textContent=t;e.className=full&&full()?'full':''}$('res').hidden=mode!=='camp';
   const mb=$('max');mb.hidden=mode!=='camp'||V.fur<LV.coal;mb.disabled=!S.boost&&V.coal<1;mb.className='br'+(S.boost?' on':S.bz>0&&V.coal>=1?' call':'');mb.setAttribute('aria-pressed',!!S.boost);
   $('cash').textContent='$'+num(V.cash);
-  $('giftRoute').hidden=mode!=='camp'||!!J;
+  $('giftRoute').hidden=mode!=='camp'||!!J;$('live').hidden=mode!=='camp'||!!J||!!S.raid;
   const b=boss||(wild&&wild.kneel<=0?wild:null);$('boss').hidden=!b||mode!=='camp';if(b){$('boss').firstChild.style.transform=`scaleX(${cl(b.hp/b.max,0,1)})`;$('boss').lastChild.textContent=boss?msg(367):msg(166)+PET[b.k][0]}
   if(J){$('boss').hidden=false;$('boss').firstChild.style.transform=`scaleX(${cl(J.hp/100,0,1)})`;$('boss').lastChild.textContent=msg(368)+Math.max(0,Math.ceil(J.hp))+'%'}
   $('cap').hidden=mode!=='castle';if(C&&mode==='castle'){$('cap').children[0].style.transform=`scaleX(${C.a/100})`;$('cap').children[1].style.transform=`scaleX(${C.b/100})`;$('cap').lastChild.textContent=msg(369,Math.floor(C.a),clock(Math.max(0,C.t)),C.sv,Math.floor(C.b))}
@@ -3472,7 +3486,7 @@ function save(){
     if(!valid(d))throw Error('invalid snapshot');
     const old=localStorage.getItem(MAIN);
     if(old&&parseSave(old)){try{localStorage.setItem(PREV,old)}catch{}}
-    localStorage.setItem(MAIN,raw);lastWrite=d.at;$('disk').classList.remove('error');window.NDSave?.saved(V.fur+(V.fc||0));return true
+    localStorage.setItem(MAIN,raw);lastWrite=d.at;$('disk').classList.remove('error');window.NDSave?.saved(V);return true
   }catch{
     if(!$('disk').classList.contains('error'))notice(msg(396));
     $('disk').classList.add('error');return false
