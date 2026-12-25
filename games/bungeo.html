@@ -315,7 +315,8 @@ const WHO=[
  {n:'깡패',day:6,w:.7,man:1,t:'만족하지 못하면 틀 '+BREAK+'개를 부수고 다른 손님도 다 쫓아내요. 틀은 '+FIX+'초 뒤 고쳐져요.'},
  {n:'거지',day:5,w:.7,man:1,t:'돈을 안 내요. 그렇다고 만족시키지 못하면 재채기로 틀에 먼지를 날려요. 틀을 눌러 닦으세요.'},
  {n:'붕어빵신사',day:4,w:1,man:1,t:'o와 O로만 말해요. 큰 O의 개수가 주문 개수예요.'},
- {n:'외계인',day:7,w:.7,t:'몇 개를 달라고 하든 무조건 3개를 줘요. 맞히면 덤처럼 콤보가 올라요.'}];
+ {n:'외계인',day:7,w:.7,t:'몇 개를 달라고 하든 무조건 3개를 줘요. 맞히면 덤처럼 콤보가 올라요.'},
+ {n:'비닐공장 사장님',tag:'비닐 사장님',day:1,w:1,t:'주문한 만큼 주면 돼요. 맛있으면 투자를 고민해요.'}];
 // ───── 손님 그림: 순서는 WHO와 같다 ─────
 // f0은 평소 표정, f1은 기다리다 화난 표정(.mad)
 const INK='#3a1c17';
@@ -413,7 +414,16 @@ const CAST=[
   <path d="M60 17c30 0 43 17 40 38-3 22-22 43-40 43S23 77 20 55C17 34 30 17 60 17z" fill="#8fd67a"/><path d="M38 28q8-6 18-6" stroke="#d6f7c4" stroke-width="5" fill="none"/>${dots([[82,31],[90,41],[30,42]],3,'#6cb65c')}`,
   mood(`<path d="M28 50c8-9 24 0 25 14-10 6-25 0-25-14zM92 50c-8-9-24 0-25 14 10 6 25 0 25-14z" fill="#1b1430"/>`+dots([[37,53],[80,53]],4,'#fff')+dots([[45,60],[74,60]],2,'#b9a7ff')+line('M52 81q8 6 16 0',3),
    `<path d="M27 48l27 10c0 10-24 12-27-10zM93 48L66 58c0 10 24 12 27-10z" fill="#c2182b"/>`+dots([[40,56],[80,56]],3,'#ffd0d0')+`<path d="M49 85l5-6 6 6 6-6 5 6" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+vein(76,18))+dots([[57,72],[63,72]],1.6,INK),
-  `<path d="M108 52l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd447" stroke-width="2"/>`)];
+  `<path d="M108 52l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd447" stroke-width="2"/>`),
+ // 비닐공장 사장님: 비닐 타이쿤(vinyl.html)의 주인공. 노란 끈으로 묶은 옆머리, 빨간 체육복, 호루라기
+ art(`<path d="M80 26C92 4 112 12 111 34c-1 18-2 30 8 40-17 5-29-6-27-22 1-10 0-15-12-20z" fill="#2c1b18"/><path d="M100 24q5 12 1 28" stroke="#6b4a3f" stroke-width="3" fill="none"/>
+  <path d="M29 84C20 38 34 13 60 13s40 25 31 71q-8 5-15 1H44q-7 4-15-1z" fill="#2c1b18"/><path d="M50 74h20v18H50z" fill="#e0a883"/>
+  <path d="M10 130c0-28 14-41 38-44l12 10 12-10c24 3 38 16 38 44z" fill="#d8322f"/><path d="M25 100q-6 12-6 30M95 100q6 12 6 30" stroke="#fff" stroke-width="5" fill="none"/><path d="M60 97v33" stroke="#fff" stroke-width="3.4"/>
+  <path d="M48 86l12 24 12-24" fill="none"/><rect x="53" y="108" width="15" height="10" rx="4" fill="#ffc83d"/>
+  <ellipse cx="60" cy="55" rx="27" ry="27" fill="#f3c19c"/><path d="M32 57C29 28 43 16 60 16s31 12 28 41c-4-8-6-15-7-21-9-1-17-5-21-10-5 7-13 10-21 10-1 7-3 14-7 21z" fill="#2c1b18"/>
+  <ellipse cx="83" cy="22" rx="6.5" ry="9" transform="rotate(-40 83 22)" fill="#ffc83d"/>`,
+  blush(41,79,66,'#f0437a')+line('M42 54l-5-3M43 51l-4-4M78 54l5-3M77 51l4-4',2)+line('M60 60q4 4 0 5',2,'#b97f52')+mood(line('M42 46l12 3M78 46l-12 3',3.6)+eyes(48,72,56,4)+`<path d="M49 69q11 4 22 0-2 10-11 10t-11-10z" fill="#fff" stroke="#c22f4d" stroke-width="2.8" stroke-linejoin="round"/>`,
+   line('M41 44l14 7M79 44l-14 7',3.8)+eyes(48,72,57,3.6)+line('M52 76q8-7 16 0',3,'#c22f4d')+vein(88,40)))];
 const person=k=>CAST[k];
 // 뚱띵은 노멀에, 거지는 노멀과 나이트메어에 나오지 않는다
 const comes=(k,d)=>mode(d)===2||nth(d)>=WHO[k].day&&k!==10&&(k!==6||mode(d)>0);
@@ -424,12 +434,12 @@ const slots=[0,1,2].map(i=>{const d=document.createElement('div');d.style.height
 const mumble=n=>{const a=[...Array(n).fill('O'),...Array(1+Math.floor(Math.random()*4)).fill('o')];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a.join('')};
 const orderHTML=c=>{const left=c.n-c.g,say=c.id===11?`<span class="oo">${[...mumble(left)].map(x=>x==='O'?'<b>O</b>':'<em>o</em>').join('')}</span>`
  :`<span>${fish(TC[0])}${c.was?`<s>${c.was}</s>`:''}${c.id===12?c.show:left}개</span>`;
- return (/^(여고생|직장인)$/.test(WHO[c.id].n)?'':`<small>${WHO[c.id].n}</small>`)+say};
+ return (/^(여고생|직장인)$/.test(WHO[c.id].n)?'':`<small>${WHO[c.id].tag||WHO[c.id].n}</small>`)+say};
 const showOrder=c=>{c.od.innerHTML=orderHTML(c);c.e.setAttribute('aria-label',`손님 ${G.c.indexOf(c)+1}: ${c.od.textContent}`)};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const arrive=()=>{const i=[0,1,2].find(k=>!G.c[k]&&!slots[k].firstChild)??G.c.indexOf(null);if(i<0)return;
  // 이 단계에 나올 수 있고 지금 줄에 없는 손님 중에서 고른다
- const can=WHO.map((w,id)=>comes(id,sv.day)&&!G.c.some(c=>c&&c.id===id)?w.w:0);let x=Math.random()*can.reduce((a,b)=>a+b),id=0;while(id<12&&(x-=can[id])>=0)id++;while(!can[id])id--;
+ const can=WHO.map((w,id)=>comes(id,sv.day)&&!G.c.some(c=>c&&c.id===id)?w.w:0);let x=Math.random()*can.reduce((a,b)=>a+b),id=0;while(id<WHO.length-1&&(x-=can[id])>=0)id++;while(!can[id])id--;
  const top=maxOrder(sv.day),n=id===6?rnd(5,10):id===12?3:id===11?rnd(2,Math.min(6,top)):id===10?rnd(1,3):rnd(1,top); // 뚱띵은 단계와 상관없이 5~10개
  const max=(patience(sv.day)+n*2)*(1+.2*sv.up.soup),c={g:0,n,id,junk:0,gold:0,t:max,max,whim:WHIM[0]+Math.random()*(WHIM[1]-WHIM[0])};if(id===12)do c.show=rnd(1,9);while(c.show===3);
  const b=document.createElement('button');b.className='cu';b.innerHTML=`<div class="or"><div></div><div class="bar"><i></i></div></div>${person(id)}`;
@@ -453,7 +463,8 @@ const LINES=[
  {ok:['음. 오늘은 조용히 간다','맛은 있네. 간다','딱 맞네. 살았다, 너'],more:['덤? 이 가게는 내가 지킨다','형님이라고 불러도 된다'],gold:['오, 번쩍번쩍하네','금니보다 낫네'],junk:['탄 건 봐준다. 이번만','좀 덜 익었다? 넘어간다'],short:['개수가 모자라잖아!','셈을 못 해? 에잇!'],bad:['이걸 먹으라고? 에잇!'],late:['언제까지 기다려! 에잇!']},
  {ok:['고맙소, 돈은 없소','잘 먹겠소. 외상… 아니 공짜로','사흘 만에 먹는 밥이오'],more:['이런 은혜가! 돈은 없소만','내 부자 되면 갚으리다'],gold:['이걸 팔면 부자… 아니, 먹어야지'],junk:['탄 것도 감지덕지… 콜록','덜 익은 건 깡통에 구워 먹겠소'],short:['모자라… 에, 에… 에취!'],bad:['코가 간질… 에취!!'],late:['추워서… 에, 에… 에취!']},
  {ok:['OoO~','oOo.','O! oO~'],more:['OOO!!','oO! OO!!'],gold:['O…! OOO!!'],junk:['oo… O?','O… ooo'],short:['ooo!! O!!'],bad:['oooooo!!'],late:['o… oo… o.'],calm:['O… o… O…'],flee:['oOoOo!!']},
- {ok:['삐릿! 셋! 정답!','지구 맛, 셋, 완벽!','삐리리! 별로 가져간다'],gold:['삐릿! 빛나는 셋!'],junk:['검은 것은 연료로 쓴다','삐? 말랑한 표본이다'],short:['삐이… 셋이 아니다'],bad:['독극물 감지! 삐삐!'],odd:['셋! 셋! 셋이란 말이다!','삐이? 너무 많다. 셋!'],late:['신호 끊김… 복귀한다']}];
+ {ok:['삐릿! 셋! 정답!','지구 맛, 셋, 완벽!','삐리리! 별로 가져간다'],gold:['삐릿! 빛나는 셋!'],junk:['검은 것은 연료로 쓴다','삐? 말랑한 표본이다'],short:['삐이… 셋이 아니다'],bad:['독극물 감지! 삐삐!'],odd:['셋! 셋! 셋이란 말이다!','삐이? 너무 많다. 셋!'],late:['신호 끊김… 복귀한다']},
+ {ok:['맛있는데, 여기 투자해볼까?','맛있네! 투자하고 싶은데?','이 맛이면 투자할 만한데?'],more:['덤까지? 투자 결정했어요!','인심 좋네, 투자해볼까?'],gold:['황금이네! 바로 투자할게요!','이건 대박이다, 투자해볼까?'],junk:['불 조절만 되면 투자할 텐데','기계 열부터 다시 봐야겠네'],short:['수량이 안 맞네, 투자 보류!','납품은 개수가 생명인데'],bad:['이건 불량이네, 투자 취소!'],late:['공장 기계 돌리러 가야 돼요']}];
 let said='';
 const talk=(c,k)=>{const L=LINES[c.id],a=L[k]||(k==='calm'?CALM:k==='flee'?FLEE:k==='bad'?L.short:0)||L.ok,b=a.filter(x=>x!==said);return said=(b.length?b:a)[Math.floor(Math.random()*(b.length||a.length))]};
 const UPSET=/short|bad|burnt|sulk|odd|late|flee/;
