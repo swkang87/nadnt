@@ -19,11 +19,14 @@
 
   function furnace(a) { return a > 30 ? T('불의 수정 ' + (a - 30) + '단계', 'Fire Crystal ' + (a - 30)) : T('용광로 ' + a + '레벨', 'Furnace Lv. ' + a); }
 
-  // 붕어빵타이쿤의 도달 단계: 101~130 은 노멀, 나이트메어, 헬 1~10단계, 131 은 엔딩. 그보다 작으면 날짜로 세던 예전 기록
+  // 붕어빵타이쿤의 도달 단계: 101~130 은 노멀, 나이트메어, 헬 1~10단계, 141~160 은 슈크림 헬, 피자 헬 1~10단계, 161 은 엔딩.
+  // 131 은 헬이 마지막이던 때(2026-12-25 까지)의 엔딩. 101보다 작으면 날짜로 세던 예전 기록
   function bungeo(b) {
     if (b < 101) return T(b + '일째', 'day ' + b);
-    if (b > 130) return T('재벌 등극', 'Tycoon ending');
-    return T(['노멀', '나이트메어', '헬'], ['Normal', 'Nightmare', 'Hell'])[Math.floor((b - 101) / 10)] + ' ' + ((b - 101) % 10 + 1) + T('단계', '');
+    if (b > 160) return T('재벌 등극', 'Tycoon ending');
+    if (b === 131) return T('헬 클리어', 'Hell cleared');
+    if (b > 140) b -= 10;
+    return T(['노멀', '나이트메어', '헬', '슈크림 헬', '피자 헬'], ['Normal', 'Nightmare', 'Hell', 'Custard Hell', 'Pizza Hell'])[Math.floor((b - 101) / 10)] + ' ' + ((b - 101) % 10 + 1) + T('단계', '');
   }
 
   // 글은 T('한국어', 'English') 로 넣는다.

@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>붕어빵타이쿤 | 나든기술</title>
-<meta name="description" content="겨울밤 포장마차에서 붕어빵을 굽고 뒤집어 파는 장사 게임. 노멀, 나이트메어, 헬 30단계의 목표 수익을 채우면 붕어빵 재벌.">
+<meta name="description" content="겨울밤 포장마차에서 붕어빵을 굽고 뒤집어 파는 장사 게임. 노멀부터 피자 헬까지 50단계의 목표 수익을 채우면 붕어빵 재벌.">
 <link rel="canonical" href="https://nadnt.com/games/bungeo.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="나든기술">
@@ -69,7 +69,7 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 <div id="hud"><div class="in"><b class="d" id="day"></b>
 <div id="goal"><p><span id="sale">0원</span><span id="tgt">목표 0원</span></p><div class="bar"><i id="gb"></i></div></div>
 <button id="nx" hidden><small></small><b class="d"></b></button>
-<b class="d" id="time" aria-label="남은 시간">75</b>
+<b class="d" id="time" aria-label="남은 시간">60</b>
 <button id="snd" aria-label="소리 끄기"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path id="wave" d="M15.5 8a5 5 0 010 8M18 5a9 9 0 010 14" fill="none" stroke="#fff0d2" stroke-width="2" stroke-linecap="round"/></svg></button>
 <button id="pau" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div></div>
 <style>
@@ -157,13 +157,23 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 #fil{background:#1c181a;padding-bottom:env(safe-area-inset-bottom,0px)}
 #fil .in{display:grid;padding-block:8px}
 #fil button{height:58px;border-radius:12px;background:#3a3336;font-size:20px;display:flex;align-items:center;justify-content:center;gap:9px}
+#fil .in:has(#kinds:not([hidden])){grid-template-columns:auto 1fr;gap:8px}
+#kinds{display:flex;gap:5px}#kinds[hidden],#kinds [hidden],.kd[hidden]{display:none!important}
+#fil #kinds button{width:62px;font-size:18px;opacity:.75}#fil #kinds button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 2px var(--ink),0 0 0 4px var(--gold)}
+.kd{font:700 13px/1 "Noto Sans KR",sans-serif;padding:3px 5px;border-radius:6px;white-space:nowrap}
+.m b{z-index:1}.m .kd{position:absolute;right:5px;top:5px;font-size:12px}
+.or .oo em.kd{font:700 12px/1 "Noto Sans KR",sans-serif;opacity:1;align-self:center}
+#pile.k2,#pile.k3{grid-template:none;grid-auto-rows:1fr;padding:3px 6px 6px 4px;gap:1px}#pile.k3{height:66px}
+#pile>div{display:flex;align-items:center;gap:4px}#pile .kd{width:40px;padding:2px 0;text-align:center;font-size:12px}
+#pile p{flex:1;margin:0;display:flex}#pile p svg{flex:0 0 9%;width:9%;margin-right:-4.2%;height:17px;max-height:none}#pile>div>b{font-size:14px;line-height:1;width:17px;text-align:right}
+.new{margin:-22px -20px 14px;padding:14px 16px;text-align:center;background:linear-gradient(#3d2452,#a8486b);color:var(--cream)}.new svg{width:46%;display:block;margin:6px auto}#card .new p{margin:0}.new p:first-child{color:var(--gold);font-weight:700;font-size:18px}
 #fil #heat{background:#c8431a;color:#fff;font-size:22px}
 #heat svg{width:24px;fill:#ffc94d}
 #fil #heat.on{background:#ffc94d;color:var(--ink)}#heat.on svg{fill:#d63a26}
 </style>
 <div id="cnt"><div class="in"><div id="row"><div id="pile"></div><span id="cap"></span></div><div id="num"></div></div></div>
 <div id="pan"><div class="in" id="ms"></div></div>
-<div id="fil"><div class="in"><button class="d" id="heat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1c1 5 7 8 7 14a8 8 0 01-16 0c0-4 3-6 4-9 2 1 2 3 2 4 2-2 4-5 3-9z"/></svg>화력</button></div></div>
+<div id="fil"><div class="in"><div id="kinds" role="group" aria-label="넣을 속" hidden></div><button class="d" id="heat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1c1 5 7 8 7 14a8 8 0 01-16 0c0-4 3-6 4-9 2 1 2 3 2 4 2-2 4-5 3-9z"/></svg>화력</button></div></div>
 </div>
 <style>
 #ov{position:fixed;inset:0;z-index:9;background:rgba(45,18,40,.78);display:grid;place-items:center;padding:16px;overflow:auto}
@@ -198,19 +208,23 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 #note{font-size:14px;color:#7c6547;text-align:center}
 </style>
 <div id="ov"><div id="card" role="dialog" aria-modal="true"></div></div>
-<script src="rank.js?v=6d91267a"></script>
-<script src="save.js?v=b035b58f"></script>
+<script src="rank.js?v=77d11548"></script>
+<script src="save.js?v=5a323844"></script>
 <script>{
 // ───── 밸런스: 여기 숫자만 바꿔도 난이도가 달라집니다 ─────
-// 단계는 1~30으로 센다: 1~10 노멀, 11~20 나이트메어, 21~30 헬
-const MODES=['노멀','나이트메어','헬'], LAST=30;
+// 단계는 1~50으로 센다: 1~10 노멀, 11~20 나이트메어, 21~30 헬, 31~40 슈크림 헬, 41~50 피자 헬
+const MODES=['노멀','나이트메어','헬','슈크림 헬','피자 헬'], LAST=50;
 const mode=(d=sv.day)=>Math.floor((d-1)/10), nth=(d=sv.day)=>(d-1)%10+1, name=(d=sv.day)=>MODES[mode(d)]+' '+nth(d)+'단계';
-const pace=d=>nth(d)+(mode(d)===2?10:0); // 손님이 몰리는 정도. 헬은 나이트메어 10단계 다음부터 이어진다
-const DAY=75, PRICE=1000, COST=100, BEAN=50; // 붕어빵 한 개 값 / 재료비: 반죽 한 번, 팥 한 번
+const level=(d=sv.day)=>Math.min(2,mode(d)); // 규칙은 세 가지. 신제품 난이도는 헬과 같은 규칙이다
+const kinds=(d=sv.day)=>Math.max(1,mode(d)-1); // 파는 붕어빵 종류 수: 헬까지 팥만, 그 뒤로 하나씩 늘어난다
+const pace=d=>nth(d)+(level(d)===2?10:0); // 손님이 몰리는 정도. 헬은 나이트메어 10단계 다음부터 이어진다
+const DAY=60, COST=100;               // 한 단계 시간(초) / 반죽 한 번 재료비
+// 붕어빵 종류: 이름, 한 개 값, 속 재료비, 색, 글자색
+const KINDS=[{n:'팥',price:1000,cost:50,c:'#7a2b2f',t:'#fff'},{n:'슈크림',price:1200,cost:100,c:'#ffe08a',t:'#3a1c17'},{n:'피자',price:1500,cost:200,c:'#2f7d46',t:'#fff'}];
 // 자리마다 익고 타는 데 걸리는 시간의 배율(노멀은 모두 1). 가운데가 가장 빠르고 네 귀퉁이가 가장 느리다
 const SPOT=[1.2,1,1.2, 1,.8,1, 1.2,1,1.2];
 const COOK=3.2, SAFE=3.6;            // 한 면 익는 시간 / 익은 뒤 타기까지 여유(초)
-const MAX=20;                        // 쌓아 둘 수 있는 붕어빵 개수
+const MAX=20;                        // 쌓아 둘 수 있는 붕어빵 개수(종류마다)
 const GLOW=1, SHINE=[1,.7,.5];        // 다 익고 몇 초 뒤부터 / 난이도마다 몇 초 동안 빛나는지(이때 꺼내면 황금)
 const FIRE=2;                        // 화력 버튼을 누르는 동안 익는 속도 배수
 const BONUS=200, COMBO_MAX=5;        // 덤 보너스 = BONUS × 콤보(최대 COMBO_MAX배)
@@ -218,7 +232,8 @@ const BREAK=3, FIX=8;                // 깡패가 부수는 틀 수 / 고쳐질 
 const DUST=5;                        // 거지의 재채기에 먼지가 앉는 틀 수(한 번 눌러 닦는다)
 const AGAIN=.35;                     // 뚱띵이 다 받고 더 달라고 할 확률
 const WHIM=[4,7];                    // 변덕쟁이 청년이 주문을 바꾸는 간격(초)
-const target=d=>[8000+1500*nth(d),9500+3000*nth(d),44000+2200*nth(d)][mode(d)]; // 단계 목표 수익(재료비를 뺀 금액)
+const GOAL=[[7200,1350],[7875,2025],[8550,2700],[28000,1500],[34000,2000]]; // 난이도마다 목표 = 앞 + 뒤 × 단계
+const target=d=>{const[a,b]=GOAL[mode(d)];return Math.floor((a+b*nth(d))/50)*50}; // 단계 목표 수익(재료비를 뺀 금액)
 const fund=d=>{let n=0;while(--d>0)n+=target(d);return n}; // 중간 단계부터 시작할 때 가진 돈: 앞 단계 목표만큼 번 것으로 친다
 const every=d=>Math.max(2.6,5-.3*pace(d)); // 손님 간격(초)
 const maxOrder=d=>Math.min(9,Math.max(3,pace(d))); // 3단계까지 3개, 4단계 4개, … 9단계부터 9개
@@ -235,14 +250,17 @@ let blocked=false;                   // 다른 탭이 이어받았거나 닉네�
 const keep=()=>{if(blocked)return;try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};
 const cook=()=>COOK*(1-.12*sv.up.fire);
 const fish=c=>`<svg viewBox="0 0 120 72" style="color:${c}"><use href="#fish"/></svg>`;
-// 붕어빵 종류: 0 잘 익음, 1 황금, 2 덜 익음, 3 탐
+// 구운 정도: 0 잘 익음, 1 황금, 2 덜 익음, 3 탐. 쌓인 붕어빵은 구운 정도 + 4 × 종류(KINDS)로 적는다
 const TC=['#c9742a','#ffc21a','#f3dfae','#30201c'];
+const chip=k=>`<em class="kd" style="background:${KINDS[k].c};color:${KINDS[k].t}">${KINDS[k].n}</em>`;
+const stock=k=>G.pile.filter(x=>x>>2===k);
 const icon=k=>fish(TC[k]).replace('<svg',k===1?'<svg class="gd"':'<svg');
 
 // ───── 순위: 한 판(시작한 단계부터 게임오버나 엔딩까지)의 수익 합계와 최대 콤보. 홈페이지 랭킹의 위 3명을 보여 준다 ─────
 let tops=[];
-// 랭킹의 day: 100+단계, 엔딩은 131. 100보다 작으면 날짜로 세던 예전 기록이다
-const record=()=>dispatchEvent(new CustomEvent('bungeo:over',{detail:{sale:sv.total,combo:sv.combo,day:100+sv.day}}));
+// 랭킹의 day: 헬까지 101~130, 신제품 난이도 141~160, 엔딩 161. 131은 헬 10단계가 끝이던 때의 엔딩, 100보다 작으면 날짜로 세던 예전 기록이다(rank.js, save.js 와 같은 규칙)
+const rankDay=d=>(d>30?110:100)+d;
+const record=()=>dispatchEvent(new CustomEvent('bungeo:over',{detail:{sale:sv.total,combo:sv.combo,day:rankDay(sv.day)}}));
 const board=()=>'<div class="rk"></div>';
 // 닉네임은 다른 사람이 정한 글자라 textContent 로만 넣는다
 const drawRanks=()=>{const box=$('card').querySelector('.rk');if(!box)return;box.replaceChildren(...['수익','최대 콤보'].map((t,k)=>{
@@ -262,8 +280,8 @@ const PAD=[7,8,9,4,5,6,1,2,3]; // 화면 순서대로 붙는 번호: 숫자 키�
 const mix=(a,b,p)=>{p=Math.max(0,Math.min(1,p));return `rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*p))})`};
 const RAW=[250,232,186],GOLD=[218,138,53],DEEP=[190,104,34],COAL=[48,30,26];
 let mel=[];
-const buildPan=()=>{ $('ms').innerHTML=PAD.map(n=>`<button class="m" aria-label="${n}번 틀">${fish('')}<s></s><u class="d">${n}</u><b class="d"></b><i></i></button>`).join('');
- mel=[...$('ms').children].map((e,i)=>{e.onpointerdown=()=>tap(i);e.onclick=v=>{if(v.detail===0)tap(i)};const q=x=>e.querySelector(x);return{e,svg:q('svg'),b:q('b'),i:q('i'),s:q('s')}})};
+const buildPan=()=>{ $('ms').innerHTML=PAD.map(n=>`<button class="m" aria-label="${n}번 틀">${fish('')}<s></s><u class="d">${n}</u><b class="d"></b><i></i><em class="kd"></em></button>`).join('');
+ mel=[...$('ms').children].map((e,i)=>{e.onpointerdown=()=>tap(i);e.onclick=v=>{if(v.detail===0)tap(i)};const q=x=>e.querySelector(x);return{e,svg:q('svg'),b:q('b'),i:q('i'),s:q('s'),k:q('em')}})};
 const pop=(el,txt,y=.3)=>{const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='pop d';p.textContent=txt;p.style.left=Math.max(60,Math.min(innerWidth-60,r.left+r.width/2))+'px';p.style.top=r.top+r.height*y+'px';document.body.append(p);setTimeout(()=>p.remove(),1000)};
 const say=(el,txt,bad)=>{const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='say'+(bad?' bad':'');p.textContent=txt;p.style.maxWidth=Math.min(190,r.width)+'px';document.body.append(p);const w=p.offsetWidth/2+6;p.style.left=Math.max(w,Math.min(innerWidth-w,r.left+r.width/2))+'px';p.style.top=r.bottom-p.offsetHeight-6+'px';setTimeout(()=>p.remove(),1900)};
 const shake=el=>{el.classList.remove('no');void el.offsetWidth;el.classList.add('no')};
@@ -272,20 +290,20 @@ const need=m=>cook()*(m.s===3?.8:1)*m.r, safe=m=>SAFE*m.r;
 const tap=i=>{if(!run)return;const m=G.m[i],v=mel[i];if(!m)return;
  if(m.s===5){shake(v.e);beep(120,.08,'square',.05);return}
  if(m.d){m.d=0;beep(900,.06,'sine',.1);drawMold(i);return}
- if(m.s===0){m.s=1;m.t=0;G.cost+=COST;hud();beep(240,.12,'sine',.18,150)}
- else if(m.s===1){m.s=2;m.t=0;G.cost+=BEAN;hud();beep(330,.08)}
+ if(m.s===0){m.s=1;m.t=0;m.k=G.fill;G.cost+=COST;hud();beep(240,.12,'sine',.18,150)}
+ else if(m.s===1){m.s=2;m.t=0;m.k=G.fill;G.cost+=KINDS[m.k].cost;hud();beep(330,.08)}
  else if(m.s===2&&m.t<need(m)){shake(v.e);pop(v.e,'아직!');beep(160,.08,'square',.05)}
  else if(m.s===2){m.s=3;m.t=0;m.w=performance.now();beep(420,.12,'triangle',.14,620)}
  else if(m.s===3&&performance.now()-m.w<300)return; // 뒤집다가 두 번 눌린 것은 무시
- else if(G.pile.length>=MAX){shake($('row'));pop(v.e,'20개가 꽉 찼어요');beep(160,.1,'square',.05)}
+ else if(stock(m.k).length>=MAX){shake($('row'));pop(v.e,MAX+'개가 꽉 찼어요');beep(160,.1,'square',.05)}
  else{const o=m.t-need(m),k=m.s===4?3:o<0?2:glow(m)?1:0;
-  G.pile.push(k);m.s=0;m.t=0;drawPile();
+  G.pile.push(k+4*m.k);m.s=0;m.t=0;drawPile();
   if(k===3){G.burn++;beep(120,.2,'sawtooth',.08)}else if(k===2){pop(v.e,'덜 익음');beep(300,.1)}
   else if(k===1){pop(v.e,'황금붕어빵!');beep(880,.1);setTimeout(()=>beep(1319,.2),80)}else beep(660,.1)}
  drawMold(i)};
-const glow=m=>{const o=m.t-need(m);return m.s===3&&o>=GLOW&&o<GLOW+SHINE[mode()]};
+const glow=m=>{const o=m.t-need(m);return m.s===3&&o>=GLOW&&o<GLOW+SHINE[level()]};
 const drawMold=i=>{const m=G.m[i],v=mel[i],k=need(m),c=v.e.classList;
- const rd=(m.s===2||m.s===3)&&m.t>=k, gl=glow(m), hot=rd&&m.t>k+(m.s===3?GLOW+SHINE[mode()]:safe(m)*.55);
+ const rd=(m.s===2||m.s===3)&&m.t>=k, gl=glow(m), hot=rd&&m.t>k+(m.s===3?GLOW+SHINE[level()]:safe(m)*.55);
  let col='#352e31',bar=0,tx='';
  if(m.s===1)col=mix(RAW,GOLD,(m.t/m.r-5)/4);
  if(m.s===2||m.s===3){const a=m.s===2?RAW:GOLD,b=m.s===2?GOLD:DEEP;col=m.t<k?mix(a,b,m.t/k):mix(b,COAL,(m.t-k)/safe(m)*.6);bar=rd?1-(m.t-k)/safe(m):m.t/k;tx=m.s===2?'뒤집기':gl?'황금!':'꺼내기';if(gl)col='#ffb700'}
@@ -293,12 +311,18 @@ const drawMold=i=>{const m=G.m[i],v=mel[i],k=need(m),c=v.e.classList;
  if(m.s===5){col='#1c1719';bar=m.t/FIX;tx='고장 '+Math.ceil(FIX-m.t)}
  if(m.d)tx='먼지 닦기';
  v.svg.style.color=col;v.i.style.transform=`scaleX(${Math.max(0,bar)})`;
- v.s.style.opacity=m.s===2?Math.max(0,1-m.t/k):0;v.s.style.background='#6b1f24';
+ v.s.style.opacity=m.s===2?Math.max(0,1-m.t/k):0;v.s.style.background=m.k?KINDS[m.k].c:'#6b1f24';
+ const kd=kinds()>1&&m.s>1&&m.s<5;v.k.hidden=!kd;if(kd&&v.k.textContent!==KINDS[m.k].n)Object.assign(v.k.style,{background:KINDS[m.k].c,color:KINDS[m.k].t}),v.k.textContent=KINDS[m.k].n;
  if(v.b.textContent!==tx)v.b.textContent=tx;
  c.toggle('rd',rd&&!gl);c.toggle('gl',gl);c.toggle('hot',hot);c.toggle('bt',m.s===4||m.s===5||!!m.d);c.toggle('brk',m.s===5);c.toggle('dst',!!m.d);c.toggle('fl',m.s===3)};
-const drawPile=()=>{const n=G.pile.length;$('pile').innerHTML=G.pile.map(icon).join('');$('pile').setAttribute('aria-label',`쌓인 붕어빵 ${n}개`);
- [...$('num').children].forEach((e,k)=>e.disabled=k>=n);
- $('cap').innerHTML=(G.combo?`<b class="d">${G.combo}콤보</b>`:'')+n+'/'+MAX};
+const drawPile=()=>{const n=kinds(),box=$('pile');box.className=n>1?'k'+n:'';
+ box.innerHTML=n>1?KINDS.slice(0,n).map((_,k)=>{const a=stock(k);return `<div>${chip(k)}<p>${a.map(x=>icon(x&3)).join('')}</p><b>${a.length}</b></div>`}).join(''):G.pile.map(icon).join('');
+ box.setAttribute('aria-label','쌓인 붕어빵 '+KINDS.slice(0,n).map((x,k)=>(n>1?x.n+' ':'')+stock(k).length+'개').join(', '));
+ $('cap').innerHTML=(G.combo?`<b class="d">${G.combo}콤보</b>`:'')+(n>1?'':G.pile.length+'/'+MAX);drawNum()};
+// 고른 손님이 주문한 종류가 쌓인 만큼만 누를 수 있다
+const drawNum=()=>{const c=G.c[G.sel],n=c?stock(c.k).length:Math.max(...KINDS.map((_,k)=>stock(k).length));[...$('num').children].forEach((e,k)=>e.disabled=k>=n)};
+// 틀에 넣을 속 고르기. 종류가 하나면 단추를 숨긴다
+const pickFill=k=>{if(k>=kinds())return;G.fill=k;[...$('kinds').children].forEach((e,x)=>{e.hidden=x>=kinds();e.setAttribute('aria-pressed',x===k)});$('kinds').hidden=kinds()<2};
 
 // ───── 손님 ─────
 // 손님 정보. day 난이도마다 처음 나오는 단계(헬은 모두 1단계부터), w 나올 비중, man 미녀 아가씨 앞에서 얌전해지는 손님, base 주문보다 몇 개 더 줘야 만족하는지
@@ -426,14 +450,14 @@ const CAST=[
    line('M41 44l14 7M79 44l-14 7',3.8)+eyes(48,72,57,3.6)+line('M52 76q8-7 16 0',3,'#c22f4d')+vein(88,40)))];
 const person=k=>CAST[k];
 // 뚱띵은 노멀에, 거지는 노멀과 나이트메어에 나오지 않는다
-const comes=(k,d)=>mode(d)===2||nth(d)>=WHO[k].day&&k!==10&&(k!==6||mode(d)>0);
+const comes=(k,d)=>mode(d)>1||nth(d)>=WHO[k].day&&k!==10&&(k!==6||mode(d)>0);
 const debut=WHO.map((_,k)=>{let d=1;while(!comes(k,d))d++;return d}); // 처음 만나는 단계
 const slots=[0,1,2].map(i=>{const d=document.createElement('div');d.style.height='100%';$('line').append(d);return d});
 // c.n 주문 개수, c.g 지금까지 인정된 개수
 // 붕어빵신사의 말: 큰 O가 남은 개수, 작은 o는 섞인 말
 const mumble=n=>{const a=[...Array(n).fill('O'),...Array(1+Math.floor(Math.random()*4)).fill('o')];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a.join('')};
-const orderHTML=c=>{const left=c.n-c.g,say=c.id===11?`<span class="oo">${[...mumble(left)].map(x=>x==='O'?'<b>O</b>':'<em>o</em>').join('')}</span>`
- :`<span>${fish(TC[0])}${c.was?`<s>${c.was}</s>`:''}${c.id===12?c.show:left}개</span>`;
+const orderHTML=c=>{const left=c.n-c.g,what=kinds()>1?chip(c.k):fish(TC[0]),say=c.id===11?`<span class="oo">${kinds()>1?what:''}${[...mumble(left)].map(x=>x==='O'?'<b>O</b>':'<em>o</em>').join('')}</span>`
+ :`<span>${what}${c.was?`<s>${c.was}</s>`:''}${c.id===12?c.show:left}개</span>`;
  return (/^(여고생|직장인)$/.test(WHO[c.id].n)?'':`<small>${WHO[c.id].tag||WHO[c.id].n}</small>`)+say};
 const showOrder=c=>{c.od.innerHTML=orderHTML(c);c.e.setAttribute('aria-label',`손님 ${G.c.indexOf(c)+1}: ${c.od.textContent}`)};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -441,7 +465,7 @@ const arrive=()=>{const i=[0,1,2].find(k=>!G.c[k]&&!slots[k].firstChild)??G.c.in
  // 이 단계에 나올 수 있고 지금 줄에 없는 손님 중에서 고른다
  const can=WHO.map((w,id)=>comes(id,sv.day)&&!G.c.some(c=>c&&c.id===id)?w.w:0);let x=Math.random()*can.reduce((a,b)=>a+b),id=0;while(id<WHO.length-1&&(x-=can[id])>=0)id++;while(!can[id])id--;
  const top=maxOrder(sv.day),n=id===6?rnd(5,10):id===12?3:id===11?rnd(2,Math.min(6,top)):id===10?rnd(1,3):rnd(1,top); // 뚱띵은 단계와 상관없이 5~10개
- const max=(patience(sv.day)+n*2)*(1+.2*sv.up.soup),c={g:0,n,id,junk:0,gold:0,t:max,max,whim:WHIM[0]+Math.random()*(WHIM[1]-WHIM[0])};if(id===12)do c.show=rnd(1,9);while(c.show===3);
+ const max=(patience(sv.day)+n*2)*(1+.2*sv.up.soup),c={g:0,n,id,k:rnd(0,kinds()-1),junk:0,gold:0,t:max,max,whim:WHIM[0]+Math.random()*(WHIM[1]-WHIM[0])};if(id===12)do c.show=rnd(1,9);while(c.show===3);
  const b=document.createElement('button');b.className='cu';b.innerHTML=`<div class="or"><div></div><div class="bar"><i></i></div></div>${person(id)}`;
  b.onpointerdown=()=>choose(i);b.onclick=v=>{if(v.detail===0)choose(i)};
  c.e=b;c.od=b.querySelector('.or div');c.bar=b.querySelector('.bar i');
@@ -481,12 +505,12 @@ const upset=(i,k,sub)=>{const c=G.c[i];if(calm(c)){bye(i,'calm',sub);return}bye(
  if(c.id===9){some(BREAK).forEach(x=>{Object.assign(G.m[x],{s:5,t:0,d:0});drawMold(x)});G.c.forEach((x,j)=>{if(x){G.lost++;bye(j,'flee')}});shake($('ms'));beep(90,.5,'sawtooth',.14,40)}
  if(c.id===10){some(DUST).forEach(x=>{if(G.m[x].s!==5){G.m[x].d=1;drawMold(x)}});shake($('ms'));beep(500,.35,'sawtooth',.08,120)}};
 
-const choose=i=>{if(!run||!G.c[i])return;G.sel=i;G.c.forEach((c,k)=>{if(c){c.e.classList.toggle('sel',k===i);c.e.setAttribute('aria-pressed',k===i)}});beep(520,.05)};
-// 고른 손님에게 먼저 꺼낸 것부터 k개를 건넨다
+const choose=i=>{if(!run||!G.c[i])return;G.sel=i;drawNum();G.c.forEach((c,k)=>{if(c){c.e.classList.toggle('sel',k===i);c.e.setAttribute('aria-pressed',k===i)}});beep(520,.05)};
+// 고른 손님에게 그 손님이 주문한 종류를 먼저 꺼낸 것부터 k개 건넨다
 const give=k=>{if(!run)return;const i=G.sel,c=G.c[i];
  if(!c){shake($('line'));beep(160,.08,'square',.05);return}
- if(k>G.pile.length){shake($('row'));beep(160,.08,'square',.05);return}
- const b=[0,0,0,0];G.pile.splice(0,k).forEach(x=>b[x]++);
+ if(k>stock(c.k).length){shake($('row'));beep(160,.08,'square',.05);return}
+ const b=[0,0,0,0],price=KINDS[c.k].price;let left=k;G.pile=G.pile.filter(x=>{if(x>>2!==c.k||!left)return true;left--;b[x&3]++;return false});
  // 아줌마는 자기보다 다른 손님이 먼저 받으면 삐져서 간다
  G.c.forEach((x,j)=>{if(x&&x.id===2&&j!==i&&!x.g){G.lost++;bye(j,'sulk')}});
  const no=()=>{G.combo=0;beep(300,.25,'sawtooth',.06,180)};
@@ -494,12 +518,12 @@ const give=k=>{if(!run)return;const i=G.sel,c=G.c[i];
  const any=c.id===6,junk=any?0:b[2]+b[3];c.g+=b[0]+2*b[1]+(any?b[2]+b[3]:0);
  c.junk+=b[2]+b[3];c.gold+=b[1];const rest=c.n-c.g,free=c.id===10;
  if(rest>0&&junk){ // 덜 익거나 탄 것을 받아 개수가 모자라면, 쳐 준 개수만큼만 값을 내고 그냥 간다
-  const pay=free?0:c.g*PRICE;no();G.sale+=pay;if(pay){G.ok++;pop(c.e,'+'+won(pay),.7)}else G.lost++;
+  const pay=free?0:c.g*price;no();G.sale+=pay;if(pay){G.ok++;pop(c.e,'+'+won(pay),.7)}else G.lost++;
   upset(i,c.g?'short':'bad',pay?`${c.g}개 값만 냄`:'');drawPile();return}
  if(rest>0){c.was=0;showOrder(c);if(c.id===12)say(c.e,'삐릿? 더!');else if(c.id!==11)say(c.e,`${rest}개 더 주세요`);beep(520,.08);drawPile();return}
  if(c.id===6&&!c.asked&&Math.random()<AGAIN){const a=rnd(1,3);c.asked=1;c.n=c.g+a;c.t=Math.min(c.max,c.t+12);showOrder(c);say(c.e,`더 줘! ${a}개 더!`);beep(520,.08);drawPile();return}
  // 유치원생은 주문보다 1개 많은 것이 기본이라 덤은 그다음부터 센다(more가 -1이면 불만). 외계인은 딱 3개면 덤으로 친다
- const odd=c.id===12&&rest<0,more=c.id===12?(odd?0:1):-rest-(WHO[c.id].base||0),sulk=more<0,pay=free?0:c.n*PRICE,tip=!free&&!sulk&&!odd&&c.t/c.max>.6?Math.ceil(pay*.2/100)*100:0;
+ const odd=c.id===12&&rest<0,more=c.id===12?(odd?0:1):-rest-(WHO[c.id].base||0),sulk=more<0,pay=free?0:c.n*price,tip=!free&&!sulk&&!odd&&c.t/c.max>.6?Math.ceil(pay*.2/100)*100:0;
  G.combo=more>0?G.combo+1:0;sv.combo=Math.max(sv.combo,G.combo);const bonus=more>0&&!free?BONUS*Math.min(COMBO_MAX,G.combo):0;
  G.sale+=pay+tip+bonus;G.ok++;if(!free)pop(c.e,'+'+won(pay+tip+bonus)+(tip?' 팁!':''),.7);
  if(sulk||odd){beep(300,.25,'sawtooth',.06,180);upset(i,odd?'odd':'sulk')}
@@ -510,19 +534,20 @@ const give=k=>{if(!run)return;const i=G.sel,c=G.c[i];
 // ───── 단계 진행 ─────
 // 수익은 판 돈에서 재료비를 뺀 금액이다. 단계 목표, 총수익, 랭킹이 모두 이 값을 쓴다
 const net=()=>G.sale-G.cost;
-const hud=()=>{$('day').innerHTML=`<small>${MODES[mode()]}</small>${nth()}단계`;$('sale').textContent=won(net());$('tgt').textContent='/ '+won(target(sv.day)).slice(0,-1);$('gb').style.transform=`scaleX(${Math.max(0,Math.min(1,net()/target(sv.day)))})`;$('goal').hidden=G.won;$('nx').hidden=!G.won;if(G.won){$('nx').firstChild.textContent='목표 달성! '+won(net());$('nx').lastChild.textContent=sv.day===LAST?'엔딩 보러 가기':'다음 날로 이동하기'}$('time').textContent=Math.ceil(G.t);$('cash').textContent='가진 돈 '+won(sv.money+net())};
-const setup=()=>{heat(false);buildPan();G={t:DAY,won:false,sale:0,ok:0,lost:0,burn:0,cost:0,nx:1,combo:sv.streak,pile:[],sel:-1,c:[null,null,null],m:SPOT.map(r=>({s:0,t:0,r:mode()?r:1}))};$('pan').classList.toggle('even',!mode());
- slots.forEach(s=>s.replaceChildren());mel.forEach((_,i)=>drawMold(i));drawPile();hud()};
+const opens=d=>mode(d)>2&&nth(d)===1; // 신제품이 나오는 단계
+const hud=()=>{$('day').innerHTML=`<small>${MODES[mode()]}</small>${nth()}단계`;$('sale').textContent=won(net());$('tgt').textContent='/ '+won(target(sv.day)).slice(0,-1);$('gb').style.transform=`scaleX(${Math.max(0,Math.min(1,net()/target(sv.day)))})`;$('goal').hidden=G.won;$('nx').hidden=!G.won;if(G.won){$('nx').firstChild.textContent='목표 달성! '+won(net());$('nx').lastChild.textContent=sv.day===LAST?'엔딩 보러 가기':opens(sv.day+1)?'신제품 출시하기':'다음 날로 이동하기'}$('time').textContent=Math.ceil(G.t);$('cash').textContent='가진 돈 '+won(sv.money+net())};
+const setup=()=>{heat(false);buildPan();G={t:DAY,won:false,sale:0,ok:0,lost:0,burn:0,cost:0,nx:1,combo:sv.streak,pile:[],fill:0,sel:-1,c:[null,null,null],m:SPOT.map(r=>({s:0,t:0,r:mode()?r:1}))};$('pan').classList.toggle('even',!mode());
+ slots.forEach(s=>s.replaceChildren());mel.forEach((_,i)=>drawMold(i));pickFill(0);drawPile();hud()};
 let last=0;
 // 화력은 익는 속도와 타는 속도를 함께 올린다. 다 익은 뒤 빛이 끝날 때까지는 화력과 상관없이 실제 초로 잰다.
-const speed=m=>{const o=m.t-need(m);return fire&&!(m.s===3&&o>=0&&o<GLOW+SHINE[mode()])?FIRE:1};
+const speed=m=>{const o=m.t-need(m);return fire&&!(m.s===3&&o>=0&&o<GLOW+SHINE[level()])?FIRE:1};
 const step=dt=>{if(Math.ceil(G.t)!==Math.ceil(G.t-dt))saveMid();G.t-=dt;G.nx-=dt;if(G.nx<=0){arrive();G.nx=every(sv.day)*(.75+Math.random()*.5)}
  G.m.forEach((m,i)=>{if(m.s===5){m.t+=dt;if(m.t>=FIX){m.s=0;m.t=0;beep(520,.1)}drawMold(i)}else if(m.s&&m.s<4){m.t+=dt*speed(m);if(m.s===1?m.t>9*m.r:m.t>need(m)+safe(m)){m.s=4;beep(110,.3,'sawtooth',.08)}drawMold(i)}});
  G.c.forEach((c,i)=>{if(!c)return;const love=calm(c);if(!love)c.t-=dt;const r=c.t/c.max;c.bar.style.transform=`scaleX(${Math.max(0,r)})`;
   c.e.classList.toggle('love',love);c.e.classList.toggle('mad',!love&&r<.35);
   if(c.id===1&&(c.whim-=dt)<=0){c.whim=WHIM[0]+Math.random()*(WHIM[1]-WHIM[0]);const was=c.n-c.g,top=Math.max(3,maxOrder(sv.day));let n;do n=rnd(1,top);while(n===was);c.was=was;c.n=c.g+n;showOrder(c);shake(c.od);say(c.e,'아니다, '+n+'개!');beep(700,.08,'square',.05)}
   if(c.t<=0){ // 뚱띵은 더 달라고 한 뒤라면 이미 받은 값은 낸다
-   if(c.asked){const pay=c.g*PRICE;G.sale+=pay;G.ok++;pop(c.e,'+'+won(pay),.7)}else G.lost++;
+   if(c.asked){const pay=c.g*KINDS[c.k].price;G.sale+=pay;G.ok++;pop(c.e,'+'+won(pay),.7)}else G.lost++;
    beep(200,.3,'sawtooth',.07,90);upset(i,'late',c.asked?`${c.g}개 값만 냄`:'')}});
  if(!G.won&&net()>=target(sv.day))reach();hud();if(G.t<=0)endDay()};
 // 목표를 채운 순간 깬 것으로 치고 넘어가는 버튼을 보여 준다. 누르지 않으면 남은 시간 동안 더 판다
@@ -533,11 +558,11 @@ const card=h=>{$('card').innerHTML=h;$('ov').hidden=false;$('ov').scrollTop=0;$(
 // 단계 중간 상태를 1초마다 저장해, 새로고침해도 그 시각과 수익에서 이어진다(단계를 처음부터 다시 할 수 없게)
 const saveMid=()=>{const{won,t,sale,ok,lost,burn,cost,combo,pile}=G;sv.mid={won,t,sale,ok,lost,burn,cost,combo,pile};keep()};
 const start=()=>{const w=NDSave.syncing();if(w){wake();const b=$('st');b.disabled=true;b.textContent='불러오는 중';const on=()=>{if($('ov').hidden||!b.isConnected)return;b.disabled=false;b.textContent=label()};w.then(on,on);return}
- read();moved=0;sv.from=false;try{localStorage.setItem('bungeo_tab',Date.now())}catch(e){}NDRank.play();wake();setup();if(sv.mid){Object.assign(G,sv.mid);drawPile();hud()}saveMid();NDSave.bungeo();go()};
+ read();moved=0;sv.from=false;try{localStorage.setItem('bungeo_tab',Date.now())}catch(e){}NDRank.play();wake();setup();if(sv.mid){Object.assign(G,sv.mid);G.t=Math.min(DAY,G.t);drawPile();hud()}saveMid();NDSave.bungeo();go()};
 
 const guideRow=(w,k)=>`<div class="gu">${person(k)}<div><strong>${w.n} <em>${name(debut[k])}부터</em></strong>${w.t}</div></div>`;
 const guide=()=>`<details><summary>손님 안내 (${WHO.length}명)</summary>${WHO.map((w,k)=>[w,k]).sort((a,b)=>debut[a[1]]-debut[b[1]]).map(a=>guideRow(...a)).join('')}</details>`;
-const RULE=['아홉 틀이 모두 같은 속도로 익고, 황금은 1초 동안 빛나요.','가운데 틀은 빨리, 네 귀퉁이는 늦게 익어요. 황금은 0.7초 동안만 빛나요.','황금이 0.5초만 빛나요. 모든 손님이 1단계부터 몰려와요.'];
+const RULE=['아홉 틀이 모두 같은 속도로 익고, 황금은 1초 동안 빛나요.','가운데 틀은 빨리, 네 귀퉁이는 늦게 익어요. 황금은 0.7초 동안만 빛나요.','황금이 0.5초만 빛나요. 모든 손님이 1단계부터 몰려와요.',...[1,2].map(k=>`손님마다 ${KINDS.slice(0,k+1).map(x=>x.n).join(', ')} 중 한 가지만 주문해요. <b>화력</b> 옆 단추로 속을 고른 뒤 반죽에 넣으세요. 구운 것은 종류별로 쌓이고, 개수만 누르면 주문한 종류가 나가요. 나머지는 헬과 같아요.`)];
 const label=()=>name()+(sv.mid?' 이어서 하기':' 시작');
 // 깬 단계와 그 바로 다음 단계 가운데 하나를 골라 거기서부터 새로 시작한다
 const playing=()=>!!(sv.mid||sv.total||sv.day>1&&!sv.from);
@@ -551,9 +576,9 @@ const quit=d=>{const was=playing();if(sv.mid)sv.total+=sv.mid.sale-(sv.mid.cost|
 const next=()=>!sv.mid&&UPS.some(([k,,,p,mx])=>sv.up[k]<mx&&sv.money>=p*(sv.up[k]+1))?shop():start();
 let moved=0; // 날짜로 세던 예전 진행을 옮겼으면 그 날짜
 const intro=()=>{setup();card(`<h1>붕어빵타이쿤</h1>${fish('#d98a35')}
-${moved?`<p><b>하던 ${moved}일째 장사는 ${name()}로 옮겼어요.</b> 돈과 업그레이드는 그대로예요.</p>`:''}<ol><li>빈 틀을 누르면 <b>반죽</b>, 또 누르면 <b>팥</b>. 노란 테두리가 뜨면 <b>뒤집고</b>, 다시 뜨면 <b>꺼내요</b>.</li><li>다 익고 1초 뒤 <b>빛날 때</b> 꺼내면 <b>황금붕어빵</b>, 2개로 쳐요.</li><li><b>화력</b>을 누르고 있으면 빨리 익고, 타는 것도 빨라요.</li><li>꺼낸 붕어빵은 차례로 쌓여요. <b>손님</b>을 고르고 <b>몇 개</b> 줄지 누르면 먼저 꺼낸 것부터 나가요.</li><li>주문보다 <b>더 주면</b> 보너스, 연속이면 콤보!</li><li>수익은 <b>재료비</b>(반죽 ${won(COST)}, 팥 ${won(BEAN)})를 뺀 금액이에요.</li><li>${DAY}초 안에 <b>목표 수익</b>을 못 채우면 게임오버. 채우면 위에 <b>다음 날로 이동하기</b> 버튼이 나와요. 안 누르면 남은 시간 동안 더 팔 수 있어요.</li><li>노멀, 나이트메어, 헬 10단계씩. <b>헬 10단계</b>를 깨면 붕어빵 재벌!</li></ol>
+${moved?`<p><b>하던 ${moved}일째 장사는 ${name()}로 옮겼어요.</b> 돈과 업그레이드는 그대로예요.</p>`:''}${[3,4].map(k=>sv.clear===k*10?`<p><b>신제품 출시!</b> ${KINDS[k-2].n}붕어빵이 나왔어요.${sv.day===k*10+1?'':` 아래 단계 고르기에서 ${name(k*10+1)}를 골라 보세요.`}</p>`:'').join('')}<ol><li>빈 틀을 누르면 <b>반죽</b>, 또 누르면 <b>팥</b>. 노란 테두리가 뜨면 <b>뒤집고</b>, 다시 뜨면 <b>꺼내요</b>.</li><li>다 익고 1초 뒤 <b>빛날 때</b> 꺼내면 <b>황금붕어빵</b>, 2개로 쳐요.</li><li><b>화력</b>을 누르고 있으면 빨리 익고, 타는 것도 빨라요.</li><li>꺼낸 붕어빵은 차례로 쌓여요. <b>손님</b>을 고르고 <b>몇 개</b> 줄지 누르면 먼저 꺼낸 것부터 나가요.</li><li>주문보다 <b>더 주면</b> 보너스, 연속이면 콤보!</li><li>수익은 <b>재료비</b>(반죽 ${won(COST)}, 팥 ${won(KINDS[0].cost)})를 뺀 금액이에요.</li><li>${DAY}초 안에 <b>목표 수익</b>을 못 채우면 게임오버. 채우면 위에 <b>다음 날로 이동하기</b> 버튼이 나와요. 안 누르면 남은 시간 동안 더 팔 수 있어요.</li><li>노멀, 나이트메어, 헬 10단계씩. 헬을 깨면 <b>신제품</b>이 나와요. 신제품까지 모두 팔아 내면 붕어빵 재벌!</li></ol>
 <p style="font-size:14px">덜 익거나 탄 것은 뚱띵만 개수로 쳐요. 손님마다 까다로운 점이 달라요.</p>${guide()}
-<p style="font-size:14px">키보드: 숫자 키패드 틀, 스페이스 화력, Q·W·E 손님, 윗줄 숫자 1~9와 0(10개)으로 개수</p>
+<p style="font-size:14px">키보드: 숫자 키패드 틀, 스페이스 화력, Q·W·E 손님, 윗줄 숫자 1~9와 0(10개)으로 개수. 신제품이 나오면 A·S·D로 속 고르기</p>
 <button class="go d" id="st">${label()}</button><p id="note" data-cloud-note></p>${picker()}${playing()&&!sv.clear?'<button class="lk" id="rs">처음부터 다시 하기</button>':''}${board()}`);
  NDSave.note();ranking();picks();
  $('st').onclick=next;if($('rs'))$('rs').onclick=()=>{const b=$('rs');if(!b.dataset.y){b.dataset.y=1;b.textContent='정말 지울까요? 한 번 더 누르면 초기화';return}quit(1)}};
@@ -568,13 +593,14 @@ const over=()=>{const{day:d,total,combo}=sv;record();beep(300,.6,'triangle',.12,
  const h=`<h1>게임 오버</h1><p>${name(d)} 목표까지 <b>${won(target(d)-net())}</b> 모자랐어요.</p><p>이번 수익 <b>${won(net())}</b> = 판 돈 ${won(G.sale)} − 재료비 <b>${won(G.cost)}</b></p>
 <p class="d" style="font-size:22px">총수익 ${won(total)}<br>최대 ${combo}콤보</p><div id="res"></div>`;
  restart();card(h+picker(true)+board()+`<button class="go d" id="st">${label()}</button>`);ranking();picks();$('st').onclick=next};
-const ending=()=>{const{total,combo}=sv;dispatchEvent(new CustomEvent('bungeo:over',{detail:{sale:total,combo,day:101+LAST}}));[1319,1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.35),500+i*170));
- const h=`<div class="fin">${[7,5,2].map(person).join('')}<div>${Array.from({length:9},()=>icon(1)).join('')}</div></div><h1>붕어빵 재벌 등극!</h1><p>포장마차 하나로 시작해 헬 10단계까지 모두 깼어요. 이제 이 거리의 붕어빵은 전부 사장님 거예요.</p>
+const ending=()=>{const{total,combo}=sv;dispatchEvent(new CustomEvent('bungeo:over',{detail:{sale:total,combo,day:rankDay(LAST+1)}}));[1319,1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.35),500+i*170));
+ const h=`<div class="fin">${[7,5,2].map(person).join('')}<div>${Array.from({length:9},()=>icon(1)).join('')}</div></div><h1>붕어빵 재벌 등극!</h1><p>포장마차 하나로 시작해 피자붕어빵까지 모두 팔아 냈어요. 이제 이 거리의 붕어빵은 전부 사장님 거예요.</p>
 <p class="d" style="font-size:22px">총수익 ${won(total)}<br>최대 ${combo}콤보</p><div id="res"></div>`;
  restart();card(h+picker()+board()+`<button class="go d" id="st">${label()}</button>`);ranking();picks();$('st').onclick=next};
+const launch=k=>`<div class="new"><p>신제품 출시!</p><h1>${KINDS[k].n}붕어빵</h1>${fish('#d98a35')}<p>한 개 ${won(KINDS[k].price)} · 속 재료비 ${won(KINDS[k].cost)}</p></div>`.replace('</svg>',`<ellipse cx="46" cy="37" rx="17" ry="9" fill="${KINDS[k].c}" stroke="#7a4a1c" stroke-width="2"/>${k===2?'<g fill="#e2402c"><circle cx="39" cy="36" r="4"/><circle cx="53" cy="39" r="4"/></g>':''}</svg>`);
 // 단계 사이의 가게. s가 없으면 깬 단계를 골라 새로 시작하는 것이다
 const shop=s=>{const d=sv.day,come=s?WHO.map((w,k)=>debut[k]===d?guideRow(w,k):'').join(''):'';
- card((s?`<h2>${name(s.d)} 달성!</h2><p>이번 수익 <b>${won(s.sale-s.cost)}</b> = 판 돈 ${won(s.sale)} − 재료비 <b>${won(s.cost)}</b></p><p>${s.t?s.t+'초 남기고 이동 · ':''}손님 ${s.ok}명 · 놓친 손님 ${s.lost}명 · 태운 것 ${s.burn}개</p><p>지금까지 총수익 <b>${won(sv.total)}</b> · 최대 <b>${sv.combo}콤보</b></p>`:`<h2>${name()}</h2>${!sv.from?'':'<p>앞 단계 목표만큼 번 돈을 갖고 시작해요. 총수익은 0원부터 세요.</p>'}`)+
+ card((opens(d)?launch(mode(d)-2):'')+(s?`<h2>${name(s.d)} 달성!</h2><p>이번 수익 <b>${won(s.sale-s.cost)}</b> = 판 돈 ${won(s.sale)} − 재료비 <b>${won(s.cost)}</b></p><p>${s.t?s.t+'초 남기고 이동 · ':''}손님 ${s.ok}명 · 놓친 손님 ${s.lost}명 · 태운 것 ${s.burn}개</p><p>지금까지 총수익 <b>${won(sv.total)}</b> · 최대 <b>${sv.combo}콤보</b></p>`:`<h2>${name()}</h2>${!sv.from?'':'<p>앞 단계 목표만큼 번 돈을 갖고 시작해요. 총수익은 0원부터 세요.</p>'}`)+
 `${nth()===1||!s?`<p><b>${MODES[mode()]}</b>: ${RULE[mode()]}</p>`:''}${come?`<p style="margin-top:14px"><b>새 손님이 와요!</b></p>${come}`:''}<p class="d" style="font-size:22px">가진 돈 ${won(sv.money)}</p>
 ${UPS.map(([k,n,t,p,mx])=>{const l=sv.up[k],c=p*(l+1),f=l>=mx;return `<div class="up"><div><strong>${n}${mx>1?` ${l}/${mx}`:''}</strong>${t}</div><button data-k="${k}" data-c="${c}" ${f||sv.money<c?'disabled':''}>${f?'완료':won(c)}</button></div>`}).join('')}
 <p>목표 수익 <b>${won(target(d))}</b></p><button class="go d" id="st">${label()}</button>`);
@@ -583,6 +609,8 @@ const pause=()=>{if(!run)return;run=false;saveMid();NDSave.bungeo();heat(false);
 
 $('num').innerHTML=Array.from({length:10},(_,k)=>`<button class="d" aria-label="${k+1}개 주기">${k+1}</button>`).join('');
 [...$('num').children].forEach((e,k)=>{e.onpointerdown=()=>give(k+1);e.onclick=v=>{if(v.detail===0)give(k+1)}});
+$('kinds').innerHTML=KINDS.map(x=>`<button class="d" style="background:${x.c};color:${x.t}">${x.n}</button>`).join('');
+[...$('kinds').children].forEach((e,k)=>{const f=()=>{if(run){pickFill(k);beep(600+k*90,.05)}};e.onpointerdown=f;e.onclick=v=>{if(v.detail===0)f()}});
 {const h=$('heat');h.onpointerdown=e=>{if(!run)return;try{h.setPointerCapture(e.pointerId)}catch(_){}heat(true)};h.onpointerup=h.onpointercancel=h.onlostpointercapture=()=>heat(false);
  h.onkeydown=e=>{if(run&&e.code==='Enter')heat(true)};h.onkeyup=()=>heat(false)}
 addEventListener('keyup',e=>{if(e.code==='Space'){heat(false);if(run)e.preventDefault()}});addEventListener('blur',()=>heat(false));
@@ -591,8 +619,8 @@ $('pau').onclick=pause;$('nx').onclick=()=>{if(run&&G.won)endDay()};
 const mute=()=>{$('wave').style.display=sv.mute?'none':'';$('snd').setAttribute('aria-label',sv.mute?'소리 켜기':'소리 끄기')};
 $('snd').onclick=()=>{sv.mute=!sv.mute;keep();mute()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-addEventListener('keydown',e=>{if(!run||e.repeat||e.ctrlKey||e.metaKey)return;const m=/^(Digit|Numpad)([1-9])$|^(Digit)0$/.exec(e.code),q=['KeyQ','KeyW','KeyE'].indexOf(e.code);
- if(m)m[3]?give(10):m[1]==='Numpad'?tap(PAD.indexOf(+m[2])):give(+m[2]);else if(q>=0)choose(q);else if(e.code==='Space'){e.preventDefault();heat(true)}else if(e.code==='Escape')pause()});
+addEventListener('keydown',e=>{if(!run||e.repeat||e.ctrlKey||e.metaKey)return;const m=/^(Digit|Numpad)([1-9])$|^(Digit)0$/.exec(e.code),q=['KeyQ','KeyW','KeyE'].indexOf(e.code),a=['KeyA','KeyS','KeyD'].indexOf(e.code);
+ if(m)m[3]?give(10):m[1]==='Numpad'?tap(PAD.indexOf(+m[2])):give(+m[2]);else if(q>=0)choose(q);else if(a>=0)pickFill(a);else if(e.code==='Space'){e.preventDefault();heat(true)}else if(e.code==='Escape')pause()});
 $('snow').innerHTML=Array.from({length:18},(_,i)=>`<span class="sn" style="left:${(i*37)%100}%;animation-duration:${6+i%5*1.4}s;animation-delay:-${i*1.3}s;scale:${.5+i%3*.3}"></span>`).join('');
 const read=()=>{let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  sv=o&&o.day>0?{...fresh(),...o,up:{...fresh().up,...o.up}}:fresh();

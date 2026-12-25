@@ -256,7 +256,7 @@
   function bunCore(d) { var c = Object.assign({}, d); delete c.mute; delete c.best; return c; }
   function bunSame(a, b) { return !!a && !!b && same(bunCore(a), bunCore(b)); }
   function bunNew(d) { return d.day === 1 && !d.mid && !d.total; }
-  function bunStage(d) { return d.v ? 100 + d.day : d.day; }   // v 가 없으면 날짜로 세던 예전 진행
+  function bunStage(d) { return d.v ? (d.day > 30 ? 110 : 100) + d.day : d.day; }   // v 가 없으면 날짜로 세던 예전 진행. 신제품 난이도(31~50)는 141~160
   // e 가 없으면 랭킹을 비우기(2026-12-24) 전에 번 것이라 보내지 않는다. bunSent1 은 그 뒤로 보낸 기록
   function bunRecords(l) { return !l.d.e ? [] : [[0, l.d.total, bunStage(l.d)], [1, l.d.combo, bunStage(l.d)]].filter(function (r) { return r[1] > 0; }); }
   function bunSubmit(l) {
