@@ -342,7 +342,7 @@ const WHO=[
  {n:'붕어빵신사',day:17,p:.7,w:1,man:1,t:'o와 O로만 말해요. 큰 O의 개수가 주문 개수예요.'},
  {n:'외계인',day:34,p:.95,w:.7,t:'몇 개를 달라고 하든 무조건 3개를 줘요. 맞히면 덤처럼 콤보가 올라요.'},
  {n:'비닐공장 사장님',tag:'비닐 사장님',day:8,p:1.8,w:1,t:'주문한 만큼 주면 돼요. 손님 중에 제일 성격이 급해요.'},
- {n:'조향사',day:1,p:1,w:1,t:'주문한 만큼 주면 돼요. 붕어빵 향기에 푹 빠졌어요.'}];
+ {n:'조향사',day:1,p:.75,w:1,t:'주문한 만큼 주면 돼요. 붕어빵 향기에 푹 빠졌어요.'}];
 // ───── 손님 그림: 순서는 WHO와 같다 ─────
 // f0은 평소 표정, f1은 기다리다 화난 표정(.mad)
 const INK='#3a1c17';
@@ -571,7 +571,7 @@ const saveMid=()=>{const{won,t,sale,ok,lost,burn,cost,combo,pile}=G;sv.mid={won,
 const start=()=>{const w=NDSave.syncing();if(w){wake();const b=$('st');b.disabled=true;b.textContent='불러오는 중';const on=()=>{if($('ov').hidden||!b.isConnected)return;b.disabled=false;b.textContent=label()};w.then(on,on);return}
  read();moved=0;sv.from=false;try{localStorage.setItem('bungeo_tab',Date.now())}catch(e){}NDRank.play();wake();setup();if(sv.mid){Object.assign(G,sv.mid);G.t=Math.min(DAY,G.t);drawPile();hud()}saveMid();NDSave.bungeo();go()};
 
-const wait=p=>p>1.6?'아주 짧음':p>=1.2?'짧음':p>=.9?'보통':p>=.7?'긺':'아주 긺';
+const wait=p=>p>1.6?'거의 없음':p>=1.2?'부족':p>=.9?'보통':p>=.7?'좋음':'아주 좋음';
 const guideRow=(w,k)=>`<div class="gu">${person(k)}<div><strong>${w.n} <em>${name(WHO[k].day)}부터</em></strong>${w.t}<br>참을성 <b>${wait(w.p)}</b></div></div>`;
 const guide=()=>`<details><summary>손님 안내 (${WHO.length}명)</summary>${WHO.map((w,k)=>[w,k]).sort((a,b)=>a[0].day-b[0].day).map(a=>guideRow(...a)).join('')}</details>`;
 const RULE=['아홉 틀이 모두 같은 속도로 익고, 황금은 1초 동안 빛나요.','가운데 틀은 빨리, 네 귀퉁이는 늦게 익어요. 황금은 0.7초 동안만 빛나요.','황금이 0.5초만 빛나요. 손님이 더 빨리 몰려오고, 더 까다로운 손님이 나타나요.',...[1,2].map(k=>`손님마다 ${KINDS.slice(0,k+1).map(x=>x.n).join(', ')} 중 한 가지만 주문해요. <b>화력</b> 옆 단추로 속을 고른 뒤 반죽에 넣으세요. 구운 것은 종류별로 쌓이고, 개수만 누르면 주문한 종류가 나가요. 나머지는 헬과 같아요.`)];
