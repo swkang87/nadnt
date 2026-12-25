@@ -277,6 +277,11 @@ insert into game.boards values
   ('bungeo', 0, true, 1, 10000000000, 100000),
   ('bungeo', 1, true, 1, 1000000,     100000);
 
+-- 비닐 타이쿤: 한 판의 누적 매출(만원, b = 며칠째)과 버틴 날
+insert into game.boards values
+  ('vinyl', 0, true, 1, 100000000, 100000),
+  ('vinyl', 1, true, 1, 100000,    0);
+
 -- 이어하기 저장. slot 은 게임 이름, 'best' 는 단계별 최고 등급 모음.
 -- tag 는 저장할 때마다 브라우저가 새로 만드는 표시로, 다른 기기의 저장을 모르고 덮어쓰는 것을 막는다.
 create table game.saves (

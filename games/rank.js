@@ -34,6 +34,11 @@
       stages: T(['수익', '최대 콤보'], ['Profit', 'Best combo']),
       show: function (a, b, stage) { return (stage === 1 ? num(a) + T('콤보', ' combo') : T(num(a) + '원', '₩' + num(a))) + (b ? ' · ' + bungeo(b) : ''); }
     },
+    'vinyl': {
+      name: T('비닐 타이쿤', 'Plastic Bag Tycoon'),
+      stages: T(['누적 매출', '버틴 날'], ['Total sales', 'Days survived']),
+      show: function (a, b, stage) { return stage === 1 ? num(a) + T('일', ' days') : T(num(a) + '만원 · ' + num(b) + '일차', '₩' + num(a * 10000) + ' · day ' + num(b)); }
+    },
     'drone-survey': {
       name: T('드론 측량 챌린지', 'Drone Survey Challenge'),
       stages: [].concat.apply([], T(['노멀', '나이트메어', '헬'], ['Normal', 'Nightmare', 'Hell']).map(function (m) { return [1, 2, 3, 4, 5].map(function (n) { return m + ' ' + n + T('단계', ''); }); })),

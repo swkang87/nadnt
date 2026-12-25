@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비닐 타이쿤 | 나든기술</title>
+<meta name="description" content="주문이 들어온 만큼 비닐봉투를 만들어 내보내는 공장 운영 게임. 하루 74초, 목표 매출을 채우며 며칠까지 버티는지 겨룹니다.">
+<link rel="canonical" href="https://nadnt.com/games/vinyl.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="나든기술">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://nadnt.com/games/vinyl.html">
+<meta property="og:title" content="비닐 타이쿤">
+<meta property="og:description" content="주문이 들어온 만큼 비닐봉투를 만들어 내보내는 공장 운영 게임.">
+<meta property="og:image" content="https://nadnt.com/games/og/vinyl.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="games.css?v=6b1f633b">
+<link rel="stylesheet" href="rank.css?v=e9807b6e">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#20302b;--wall:#f6e7c1;--floor:#2f8a63;--deep:#17523d;--pink:#e2336b;--pinkd:#a91f4c;--paper:#fffaf0;--sun:#ffc83d;--sand:#e2d3ab;--blue:#2f6fc0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:15px/1.4 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,.d{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.12;margin:0}
+p{margin:0}svg{display:block}
+#app{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto;background:var(--wall);position:relative;overflow:hidden;display:flex;flex-direction:column}
+/* 상단 표시 */
+#hud{background:var(--deep);color:#fff;padding:6px 10px 7px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;flex:none;font-variant-numeric:tabular-nums}
+#hud .d{font-size:18px;white-space:nowrap}#clk{font-size:22px!important;text-align:center;color:var(--sun)}
+#mu{width:44px;height:36px;border-radius:10px;background:#0b3325;font-size:18px;grid-row:1/3;grid-column:3}
+#h2{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;font-size:13px;white-space:nowrap;align-items:center}
+.bar{height:7px;border-radius:7px;background:#0b3325;overflow:hidden;display:block}
+.bar i{display:block;height:100%;background:var(--sun);transform-origin:0 0;transform:scaleX(0)}
+.ht{font-size:19px;line-height:1;background:linear-gradient(90deg,#ff5d7d var(--w),#0b3325 var(--w));-webkit-background-clip:text;background-clip:text;color:transparent}
+#main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+/* 공장 화면 */
+#play{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(90px,1fr) auto auto;background:var(--floor)}
+#ord{background:var(--deep);padding:0 8px 8px;display:grid;gap:5px;grid-template-rows:repeat(3,clamp(38px,7.6vh,54px))}
+.o{background:var(--paper);border-radius:12px 12px 12px 3px;display:grid;width:100%;text-align:left;grid-template-columns:30px minmax(0,1fr) 78px;gap:7px;align-items:center;padding:3px 4px 5px 7px;position:relative;overflow:hidden;animation:in .25s}
+.o svg{width:28px;height:30px}.o p{line-height:1.2;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.o b{font:17px Jua,sans-serif}
+.o em{height:100%;min-height:26px;border-radius:9px;background:var(--sand);color:#5d5238;font:17px Jua,sans-serif;display:grid;place-items:center}.o.ok em{background:var(--pink);color:#fff;box-shadow:inset 0 -3px var(--pinkd)}.o.sel{box-shadow:0 0 0 3px var(--sun)}
+.o>i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--floor);transform-origin:0 0}.o.hot>i{background:var(--pink)}
+.o.e{background:#ffffff14;color:#ffffffa8;display:grid;place-items:center;grid-template-columns:1fr;font-size:13px;animation:none}
+@keyframes in{from{transform:translateX(-30px);opacity:0}}
+#fac{position:relative;overflow:hidden;background:linear-gradient(var(--wall) 72%,var(--floor) 0)}
+#fac>svg{position:absolute;inset:0;width:100%;height:100%}
+#toast{position:absolute;left:6px;right:6px;top:5px;text-align:center;font-size:18px;pointer-events:none;z-index:4}
+#toast span{background:var(--ink);color:#fff;border-radius:10px;padding:4px 12px 5px;display:inline-block;animation:pop 1.7s forwards}
+#toast .g{background:var(--sun);color:var(--ink)}#toast .x{background:var(--pink)}
+@keyframes pop{0%{transform:scale(.6)}10%{transform:scale(1.08)}18%,80%{transform:none;opacity:1}to{opacity:0}}
+#pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 8px}
+#pr button{background:#ffffff33;color:#fff;border-radius:11px;height:clamp(40px,7.6vh,58px);display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:4px;padding:0 7px;text-align:left;font-size:13px;white-space:nowrap}
+#pr svg{width:26px;height:28px}#pr b{font:22px Jua,sans-serif}#pr .on{background:var(--paper);color:var(--ink);box-shadow:0 0 0 3px var(--sun)}
+#pr .z b{color:#ffd0dc}#pr .on.z b{color:var(--pink)}#pr button:disabled{opacity:.45}
+#ct{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:0 8px 10px}#ct.pm{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}#ct:not(.pm) #sn{display:none}
+.go{border-radius:14px;background:var(--pink);color:#fff;font:21px/1.15 Jua,"Noto Sans KR",sans-serif;box-shadow:inset 0 -5px var(--pinkd);position:relative;overflow:hidden;min-height:46px;padding:5px 8px 8px;width:100%}
+.go small{display:block;font:13px/1.25 "Noto Sans KR",sans-serif}
+.go.b{background:var(--paper);color:var(--ink);box-shadow:inset 0 -5px var(--sand)}
+.go:disabled{opacity:.5}
+#mk{font-size:26px;touch-action:none;min-height:clamp(84px,15vh,120px)}#mk>i,.fill>i{position:absolute;inset:0;background:#ffffff40;transform-origin:0 0;transform:scaleX(0)}
+#mk>span{position:relative}#mk.lift{background:#c4640f;box-shadow:inset 0 -5px #8a430a}#mk.stop{background:#5a6a66;box-shadow:inset 0 -5px #3d4a47}
+#mk:active{transform:translateY(2px)}
+#sn{font-size:18px;touch-action:none}
+
+/* 홈페이지 상단 바는 카드가 떠 있을 때만 보이고, 만드는 동안에는 숨는다 */
+body{display:flex;flex-direction:column}
+.kbg-bar{flex:none}
+body:has(#play) .kbg-bar{display:none}
+.box .ndr-result{margin-top:0;font-size:14px}
+/* 카드 화면 */
+#sc{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.pic{flex:1 1 60px;min-height:60px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(var(--wall) 72%,var(--floor) 0);overflow:hidden}
+.pic.night{background:radial-gradient(circle at 82% 22%,#ffe9a8 0 16px,transparent 17px),linear-gradient(#26365e 72%,#1c5a42 0)}
+.pic svg{height:100%;max-height:300px;width:46%;max-width:230px}.pic svg.dog{width:27%;height:50%}
+.box{background:var(--paper);padding:12px 14px 14px;display:grid;gap:8px;flex:none;box-shadow:0 -5px 0 var(--ink)}
+.box h1{font-size:clamp(32px,10vw,42px)}.box h2{font-size:23px}.box p{font-size:16px}
+.box .go.b{background:var(--wall)}
+.sum{display:grid;gap:2px;font-size:15px}.sum p{font-size:inherit!important;display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.sum .t{font:21px Jua,sans-serif!important}.sum .bar{background:var(--sand);height:9px}.sum .bar i{background:var(--pink)}
+.how{display:grid;gap:3px;font-size:14px}.how p{font-size:14px}
+/* 가로 화면 */
+@media (min-aspect-ratio:1/1){
+ #app{max-width:min(1100px,190vh)}
+ #play{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ #ord{grid-column:2;grid-row:1;padding-top:8px;grid-template-rows:repeat(3,clamp(38px,11vh,66px))}#fac{grid-column:1;grid-row:1/4}
+ #pr{grid-column:2;grid-row:2;align-content:center}#ct{grid-column:2;grid-row:3}
+ #pr button{height:clamp(38px,11vh,74px)}#mk{min-height:clamp(72px,18vh,130px)}
+ #sc{flex-direction:row}.pic{flex:1 1 40%}.box{flex:1 1 55%;align-content:center;box-shadow:-5px 0 0 var(--ink);overflow:auto}
+}
+@media (max-height:400px){#ord{grid-template-rows:repeat(3,32px);gap:3px;padding-top:4px}.o{padding:1px 3px 4px 7px}.o br{display:none}.o svg{height:24px}#pr{padding:3px 8px;gap:4px}#pr button{height:34px}#mk{min-height:66px;font-size:22px}#ct{padding-bottom:5px}#hud{padding:3px 10px}.box{padding:6px 12px;gap:5px}.go{min-height:40px;font-size:18px}.box p,.sum{font-size:13px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}#toast span{animation:none}}
+</style></head><body>
+<nav class="kbg-bar">
+  <a class="kbg-home" href="/"><img src="/logo.svg" alt=""><span>나든기술</span></a>
+  <div data-rank-menu><a class="kbg-back" href="/games/">게임 목록</a></div>
+</nav>
+<div id="app"><div id="hud"></div><div id="main"></div></div>
+<script src="rank.js?v=6d91267a"></script>
+<script>
+/* ═════ 1. 숫자 조절 (돈은 만 원, 시간은 초) ═════ */
+const AM=44, PM=30;                           // 오전(10:00~13:30)과 오후(13:30~18:00)의 길이
+const ROLL=8, TIRE=8, CAP=15;                // 원단 한 롤로 만드는 수, 교체할 때 피로도, 재고 한도
+const AUTO=5, BOOST=1.5;                      // 이모님이 검정 봉투 1개를 만드는 시간, 공장 노예가 있을 때 생산성
+const TAP=.14, HOLD=.42;                      // 한 번 누를 때, 1초 동안 누르고 있을 때 차는 양 (1이면 완성)
+const MONTH=4, STAY=8;                        // 공장 달력: 4일이 한 달. 노예는 8일(두 달) 뒤 도망
+const WAGE=224, RENT=100, INVEST=4000, START=4200, MARGIN=.4; // 월급은 2027년 최저시급 10,700원 x 209시간
+const REST={n:22,l:50,x:-5};                    // 출근 방식마다 풀리는 피로도
+const FILM=15, BUZZ=3, BUZZX=.5;                // 달인 촬영: 오후 전까지 만들 수, 방송 효과 일수, 매출 +50%
+const OT1=.3, OT2=.6, OTPAY=6;                // 야근으로 채울 수 있는 몫(이모님만 / 노예까지), 한 사람 수당(4시간, 1.5배)
+const isWinter=d=>Math.ceil(d/MONTH)%2==0;
+const goalOf=d=>Math.round((140+13*(d-1))*(isWinter(d)?1.3:1)/5)*5;
+const gapOf=(d,p)=>Math.max(1.7,(4.5-.1*d)*(1-.4*p)*(isWinter(d)?.8:1));  // p: 오전이 지난 정도
+const waitOf=d=>Math.max(9,17.5-.3*d);
+const G={
+ b:{n:'검정 봉투',s:'검정',p:4,c:'#2b2f36',l:'#76808c',o:1,who:['콩나물집','만물상']},
+ c:{n:'투명 봉투',s:'투명',p:5,c:'#d8eef5',l:'#fff',o:1,who:['떡집','문구점']},
+ l:{n:'상추 봉투',s:'상추',p:6,c:'#4f8fe0',l:'#cfe3ff',o:1,who:['야채 도매상','쌈밥집']},
+ d:{n:'배달 봉투',s:'배달',p:7,c:'#fffaf0',l:'#f0437a',o:1,who:['치킨집','국밥집']},
+ v:{n:'진공포장',s:'진공',p:9,c:'#8fd3c4',l:'#e8fff8',o:3,who:['정육점','반찬가게']},
+ h:{n:'병원용',s:'병원',p:12,c:'#f7b9c8',l:'#fff',o:5,who:['동네 의원','약국']}};
+const KEYS=Object.keys(G), BEST='vinyl-day-best', SAVE='vinyl-day-save';
+const $=s=>document.querySelector(s),R=a=>a[Math.random()*a.length|0],cl=(x,a,b)=>Math.max(a,Math.min(b,x)),rnd=(a,b)=>a+Math.random()*(b-a);
+const won=x=>(x<0?'-':'')+Math.abs(Math.round(x)).toLocaleString('ko-KR')+'만';
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+
+/* ═════ 2. 그림: 인물, 봉투 ═════ */
+const INK='#20302b';
+function man(k,m='smile'){
+ const sk={boss:'#f3c19c',aunt:'#efbd98',slave:'#ead0b8',sushi:'#f2bf92',pd:'#edbb93',market:'#d99f74',granny:'#eec3a0',butcher:'#efb091',doctor:'#f6d3b6'}[k];
+ const cloth={boss:'#d8322f',aunt:'#8d5bb0',slave:'#7f8d92',sushi:'#24356b',pd:'#4a5560',market:'#ffb52e',granny:'#5aa06b',butcher:'#f7f3ea',doctor:'#ffffff'}[k];
+ const wide=k=='boss'?14:k=='butcher'?18:0;
+ const back={boss:`<path d="M112 34C150 2 178 40 164 84c-5 20 4 30 10 38-24 6-40-12-34-38 5-22-6-34-26-34z" fill="#2c1b18"/><path d="M150 36q14 22 4 52" stroke="#5a3a30" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M48 70h84v44q-4 14-12 18H60q-8-4-12-18z" fill="#2c1b18"/>`,
+  aunt:[[52,48],[48,68],[54,86],[128,48],[132,68],[126,86],[64,32],[82,24],[100,25],[116,33]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="17" fill="#5a3b35"/>`).join('')}[k]||'';
+ const body=`<path d="M${30-wide} 222c0-52 ${14-wide/2}-74 60-76 ${46+wide/2} 2 60 24 60 76z" transform="translate(${wide/9} 0)" fill="${cloth}"/>`+
+ ({boss:`<path d="M42 160q-10 24-10 62M140 160q10 24 10 62" stroke="#fff" stroke-width="6" fill="none"/><path d="M90 150v72" stroke="#fff" stroke-width="4"/><path d="M72 146l18 38 18-38" fill="none" stroke="${INK}" stroke-width="3"/><rect x="83" y="182" width="20" height="12" rx="5" fill="#ffc83d"/>`,
+  aunt:`<g fill="#ffd1e1">${[[52,176],[72,200],[112,180],[128,204],[92,212],[48,210]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6"/><circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#ffc83d"/>`).join('')}</g><path d="M76 148l14 22 14-22" fill="#fffaf0"/>`,
+  slave:`<path d="M72 148l18 20 18-20M90 168v54" fill="none" stroke="#5c686c" stroke-width="4"/><rect x="104" y="178" width="34" height="22" rx="3" fill="#fffaf0"/><text x="121" y="194" font-size="13" text-anchor="middle" font-family="Jua" fill="${INK}">노예</text>`,
+  sushi:`<path d="M70 147l20 44 20-44z" fill="#fff"/><path d="M85 156h10l5 32-10 12-10-12z" fill="#f0437a"/>`,
+  pd:`<path d="M74 148l16 20 16-20" fill="#fff"/><path d="M46 172h26v18H46zM108 172h26v18h-26z" fill="#33404a"/><path d="M70 150l12 46h16l12-46" fill="none" stroke="#ffc83d" stroke-width="4"/><rect x="76" y="192" width="28" height="22" rx="3" fill="#fffaf0" stroke="${INK}" stroke-width="2"/><text x="90" y="208" font-size="13" text-anchor="middle" font-family="Jua" fill="${INK}">PD</text>`,
+  granny:`<path d="M60 162h60v60H60z" fill="#fffaf0"/><path d="M60 164l12-18M120 164l-12-18" stroke="#fffaf0" stroke-width="7"/><g stroke="#ffc83d" stroke-width="4" fill="none" stroke-linecap="round"><path d="M74 210q-2-16 6-24M88 212q4-14 0-26M104 210q-4-14 4-22"/></g><g fill="#ffe27a"><circle cx="81" cy="184" r="5"/><circle cx="88" cy="183" r="5"/><circle cx="109" cy="186" r="5"/></g>`,
+  market:`<path d="M62 160h56v62H62z" fill="#2f8a63"/><path d="M62 162l10-16M118 162l-10-16" stroke="#2f8a63" stroke-width="7"/><path d="M74 186h32v20H74z" fill="#17523d"/>`,
+  butcher:`<path d="M58 160h66v62H58z" fill="#c62f35"/><path d="M58 162l12-16M124 162l-12-16" stroke="#c62f35" stroke-width="8"/>`,
+  doctor:`<path d="M72 147l18 34 18-34z" fill="#6fb7d6"/><path d="M90 180v42" stroke="#c9d6d6" stroke-width="3"/><path d="M66 150c-4 40 14 44 14 58M114 150c4 24-6 30-6 42" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="108" cy="197" r="7" fill="#9fb1b5"/>`}[k]);
+ const head=`<rect x="76" y="120" width="28" height="34" rx="12" fill="${sk}"/><path d="M76 132q14 14 28 0v10q-14 12-28 0z" fill="#0002"/><ellipse cx="52" cy="90" rx="8" ry="11" fill="${sk}"/><ellipse cx="128" cy="90" rx="8" ry="11" fill="${sk}"/><rect x="53" y="42" width="74" height="${k=='butcher'?92:88}" rx="36" fill="${sk}"/>`;
+ const hair={boss:`<path d="M50 104C40 46 62 24 92 26c32 0 48 30 38 78-6-8-6-26-10-40-10-2-22-8-28-16-6 12-20 18-32 18-2 12-4 28-10 38z" fill="#2c1b18"/><ellipse cx="118" cy="35" rx="9" ry="12" transform="rotate(-40 118 35)" fill="#ffc83d"/><path d="M63 86l-7-5M117 86l7-5M65 82l-5-6M115 82l5-6" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><g fill="#f0437a55"><circle cx="64" cy="102" r="7"/><circle cx="116" cy="102" r="7"/></g>`,
+  aunt:`<path d="M54 74q4-30 36-30t36 30q-12-16-24-14-14 4-24 0-14 0-24 14z" fill="#5a3b35"/>`,
+  slave:`<path d="M50 84l2-34 10 6 4-24 14 14 12-22 10 20 16-10-2 20 14 0-2 30-10-18-14 4-12-6-14 8-12-4-10 6z" fill="#33302f"/>`,
+  sushi:`<path d="M52 78C48 36 76 32 92 32c24 0 40 14 36 46l-9-20q-28-14-56 0z" fill="#171a22"/><path d="M52 60q38-13 76 0v10q-38-12-76 0z" fill="#fff"/><circle cx="90" cy="59" r="6" fill="#d8322f"/><rect x="62" y="16" width="56" height="20" rx="10" fill="#fffdf6" stroke="#d9cfb8" stroke-width="2"/><path d="M56 18q34-24 68 0l-4 8q-30-14-60 0z" fill="#ff8456"/><path d="M72 9l-4 12M88 5l-3 13M104 7l-2 13" stroke="#ffd0b8" stroke-width="3"/>`,
+  pd:`<path d="M51 82q0-48 39-48t39 48l-8-18q-30-12-62 0z" fill="#5b3b2a"/><path d="M47 84Q46 22 90 22t43 62" fill="none" stroke="${INK}" stroke-width="6"/><rect x="41" y="78" width="14" height="26" rx="6" fill="#d8322f" stroke="${INK}" stroke-width="2"/><rect x="125" y="78" width="14" height="26" rx="6" fill="#d8322f" stroke="${INK}" stroke-width="2"/><path d="M48 102q4 22 26 20" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="75" cy="121" r="5" fill="${INK}"/>`,
+  granny:`<circle cx="90" cy="26" r="15" fill="#e6e3dd"/><path d="M52 78q0-42 38-42t38 42q-12-20-38-22-26 2-38 22z" fill="#e6e3dd"/><path d="M76 26h28" stroke="#f0437a" stroke-width="4"/><path d="M68 70q6-4 12 0M100 70q6-4 12 0" stroke="#0003" stroke-width="3" fill="none"/>`,
+  market:`<path d="M52 70q2-34 38-34t38 34z" fill="#f0437a"/><path d="M44 72q46-16 92 0l-6 8q-40-12-80 0z" fill="#b92457"/>`,
+  butcher:`<path d="M66 54q10-8 22-8" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".6"/><path d="M53 98q4 40 37 40t37-40q-6 14-18 12-19-8-38 0-12 2-18-12z" fill="#4a2c22"/>`,
+  doctor:`<path d="M50 84q-2-46 40-46t40 46l-10-22q-10-8-18-6-24 8-42 4z" fill="#b8bfc2"/>`}[k];
+ const y=k=='sushi'?90:88;
+ const eye={granny:`<path d="M64 86q8 7 16 0M100 86q8 7 16 0" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`,aunt:`<path d="M64 ${y}q8-9 16 0M100 ${y}q8-9 16 0" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  sushi:`<path d="M62 ${y}q9-10 18 0zM100 ${y}q9-10 18 0z" fill="${INK}"/><path d="M60 80l18-4M120 80l-18-4" stroke="${INK}" stroke-width="4"/>`,
+  slave:`<circle cx="73" cy="${y}" r="4" fill="${INK}"/><circle cx="107" cy="${y}" r="4" fill="${INK}"/><path d="M63 97q9 7 18 0M99 97q9 7 18 0" stroke="#9a7b8d" stroke-width="5" fill="none"/>`}[k]||
+  `<circle cx="73" cy="${y}" r="5" fill="${INK}"/><circle cx="107" cy="${y}" r="5" fill="${INK}"/><path d="M63 77l17 ${k=='boss'||k=='butcher'?4:0}M117 77l-17 ${k=='boss'||k=='butcher'?4:0}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+ const gl=k=='doctor'?`<g fill="#ffffff66" stroke="${INK}" stroke-width="3"><circle cx="73" cy="88" r="13"/><circle cx="107" cy="88" r="13"/><path d="M86 88h8"/></g>`:'';
+ const mo={smile:k=='boss'?`<path d="M75 105q15 6 30 0-3 14-15 14t-15-14z" fill="#fff" stroke="#c22f4d" stroke-width="4" stroke-linejoin="round"/>`:k=='sushi'?`<path d="M68 103h44q-4 22-22 22t-22-22z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M96 104h8v8h-8z" fill="#ffc83d"/><path d="M72 101q18-10 36 0" stroke="#171a22" stroke-width="5" fill="none"/>`:`<path d="M76 108q14 14 28 0" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  flat:`<path d="M79 112h22" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`,
+  sad:`<path d="M78 116q12-12 24 0" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M118 94q8 12 0 15-8-3 0-15z" fill="#5fb8e6"/>`,
+  o:`<ellipse cx="90" cy="112" rx="8" ry="10" fill="#7d1f2c"/>`}[m];
+ return back+body+head+hair+eye+gl+`<path d="M90 92q6 8 0 9" stroke="#0005" stroke-width="3" fill="none"/>`+mo;}
+const bust=(k,m)=>`<svg viewBox="0 0 180 222" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${man(k,m)}</svg>`;
+const dogG=`<path d="M112 92q26-10 20-32" stroke="#c98a4b" stroke-width="13" fill="none" stroke-linecap="round"/><rect x="36" y="72" width="82" height="50" rx="24" fill="#fff"/><path d="M80 72h16q22 0 22 24v6q-28 4-38-30z" fill="#c98a4b"/><path d="M48 106v34M66 110v30M92 110v30M110 104v36" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cx="46" cy="58" r="31" fill="#fff"/><path d="M22 36Q4 44 10 76q14 4 20-26zM64 32q24 4 20 38-14 6-22-22z" fill="#c98a4b"/><circle cx="36" cy="56" r="4.5" fill="${INK}"/><circle cx="58" cy="56" r="4.5" fill="${INK}"/><ellipse cx="46" cy="66" rx="6" ry="4.5" fill="${INK}"/><path d="M41 74q5 16 11 0z" fill="#f0437a"/><path d="M28 87q18 9 38 0" stroke="#d8322f" stroke-width="6" fill="none"/>`;
+const dogS=`<svg class="dog" viewBox="0 0 146 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${dogG}</svg>`;
+const bagI=k=>{const g=G[k];return`<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M6 4h8v9h12V4h8v36q-14 4-28 0z" fill="${g.c}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 18v16" stroke="${g.l}" stroke-width="3.5" stroke-linecap="round"/>${k=='l'?'<circle cx="20" cy="22" r="2.5" fill="#fff"/><circle cx="27" cy="29" r="2.5" fill="#fff"/><circle cx="20" cy="35" r="2.5" fill="#fff"/>':k=='h'?'<path d="M24 20v12M18 26h12" stroke="#d8322f" stroke-width="4"/>':k=='d'?'<path d="M17 24h14M17 30h10" stroke="#d8322f" stroke-width="3"/>':k=='v'?'<path d="M17 20h14v14H17z" fill="#d8583f"/>':''}</svg>`};
+
+const truckG=`<path d="M0-34q36-14 74-2v24H0z" fill="#2f8a63" stroke="${INK}" stroke-width="2.5"/><path d="M14-37l16 25M60-38L44-12" stroke="#17523d" stroke-width="2.5"/><path d="M76-38h22q6 0 9 7l6 12v9H76z" fill="#2f6fc0" stroke="${INK}" stroke-width="2.5"/><path d="M83-32h13l6 12H83z" fill="#cdeef5" stroke="${INK}" stroke-width="1.5"/><path d="M-3-12h117v6H-3z" fill="#33504a"/>${[18,94].map(x=>`<circle cx="${x}" cy="-3" r="9" fill="${INK}"/><circle cx="${x}" cy="-3" r="4" fill="#dfe8ea"/>`).join('')}`;
+
+/* ═════ 3. 소리: Web Audio로 합성 ═════ */
+let ac,mute=!!store('vinyl-day-mute');
+function tone(f,t=.09,type='triangle',v=.12,at=0,to){if(mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+t)}
+const SND={
+ tap:()=>tone(420,.05),
+ sms:()=>{tone(1175,.09,'sine',.14);tone(1568,.14,'sine',.14,.1)},
+ machine:()=>tone(95,.07,'sawtooth',.06,0,70),
+ made:()=>tone(620,.08,'triangle',.12,0,820),
+ ship:()=>{tone(784,.08);tone(1047,.13,'triangle',.13,.07)},
+ spark:()=>{for(let i=0;i<5;i++)tone(rnd(1400,3600),.04,'square',.07,i*.06)},
+ fix:()=>tone(240,.07,'square',.1,0,480),
+ bad:()=>tone(190,.3,'sawtooth',.14,0,70),
+ thud:()=>tone(110,.16,'square',.16,0,50),
+ fan:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i==3?.4:.14,'triangle',.15,i*.13))};
+addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume()}catch(e){}},true);
+
+/* ═════ 4. 상태 ═════ S: 날이 바뀌어도 남는 것, D: 오늘 하루 */
+let S=null,D=null,hold=null;
+const fresh=()=>({day:1,sales:0,cash:START,hp:6,fat:0,stock:{b:3,c:3,l:2,d:2,v:2,h:2},slave:null,no:0,left:0,inv:null,dog:false,mode:'n',sns:0});
+const speed=()=>(1-.5*S.fat/100)*(S.slave&&!S.sleepy?BOOST:1);
+const mult=()=>(1+(S.mode=='x'?.5:0)+(S.buzz?BUZZX:0))*(1+.1*S.sns);
+const tire=x=>{S.fat=cl(S.fat+x,0,100)};
+function earn(x){x=Math.round(x);D.earn+=x;return x}
+function hurt(n){S.hp=Math.max(0,S.hp-n);D.combo=0;if(S.hp<=0)over()}
+function toast(t,c=''){const e=$('#toast');if(e)e.innerHTML=`<span class="d ${c}">${t}</span>`}
+
+/* ═════ 5. 상단 표시 ═════ */
+function hud(){if(!S){$('#hud').style.display='none';return}
+ $('#hud').style.display='';
+ if(!$('#clk'))$('#hud').innerHTML=`<span class="d" id="dy"></span><span class="d" id="clk"></span><button id="mu" data-a="mute"></button><div id="h2"><div><span id="sl"></span><span class="bar"><i id="sb"></i></span></div><div><span id="ft"></span><span class="bar"><i id="fb"></i></span></div><span id="hh"></span></div>`;
+ const T=(q,v)=>{const e=$(q);if(e.textContent!==v)e.textContent=v},g=goalOf(S.day);
+ T('#dy',`${S.day}일차 ${isWinter(S.day)?'❄️겨울':'평소'}`);T('#clk',clock());T('#mu',mute?'🔇':'🔊');$('#mu').setAttribute('aria-label',mute?'소리 켜기':'소리 끄기');
+ T('#sl',`매출 ${won(D?D.earn:0)}/${g}`);$('#sb').style.transform=`scaleX(${cl((D?D.earn:0)/g,0,1)})`;
+ T('#ft',`피로도 ${Math.round(S.fat)}`);$('#fb').style.cssText=`transform:scaleX(${S.fat/100});background:${S.fat>60?'#ff5d7d':'#ffc83d'}`;
+ if(+$('#hh').dataset.v!==S.hp){$('#hh').dataset.v=S.hp;$('#hh').setAttribute('aria-label',`만족도 ${S.hp/2}`);$('#hh').innerHTML=[0,1,2].map(i=>`<span class="ht" style="--w:${cl(S.hp/2-i,0,1)*100}%">♥</span>`).join('')}}
+function clock(){if(!D)return'';const p=cl(D.t/D.len,0,1),m={am:[D.from,810],pm:[810,1080]}[D.ph],x=Math.floor((m[0]+(m[1]-m[0])*p)/5)*5;return`${x/60|0}:${String(x%60).padStart(2,'0')}`}
+
+/* ═════ 6. 공장 화면 (오전, 오후) ═════ */
+function factoryView(){
+ $('#main').innerHTML=`<div id="play"><div id="ord"></div>
+ <div id="fac"><svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMax meet" role="img" aria-label="비닐 공장">
+ <path d="M-600-900h1560v1022H-600z" fill="var(--wall)"/><path d="M-600 122h1560v400H-600z" fill="var(--floor)"/><path d="M-600 122h1560v5H-600z" fill="#17523d"/>
+ <path d="M-600 2h1560v6H-600z" fill="#d9c796"/><g transform="translate(8 14)"><rect width="84" height="23" rx="4" fill="#17523d"/><text x="42" y="17" text-anchor="middle" font-family="Jua" font-size="14" fill="#fffaf0">비닐공장</text></g>
+ <g fill="#bfe6ef" stroke="#fffaf0" stroke-width="4"><path d="M212 18h36v26h-36zM256 18h36v26h-36zM300 18h36v26h-36z"/></g>
+ <g transform="translate(0 78) scale(.42)">${man('boss')}</g>
+ <path d="M96 100l-10 52h6l9-44 9 44h6l-10-52z" fill="#2b5fa8"/><g id="rl"><circle r="24" id="rc" stroke="${INK}" stroke-width="2.5"/><path d="M-13-8a15 15 0 0126 0" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><circle r="6" fill="#b98148" stroke="${INK}" stroke-width="2"/></g>
+ <path id="fl" d="M103 74L136 86V89L104 79z" stroke="${INK}"/>
+ <path d="M134 78h50v74h-50z" fill="#2f6fc0" stroke="${INK}" stroke-width="2.5"/><path d="M130 50h76v29h-76z" fill="#cfd8d8" stroke="${INK}" stroke-width="2.5"/>${[0,1,2,3].map(i=>`<circle cx="${141+i*18}" cy="59" r="4" fill="#33504a"/><circle cx="${141+i*18}" cy="70" r="3" fill="${['#d8322f','#ffc83d','#2f8a63','#ffc83d'][i]}"/>`).join('')}
+ <path d="M152 92h70" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M152 92h70" stroke="#dfe8ea" stroke-width="5" stroke-linecap="round"/>
+ <path d="M180 134h66v12h-66z" fill="#17523d" stroke="${INK}" stroke-width="2"/><path d="M190 146v10M238 146v10" stroke="${INK}" stroke-width="5"/><path id="fm" d="" stroke="${INK}" stroke-width="2"/>
+ <g transform="translate(316 92) scale(.36)">${man('aunt')}</g><path d="M290 116h26v38h-26z" fill="#2f6fc0" stroke="${INK}" stroke-width="2"/><path d="M287 106h32v11h-32z" fill="#cfd8d8" stroke="${INK}" stroke-width="2"/><path id="am" d="" fill="${G.b.c}" stroke="${INK}"/><path d="M256 146h38v7h-38z" fill="#17523d" stroke="${INK}" stroke-width="1.5"/>
+ ${S.slave?`<g transform="translate(222 62) scale(.33)">${man('slave','flat')}</g>`:''}${S.dog?`<g transform="translate(52 132) scale(.24)">${dogG}</g>`:''}
+ ${S.sleepy?`<text x="334" y="88" font-family="Jua" font-size="15" fill="${INK}">Zzz</text>${S.slave?`<text x="262" y="66" font-family="Jua" font-size="15" fill="${INK}">Zzz</text>`:''}`:''}
+ <g id="tv" style="display:none"><path d="M36 60l-9 26M44 60l9 26" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M20 40h34v20H20z" fill="#33504a" stroke="${INK}" stroke-width="2.5"/><path d="M54 45l13-5v20l-13-5z" fill="#8c989b" stroke="${INK}" stroke-width="2.5"/><circle cx="27" cy="46" r="3" fill="#ff5d7d"/><g transform="translate(100 12)"><rect width="104" height="25" rx="6" fill="#d8322f"/><text id="tn" x="52" y="18" text-anchor="middle" font-family="Jua" font-size="15" fill="#fff"></text></g></g>
+ ${S.slave?`<g id="smk" style="display:none"><path d="M254 100h13" stroke="#fff" stroke-width="4"/><path d="M267 100h4" stroke="#ff6a2b" stroke-width="4"/><path d="M272 95q-6-8 1-14t0-14" fill="none" stroke="#8c989b" stroke-width="3.5" stroke-linecap="round"/><path d="M14 38h112q8 0 8 8v26q0 8-8 8H52l-10 10-2-10H14q-8 0-8-8V46q0-8 8-8z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><g font-family="Jua" font-size="14.5" fill="${INK}" text-anchor="middle"><text x="70" y="55">담배 그만 피고</text><text x="70" y="72">빨리 기계 열 올려!</text></g></g>`:''}
+ <g id="tr" style="display:none">${truckG}</g>
+ <g id="sp" data-a="fix" style="display:none;cursor:pointer"><circle cx="188" cy="90" r="42" fill="#ffffff01"/><circle cx="188" cy="90" r="32" fill="#ffc83d" opacity=".35"/><g id="sg"><path d="M188 58l-12 30h12l-8 34 26-42h-14l10-22z" fill="#ffc83d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M158 78l-13-8M156 100l-15 5M222 76l13-9M224 102l14 5" stroke="#d8322f" stroke-width="5" stroke-linecap="round"/></g><g fill="#6d7c83" opacity=".6"><circle cx="170" cy="46" r="11"/><circle cx="186" cy="34" r="14"/><circle cx="205" cy="44" r="10"/></g><text id="st" x="188" y="142" text-anchor="middle" font-family="Jua" font-size="21" fill="#fff" stroke="${INK}" stroke-width="5" paint-order="stroke"></text></g>
+ </svg><div id="toast"></div></div>
+ <div id="pr"></div>
+ <div id="ct"><button class="go" id="mk" data-a="make"><i></i><span></span></button><button class="go b fill" id="sn" data-a="sns"><i></i><span></span></button></div></div>`;
+ D.dirty=true}
+function drawFactory(){if(!$('#play'))return;const g=G[D.sel],k=D.roll/ROLL;
+ if(D.dirty){D.dirty=false;
+  $('#ord').innerHTML=[0,1,2].map(i=>{const o=D.orders[i];if(!o)return`<div class="o e">${i==D.orders.length?'📱 문자 기다리는 중':''}</div>`;const ok=S.stock[o.k]>=o.n;return`<button class="o ${ok?'ok':''} ${o.k==D.sel?'sel':''}" data-id="${o.id}" data-a="${ok?'ship':'pick'}">${bagI(o.k)}<p>${o.who}<br><b>${G[o.k].n} ${o.n}개</b></p><em>${ok?'출고':`${S.stock[o.k]} / ${o.n}`}</em><i></i></button>`}).join('');
+  $('#ord').querySelectorAll('.o[data-id]').forEach(e=>{if(D.seen.has(e.dataset.id))e.style.animation='none';D.seen.add(e.dataset.id)});
+  $('#pr').innerHTML=KEYS.map((k,i)=>{const L=S.day<G[k].o;return`<button data-a="sel" data-k="${k}" class="${k==D.sel?'on':''} ${S.stock[k]?'':'z'}" ${L?'disabled':''} aria-label="${G[k].n} 재고 ${S.stock[k]}">${bagI(k)}<span>${G[k].s}</span><b>${L?`<small style="font-size:12px">${G[k].o}일차</small>`:S.stock[k]}</b></button>`}).join('')}
+ for(const o of D.orders){const e=$(`.o[data-id="${o.id}"]`);if(e){e.lastElementChild.style.transform=`scaleX(${cl(o.t/o.max,0,1)})`;e.classList.toggle('hot',o.t<o.max*.35)}}
+ $('#rl').setAttribute('transform',`translate(98 86) rotate(${(D.spin||0)}) scale(${.45+.6*k})`);$('#rc').setAttribute('fill',g.c);$('#fl').setAttribute('fill',g.c);$('#fl').style.display=D.roll>0?'':'none';
+ $('#fm').setAttribute('d',D.gauge>.03?`M184 134v-22h${D.gauge*56}v22z`:'');$('#fm').setAttribute('fill',g.c);
+ $('#am').setAttribute('d',`M${290-D.aunt/AUTO*30} 146v-11h${D.aunt/AUTO*30}v11z`);
+ $('#sp').style.display=D.sp?'':'none';if(D.sp){$('#sg').setAttribute('transform',`translate(${rnd(-2,2)} ${rnd(-2,2)})`);$('#st').textContent=`여기 탭! ${D.sp.n-D.sp.hit}번`}
+ const m=$('#mk'),md=D.sp?'stop':D.roll<=0?'lift':'';if(m.dataset.m!==md+D.sel){m.dataset.m=md+D.sel;m.classList.toggle('stop',md=='stop');m.classList.toggle('lift',md=='lift');
+  m.lastElementChild.innerHTML=md=='stop'?'⚡ 기계 정지<small>스파크를 탭해서 수리</small>':md=='lift'?'원단 올리기<small>30kg! 꾹 누르거나 연타</small>':`${g.s} 생산<small>연타하거나 꾹 누르기</small>`}
+ m.firstElementChild.style.transform=`scaleX(${D.sp?0:D.roll<=0?D.lift:D.gauge})`;
+ $('#tr').style.display=D.go>0?'':'none';if(D.go>0)$('#tr').setAttribute('transform',`translate(${60+(1-D.go)**2*420} 166)`);
+ $('#tv').style.display=S.tv?'':'none';if(S.tv){const t=`● 촬영 ${D.made}/${FILM}`;if($('#tn').textContent!==t)$('#tn').textContent=t}
+ if($('#smk'))$('#smk').style.display=D.ph=='am'&&D.t<4?'':'none';
+ $('#ct').classList.toggle('pm',D.ph=='pm');
+ const s=$('#sn'),pm=D.ph=='pm';s.disabled=!pm||D.sns>=3;s.firstElementChild.style.cssText=`background:#ffc83d99;transform:scaleX(${D.sns>=3?1:D.post})`;const st=`📣 홍보<small>내일 매출 +${D.sns*10}%</small>`;if(s.dataset.v!==st){s.dataset.v=st;s.lastElementChild.innerHTML=st}s.lastElementChild.style.position='relative'}
+
+/* ═════ 7. 주문: 만들기, 눌러서 출고, 놓침 ═════ */
+let oid=0;
+function newOrder(){const ks=KEYS.filter(k=>S.day>=G[k].o&&!D.orders.some(o=>o.k==k)),k=R(ks),w=waitOf(S.day);
+ D.orders.push({id:String(++oid),k,n:1+(Math.random()*(isWinter(S.day)?3.4:3)|0),who:R(G[k].who),t:w,max:w});D.dirty=true;SND.sms()}
+function ship(id){const i=D.orders.findIndex(o=>o.id==id),o=D.orders[i];if(!o||S.stock[o.k]<o.n)return;
+ S.stock[o.k]-=o.n;D.orders.splice(i,1);D.done++;D.combo=o.t>o.max*.4?D.combo+1:0;
+ const x=earn(o.n*G[o.k].p*mult()*(1+Math.min(.5,D.combo*.05)));D.go=1;D.dirty=true;SND.ship();toast(`🚚 +${x}만${D.combo>1?` ${D.combo}연속!`:''}`,'g')}
+function tickOrders(dt){D.go=Math.max(0,D.go-dt*.9);
+ for(const o of[...D.orders]){o.t-=dt;if(o.t<=0){D.orders.splice(D.orders.indexOf(o),1);D.miss++;D.dirty=true;SND.bad();toast(`${o.who}: “딴 데서 살게요”`,'x');hurt(1);if(!D)return}}
+ D.next-=dt;if(D.next<=0&&D.orders.length<3){newOrder();D.next=D.ph=='pm'?rnd(7,10):gapOf(S.day,D.t/D.len)*(S.buzz?.88:1)*rnd(.8,1.2)}}
+
+/* ═════ 8. 생산, 원단 교체, 이모님 ═════ */
+function put(k,n=1){S.stock[k]=Math.min(CAP,S.stock[k]+n);D.dirty=true}
+function work(x){ // x: 게이지가 차는 양
+ if(D.sp)return;
+ if(D.roll<=0){D.lift+=x*1.15*(1-.3*S.fat/100);if(D.lift>=1){D.lift=0;D.roll=ROLL;D.rolls++;tire(TIRE);SND.thud();toast(S.fat>60?'허리가… 피로도 상승':'30kg 원단 교체 완료!')}return}
+ if(S.stock[D.sel]>=CAP){toast('재고가 가득 찼다');return}
+ D.spin=(D.spin||0)+x*130;D.gauge+=x*speed();
+ if(D.gauge>=1){D.gauge=0;D.roll--;D.made++;D.lift=0;put(D.sel);SND.made();if(D.roll<=0)toast('원단이 다 떨어졌다!')}}
+function tickMake(dt){if(hold=='make'){work(HOLD*dt);if(D){D.hum=(D.hum||0)-dt;if(D.hum<=0&&!D.sp){D.hum=.16;SND.machine()}}}
+ D.aunt+=dt*(S.sleepy?.5:S.slave?BOOST:1);if(D.aunt>=AUTO){D.aunt-=AUTO;put('b')}}
+
+/* ═════ 9. 돌발: 정전기 봉, 오후 홍보 ═════ */
+const sparkGap=()=>isWinter(S.day)?rnd(7,14):rnd(15,30);
+function fix(){if(!D||!D.sp)return;D.sp.hit++;SND.fix();if(D.sp.hit>=D.sp.n){D.sp=null;D.spIn=sparkGap();toast('수리 완료, 재가동!','g')}}
+function tickSpark(dt){
+ if(D.sp){D.sp.t+=dt;D.sp.b-=dt;if(D.sp.b<=0){D.sp.b=1;SND.spark()}
+  if(D.sp.t>8){D.sp.t=-99;D.roll=0;earn(-10);SND.bad();toast('불이 붙어 원단이 탔다! -10만','x')}}
+ else if((D.spIn-=dt)<=0){D.sp={n:3+(Math.random()*3|0),hit:0,t:0,b:0};D.gauge=0;toast('정전기 봉에서 연기가!','x')}}
+function post(x){if(D.ph!='pm'||D.sns>=3)return;D.post+=x;if(D.post>=1){D.post=0;D.sns++;SND.ship();toast(R(['좋아요 폭발!','“사장님 어깨 멋져요” 댓글','비닐 자르는 영상이 떴다'])+' 내일 매출 +10%','g')}}
+
+/* ═════ 11. 하루 진행 ═════ */
+function startDay(){store(SAVE,S);
+ const late=S.mode=='l';D={ph:'am',t:0,from:late?660:600,len:late?AM*.55:AM,orders:[],seen:new Set,next:.6,earn:0,done:0,miss:0,combo:0,sel:'b',gauge:0,roll:ROLL,lift:0,rolls:0,made:0,aunt:0,go:0,sp:null,spIn:sparkGap()*.7,sns:0,post:0};
+ hold=null;factoryView();hud();
+ toast(S.day==1?'다 만들면 위 주문을 눌러 출고!':S.tv?`오늘은 촬영날! 오전에 ${FILM}개 만들자`:S.sleepy?'어제 야근한 직원들이 졸고 있다':S.buzz?'방송 보고 온 주문이 쏟아진다!':isWinter(S.day)&&!isWinter(S.day-1)?'겨울 성수기! 주문 폭주':`${S.day}일차 출근!`,'g')}
+function afternoon(){D.ph='pm';D.t=0;D.len=PM;D.next=Math.max(D.next,3);SND.fan();
+ if(S.tv){S.tv=0;S.air=D.made>=FILM?2:1;toast(S.air==2?'촬영 성공! “달인이시네요!”':'손이 느려서 통편집될 것 같다',S.air==2?'g':'x')}else toast('오후다! 재고를 채우고 홍보하자','g')}
+function tick(dt){if(!D)return;
+ D.t+=dt;
+ tickOrders(dt);if(!D)return;tickMake(dt);if(hold=='sns')post(.28*dt);tickSpark(dt);
+ if(D.t>=D.len)D.ph=='am'?afternoon():endDay()}
+let last=0;
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(D&&!D.stop){tick(dt);if(D){drawFactory();hud()}}requestAnimationFrame(loop)}
+
+/* ═════ 12. 카드 화면, 저녁 사건, 정산 ═════ */
+function card(pic,html,opts,cls=''){return new Promise(r=>{$('#main').innerHTML=`<div id="sc"><div class="pic ${cls}">${pic}</div><div class="box">${html}${opts.map((o,i)=>`<button class="go ${o.b?'b':''}" data-i="${i}" ${o.x?'disabled':''}>${o.t}${o.s?`<small>${o.s}</small>`:''}</button>`).join('')}</div></div>`;
+ $('#main').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{SND.tap();r(+b.dataset.i)})})}
+const smokeSVG=()=>`<svg viewBox="0 0 180 222" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${man('slave','flat')}<path d="M98 112h26" stroke="#fff" stroke-width="7"/><path d="M124 112h7" stroke="#ff6a2b" stroke-width="7"/><path d="M136 104q-12-14 2-28t0-30" fill="none" stroke="#8c989b" stroke-width="6" stroke-linecap="round"/></svg>`;
+const runSVG=()=>`<svg viewBox="0 0 180 222" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M22 14h136v208H22z" fill="#17523d"/><path d="M32 24h116v198H32z" fill="#9fd9ee"/><circle cx="122" cy="52" r="13" fill="#ffd873"/><path d="M32 186q58-28 116 0v36H32z" fill="#7fb37a"/><g transform="translate(47 100) scale(.48)">${man('slave','smile')}</g><path d="M36 150h14M34 168h12M38 186h10" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
+/* 생활의 달인: 섭외 전화 -> 다음 날 촬영 -> 방송 -> 며칠 동안 주문과 매출이 는다 */
+async function tvEvent(){
+ if(S.air){const ok=S.air==2;S.air=0;if(ok)S.buzz=BUZZ;else S.sns=Math.max(S.sns,1);
+  return card(bust('boss',ok?'smile':'sad')+bust('pd'),ok?`<h2>「생활의 달인」 방송!</h2><p>“비닐만 보고 살았습니다. 어깨는 덤입니다.”<br>전국에서 문자가 온다. ${BUZZ}일 동안 매출 +50%, 주문도 더 자주 온다.</p>`:`<h2>통편집…</h2><p>옆 공장 만두 달인이 대신 나왔다. 뒷모습이 3초 나와서 내일 매출만 +10%.</p>`,[{t:'다음'}])}
+ if(S.day<4||S.buzz||!S.clean||(S.tvd&&S.day-S.tvd<8))return;S.tvd=S.day;
+ if(await card(bust('pd'),`<h2>「생활의 달인」 섭외 전화</h2><p>“주문을 하나도 안 놓치는 공장이 있다면서요? 내일 촬영 가도 될까요?”</p>`,[{t:'출연한다',s:`내일 오전에 ${FILM}개를 만들면 방송에 나간다. 피로도 +8`},{t:'바빠서 거절한다',b:1}])==0){S.tv=1;tire(8)}}
+/* 야근: 목표가 모자랄 때 이모님과 노예가 할당량을 채운다. 대신 다음 날 존다 */
+async function overtime(){const g=goalOf(S.day),need=g-D.earn;if(need<=0){S.otc=0;return false}
+ const who=S.slave?'이모님과 노예':'이모님',n=S.slave?2:1,max=Math.round(g*(S.slave?OT2:OT1)/2**(S.otc||0)),ok=max>=need,pay=OTPAY*n;
+ const c=await card(bust('aunt','flat')+(S.slave?bust('slave','sad'):''),`<h2>할당량이 ${won(need)} 모자라다</h2><p>${who}${S.slave?'가':'이'} 야근하면 ${won(max)}어치까지 더 만든다.${S.otc?' 이틀 연속이라 힘이 반으로 줄었다.':''}${S.slave?'':' 노예가 있으면 두 배로 채운다.'}</p>`,[{t:`${who} 야근시키기`,s:ok?`목표를 딱 채운다. 수당 ${pay}만, 내일은 존다`:`그래도 ${won(need-max)} 모자라서 목표는 못 채운다`,x:!ok},{t:'그냥 퇴근시킨다',s:'목표 실패, 하트 1개를 잃는다',b:1}],'night');
+ if(c){S.otc=0;return false}
+ D.earn=g;S.cash-=pay;S.otc=(S.otc||0)+1;S.nap=1;if(S.slave)S.slave.ot=(S.slave.ot||0)+1;hud();return true}
+async function evening(){ // 정산 뒤에 하나씩 일어나는 일
+ await tvEvent();
+ if(S.slave&&S.day-S.slave.d>=STAY){const {n,ot=0}=S.slave;S.slave=null;S.left=S.day;await card(runSVG(),`<h2>공장 노예 ${n}호 탈주!</h2><p>“여기서 너무 힘들었어서, 이제 어떤 일이든 다 잘할 수 있을 것 같습니다!”<br>딱 두 달${ot?`, 야근 ${ot}번`:''}. 생산성이 다시 100%로 떨어졌다.</p>`,[{t:'다음'}])}
+ else if(!S.slave&&S.day>=2&&S.day-S.left>=2&&S.day%2==0){const n=S.no+1;if(await card(bust('slave','flat'),`<h2>공장 노예 ${n}호 지원</h2><p>“시키는 건 다 하겠습니다! 뼈를 묻겠습니다!”</p>`,[{t:'영입한다',s:'영입비 50만, 월급은 최저시급. 생산성 150%',x:S.cash<50},{t:'이번엔 됐다',b:1}])==0){S.no=n;S.cash-=50;S.slave={n,d:S.day}}}
+ if(S.inv&&S.day%MONTH==0){const m=++S.inv.m,say=(t,f)=>card(bust('sushi',f)+dogS,`<h2>초밥 대표의 정산</h2><p>${t}</p>`,[{t:'다음'}]);
+  if(m<3){S.cash+=300;await say('“약속대로 300 넣었습니다! 제 말이 맞죠? 산책 가실까요?”')}
+  else if(m==3){S.cash+=120;await say('“연어값이 올라서요. 이번 달은 120만 넣었어요.”')}
+  else if(m==4){tire(-30);await say('“이번 달은 현금 대신 초밥 쿠폰 300장입니다.”<br>배불리 먹고 피로도가 30 줄었다.','sad')}
+  else{S.inv=null;S.dog=true;await card(dogS,'<h2>초밥집 폐업</h2><p>가게에 “임대” 종이가 붙었다. 문 앞에 강아지와 쪽지가 있다.<br>“산책은 하루 두 번입니다.” 이제 자고 나면 피로도가 8 더 풀린다.</p>',[{t:'같이 산다'}])}}
+ else if(!S.inv&&!S.dog&&S.day%8==3){const c=await card(bust('sushi')+dogS,'<h2>초밥 프랜차이즈 대표</h2><p>“저희 강아지랑 산책 같이 하실래요? 4,000만 원만 투자하시면 한 달에 300 정도는 버세요. 광어가 일하는 거죠.”</p>',[{t:'투자한다',s:S.cash<INVEST?'통장에 4,000만이 없다':`통장 ${won(S.cash)}에서 4,000만이 나간다`,x:S.cash<INVEST},{t:'산책만 한다',s:'피로도 15가 풀린다',b:1}]);
+  if(c==0){S.cash-=INVEST;S.inv={m:0}}else{tire(-15);await card(bust('boss')+dogS,'<h2>강아지와 산책</h2><p>20킬로를 뛰었다. 대표는 1킬로에서 택시를 탔다.</p>',[{t:'다음'}])}}}
+async function endDay(){const d=D,g=goalOf(S.day),pay=S.day%MONTH==0;D.stop=1;hold=null;hud();S.nap=0;S.clean=!d.miss;const ot=await overtime(),ok=d.earn>=g;if(S.buzz)S.buzz--;
+ S.sales+=d.earn;S.cash+=Math.round(d.earn*MARGIN);record();let w=0,un=false;if(pay){w=WAGE*(S.slave?2:1)+RENT;S.cash-=w;if(S.cash<0){un=true;S.cash=0}}
+ S.hp=cl(S.hp+(ot?0:ok?1:-2)-(un?2:0),0,6);S.mode='n';S.sns=d.sns;hud();ok?SND.fan():SND.bad();
+ if(S.hp<=0)return over(un?'월급이 밀려 공장이 멈췄다.':'목표 매출을 못 채워 손님이 떠났다.');
+ rankNow(S);
+ const row=(a,b,c='')=>`<p class="${c}"><span>${a}</span><span>${b}</span></p>`,late=goalOf(S.day+1);
+ const sum=`<h2>${S.day}일차 정산: ${ot?'야근으로 목표 달성':ok?'목표 달성! 하트 +½':'목표 실패, 하트 -1'}</h2><div class="sum">${row('일 매출 (목표 '+won(g)+')',won(d.earn),'t')}${row('누적 매출',won(S.sales))}${row('배달한 주문',`${d.done}건, 놓침 ${d.miss}건`)}${pay?row(`월급날 (이모님${S.slave?', 노예':''}, 월세)`,un?'돈이 모자라 하트 -1':'-'+won(w)):''}${row('통장 (원단값 빼고)',won(S.cash))}${row('피로도',`${Math.round(S.fat)} ${S.fat>70?'쓰러지기 직전':S.fat>40?'허리가 뻐근':'쌩쌩'}`)}<span class="bar"><i style="transform:scaleX(${S.fat/100})"></i></span></div>`;
+ await card(bust('boss',ok?'smile':'sad')+bust('aunt'),sum,[{t:'다음'}]);D=null;
+ await evening();
+ const dog=S.dog?8:0,f=x=>Math.round(cl(S.fat+x-dog,0,100)),n=S.day+1;
+ const c=await card(bust('boss',S.fat>60?'sad':'smile'),`<h2>내일은 어떻게 출근할까</h2><p>${n}일차 ${isWinter(n)?'❄️겨울 성수기':'평소'}, 목표 ${won(late)}. 지금 피로도 ${Math.round(S.fat)}${S.sns?`, 홍보 효과 +${S.sns*10}%`:''}${S.buzz?`, 방송 효과 ${S.buzz}일 남음`:''}${S.tv?'. 내일은 촬영날':''}${S.nap?'. 직원들은 내일 존다':''}</p>`,[{t:'정상 출근',s:`피로도 ${f(-REST.n)}로 시작`},{t:'1시간 늦게 출근',s:`피로도 ${f(-REST.l)}로 시작, 오전 주문이 절반으로 준다`,b:1},{t:'주말 특근',s:`매출 +50%, 피로도 ${f(-REST.x)}로 시작`,b:1}]);
+ tire(-[REST.n,REST.l,REST.x][c]-dog);S.sleepy=S.nap;S.mode='nlx'[c];S.day++;
+ if(S.slave&&S.slave.d==S.day-1)await card(bust('boss')+smokeSVG(),`<h2>${S.slave.n}호의 첫 출근</h2><p>사장님: “담배 그만 피고 빨리 기계 열 올려!”<br>${S.slave.n}호: “넵…”</p>`,[{t:'작업 시작'}]);
+ startDay()}
+/* 랭킹(rank.js): 누적 매출(만원, b = 며칠째)과 버틴 날. 정산 때마다 조용히 올리고, 공장 문을 닫으면 순위를 보여 준다 */
+const recs=s=>[{stage:0,a:Math.round(s.sales),b:s.day},{stage:1,a:s.day,b:0}].filter(r=>r.a>0);
+function rankNow(s){if(NDRank.canGuest()||NDRank.who())recs(s).forEach(r=>NDRank.submit('vinyl',r))}
+function record(){const b=store(BEST)||{sales:0,day:0};store(BEST,{sales:Math.max(b.sales,S.sales),day:Math.max(b.day,S.day)})}
+async function over(why){if(!S)return;if(D&&!D.stop){S.sales+=D.earn}const s=S;record();S=null;D=null;hold=null;store(SAVE,null);SND.bad();hud();const b=store(BEST)||{sales:s.sales,day:s.day};
+ const q=card(bust('boss','sad'),`<h2>공장 문을 닫았다</h2><p>${why||'주문을 너무 많이 놓쳐 손님이 다 떠났다.'}</p><div class="sum"><p class="t"><span>${s.day}일차까지</span><span>${won(s.sales)}</span></p><p><span>최고 기록</span><span>${b.day}일차, ${won(b.sales)}</span></p></div>`,[{t:'다시 시작'},{t:'처음 화면으로',b:1}]);
+ const [a,...more]=recs(s);NDRank.result($('.box'),{...a,more});
+ const c=await q;
+ c==0?begin(fresh()):title()}
+
+/* ═════ 13. 처음 화면 ═════ */
+function begin(s){NDRank.play();S=s;$('#hud').innerHTML='';startDay()}
+async function title(){S=D=null;hud();const sv=store(SAVE),b=store(BEST);
+ const o=[...(sv?[{t:`${sv.day}일차부터 이어 하기`}]:[]),{t:sv?'1일차부터 새로 하기':'출근하기',b:!!sv}];
+ const c=await card(bust('boss')+bust('aunt'),`<h1>비닐 타이쿤</h1><div class="how"><p>📱 문자로 주문이 온다</p><p>🏭 주문만큼 봉투를 만든다</p><p>🚚 다 만들면 주문을 눌러 출고한다</p></div>${b?`<p>최고 기록: ${b.day}일차, 누적 ${won(b.sales)}</p>`:'<p>하트 3개가 다 사라지면 공장 문을 닫는다.</p>'}`,o);
+ begin(sv&&c==0?sv:fresh())}
+
+/* ═════ 14. 조작: 터치, 마우스, 키보드 ═════ */
+function act(a,e){if(a=='mute'){mute=!mute;store('vinyl-day-mute',mute);return hud()}
+ if(!D||D.stop)return;
+ ({make(){work(TAP);SND.machine();hold='make'},sel(){D.sel=e.dataset.k;D.gauge=0;D.dirty=true;SND.tap()},
+ ship(){ship(e.dataset.id)},
+ pick(){const o=D.orders.find(o=>o.id==e.dataset.id);if(o&&D.sel!=o.k){D.sel=o.k;D.gauge=0;D.dirty=true;SND.tap()}},fix,
+ sns(){post(.13);hold='sns';SND.tap()}})[a]?.()}
+const free=()=>{hold=null};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;e.preventDefault();act(b.dataset.a,b)});
+for(const n of['pointerup','pointercancel','blur'])addEventListener(n,free);
+document.addEventListener('visibilitychange',free);$('#app').addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(!D||D.stop||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,i=+k;
+ const f=k==' '?()=>D.sp?fix():act('make'):k=='Enter'?()=>{const o=D.orders.find(o=>S.stock[o.k]>=o.n);if(o)ship(o.id)}:i>=1&&i<=6?()=>{const b=$(`#pr [data-k="${KEYS[i-1]}"]`);if(b&&!b.disabled)act('sel',b)}:/^s$/i.test(k)?()=>act('sns'):null;
+ if(f){e.preventDefault();if(!e.repeat)f()}});
+addEventListener('keyup',free);
+title();requestAnimationFrame(loop);
+</script></body></html>
