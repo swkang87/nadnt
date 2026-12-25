@@ -231,6 +231,7 @@ const BONUS=200, COMBO_MAX=5;        // 덤 보너스 = BONUS × 콤보(최대 C
 const BREAK=3, FIX=8;                // 깡패가 부수는 틀 수 / 고쳐질 때까지(초)
 const DUST=5;                        // 거지의 재채기에 먼지가 앉는 틀 수(한 번 눌러 닦는다)
 const AGAIN=.35;                     // 뚱띵이 다 받고 더 달라고 할 확률
+const GRACE=1;                       // 아줌마가 나타나고 이 시간(초)까지는 다른 손님이 먼저 받아도 괜찮다
 const WHIM=[4,7];                    // 변덕쟁이 청년이 주문을 바꾸는 간격(초)
 const GOAL=[[7200,1350],[7875,2025],[8550,2700],[28000,1500],[34000,2000]]; // 난이도마다 목표 = 앞 + 뒤 × 단계
 const target=d=>{const[a,b]=GOAL[mode(d)];return Math.floor((a+b*nth(d))/50)*50}; // 단계 목표 수익(재료비를 뺀 금액)
@@ -325,22 +326,22 @@ const drawNum=()=>{const c=G.c[G.sel],n=c?stock(c.k).length:Math.max(...KINDS.ma
 const pickFill=k=>{if(k>=kinds())return;G.fill=k;[...$('kinds').children].forEach((e,x)=>{e.hidden=x>=kinds();e.setAttribute('aria-pressed',x===k)});$('kinds').hidden=kinds()<2};
 
 // ───── 손님 ─────
-// 손님 정보. day 난이도마다 처음 나오는 단계(헬은 모두 1단계부터), w 나올 비중, man 미녀 아가씨 앞에서 얌전해지는 손님, base 주문보다 몇 개 더 줘야 만족하는지
+// 손님 정보. day 처음 나오는 단계(1~50, 그 뒤로 계속 나온다), p 기다림 게이지가 줄어드는 속도(1이 보통), w 나올 비중, man 미녀 아가씨 앞에서 얌전해지는 손님, base 주문보다 몇 개 더 줘야 만족하는지
 const WHO=[
- {n:'여고생',day:1,w:2,t:'주문한 만큼 주면 돼요.'},
- {n:'변덕쟁이 청년',day:3,w:1,man:1,t:'기다리는 동안 주문 개수를 멋대로 바꿔요.'},
- {n:'아줌마',day:2,w:1,t:'다른 손님에게 먼저 주면 삐져서 그냥 가요.'},
- {n:'직장인',day:1,w:2,man:1,t:'주문한 만큼 주면 돼요.'},
- {n:'유치원생',day:2,w:1,base:1,t:'주문보다 하나 더 줘야 해요. 둘 더 주면 덤이에요.'},
- {n:'미녀 아가씨',day:1,w:1,t:'있는 동안 다른 남자 손님들이 절대 화내지 않아요.'},
- {n:'뚱띵',day:1,w:1,man:1,t:'5~10개를 주문해요. 탄 것도 덜 익은 것도 다 받아 주지만, 가끔 더 달래요.'},
- {n:'할아버지',day:1,w:1,man:1,t:'탄 것을 주면 개수를 채워도 울먹이며 그냥 가요.'},
- {n:'진상손님',day:1,w:1,man:1,t:'말은 많아도 주문한 만큼 주면 돼요.'},
- {n:'깡패',day:6,w:.7,man:1,t:'만족하지 못하면 틀 '+BREAK+'개를 부수고 다른 손님도 다 쫓아내요. 틀은 '+FIX+'초 뒤 고쳐져요.'},
- {n:'거지',day:5,w:.7,man:1,t:'돈을 안 내요. 그렇다고 만족시키지 못하면 재채기로 틀에 먼지를 날려요. 틀을 눌러 닦으세요.'},
- {n:'붕어빵신사',day:4,w:1,man:1,t:'o와 O로만 말해요. 큰 O의 개수가 주문 개수예요.'},
- {n:'외계인',day:7,w:.7,t:'몇 개를 달라고 하든 무조건 3개를 줘요. 맞히면 덤처럼 콤보가 올라요.'},
- {n:'비닐공장 사장님',tag:'비닐 사장님',day:1,w:1,t:'주문한 만큼 주면 돼요. 맛있으면 투자를 고민해요.'}];
+ {n:'여고생',day:1,p:1,w:2,t:'주문한 만큼 주면 돼요.'},
+ {n:'변덕쟁이 청년',day:14,p:1.05,w:1,man:1,t:'기다리는 동안 주문 개수를 멋대로 바꿔요.'},
+ {n:'아줌마',day:6,p:1.2,w:1,t:'다른 손님에게 먼저 주면 삐져서 그냥 가요. 나타난 지 '+GRACE+'초까지는 봐줘요.'},
+ {n:'직장인',day:1,p:1.1,w:2,man:1,t:'주문한 만큼 주면 돼요.'},
+ {n:'유치원생',day:4,p:1.3,w:1,base:1,t:'주문보다 하나 더 줘야 해요. 둘 더 주면 덤이에요.'},
+ {n:'미녀 아가씨',day:1,p:.9,w:1,t:'있는 동안 다른 남자 손님들이 절대 화내지 않아요.'},
+ {n:'뚱띵',day:11,p:.8,w:1,man:1,t:'5~10개를 주문해요. 탄 것도 덜 익은 것도 다 받아 주지만, 가끔 더 달래요.'},
+ {n:'할아버지',day:2,p:.5,w:1,man:1,t:'탄 것을 주면 개수를 채워도 울먹이며 그냥 가요.'},
+ {n:'진상손님',day:1,p:1.4,w:1,man:1,t:'말은 많아도 주문한 만큼 주면 돼요.'},
+ {n:'깡패',day:25,p:1.5,w:.7,man:1,t:'만족하지 못하면 틀 '+BREAK+'개를 부수고 다른 손님도 다 쫓아내요. 틀은 '+FIX+'초 뒤 고쳐져요.'},
+ {n:'거지',day:21,p:.6,w:.7,man:1,t:'돈을 안 내요. 그렇다고 만족시키지 못하면 재채기로 틀에 먼지를 날려요. 틀을 눌러 닦으세요.'},
+ {n:'붕어빵신사',day:17,p:.7,w:1,man:1,t:'o와 O로만 말해요. 큰 O의 개수가 주문 개수예요.'},
+ {n:'외계인',day:34,p:.95,w:.7,t:'몇 개를 달라고 하든 무조건 3개를 줘요. 맞히면 덤처럼 콤보가 올라요.'},
+ {n:'비닐공장 사장님',tag:'비닐 사장님',day:8,p:1.8,w:1,t:'주문한 만큼 주면 돼요. 손님 중에 제일 성격이 급해요.'}];
 // ───── 손님 그림: 순서는 WHO와 같다 ─────
 // f0은 평소 표정, f1은 기다리다 화난 표정(.mad)
 const INK='#3a1c17';
@@ -449,9 +450,7 @@ const CAST=[
   blush(41,79,66,'#f0437a')+line('M42 54l-5-3M43 51l-4-4M78 54l5-3M77 51l4-4',2)+line('M60 60q4 4 0 5',2,'#b97f52')+mood(line('M42 46l12 3M78 46l-12 3',3.6)+eyes(48,72,56,4)+`<path d="M49 69q11 4 22 0-2 10-11 10t-11-10z" fill="#fff" stroke="#c22f4d" stroke-width="2.8" stroke-linejoin="round"/>`,
    line('M41 44l14 7M79 44l-14 7',3.8)+eyes(48,72,57,3.6)+line('M52 76q8-7 16 0',3,'#c22f4d')+vein(88,40)))];
 const person=k=>CAST[k];
-// 뚱띵은 노멀에, 거지는 노멀과 나이트메어에 나오지 않는다
-const comes=(k,d)=>mode(d)>1||nth(d)>=WHO[k].day&&k!==10&&(k!==6||mode(d)>0);
-const debut=WHO.map((_,k)=>{let d=1;while(!comes(k,d))d++;return d}); // 처음 만나는 단계
+const comes=(k,d)=>d>=WHO[k].day;
 const slots=[0,1,2].map(i=>{const d=document.createElement('div');d.style.height='100%';$('line').append(d);return d});
 // c.n 주문 개수, c.g 지금까지 인정된 개수
 // 붕어빵신사의 말: 큰 O가 남은 개수, 작은 o는 섞인 말
@@ -464,8 +463,9 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const arrive=()=>{const i=[0,1,2].find(k=>!G.c[k]&&!slots[k].firstChild)??G.c.indexOf(null);if(i<0)return;
  // 이 단계에 나올 수 있고 지금 줄에 없는 손님 중에서 고른다
  const can=WHO.map((w,id)=>comes(id,sv.day)&&!G.c.some(c=>c&&c.id===id)?w.w:0);let x=Math.random()*can.reduce((a,b)=>a+b),id=0;while(id<WHO.length-1&&(x-=can[id])>=0)id++;while(!can[id])id--;
+ if(!G.met){G.met=1;const k=WHO.findIndex(w=>w.day===sv.day);if(k>=0&&sv.day>1)id=k} // 새 손님은 처음 나오는 단계의 첫 손님으로 온다
  const top=maxOrder(sv.day),n=id===6?rnd(5,10):id===12?3:id===11?rnd(2,Math.min(6,top)):id===10?rnd(1,3):rnd(1,top); // 뚱띵은 단계와 상관없이 5~10개
- const max=(patience(sv.day)+n*2)*(1+.2*sv.up.soup),c={g:0,n,id,k:rnd(0,kinds()-1),junk:0,gold:0,t:max,max,whim:WHIM[0]+Math.random()*(WHIM[1]-WHIM[0])};if(id===12)do c.show=rnd(1,9);while(c.show===3);
+ const max=(patience(sv.day)+n*2)*(1+.2*sv.up.soup),c={g:0,n,id,age:0,k:rnd(0,kinds()-1),junk:0,gold:0,t:max,max,whim:WHIM[0]+Math.random()*(WHIM[1]-WHIM[0])};if(id===12)do c.show=rnd(1,9);while(c.show===3);
  const b=document.createElement('button');b.className='cu';b.innerHTML=`<div class="or"><div></div><div class="bar"><i></i></div></div>${person(id)}`;
  b.onpointerdown=()=>choose(i);b.onclick=v=>{if(v.detail===0)choose(i)};
  c.e=b;c.od=b.querySelector('.or div');c.bar=b.querySelector('.bar i');
@@ -512,7 +512,7 @@ const give=k=>{if(!run)return;const i=G.sel,c=G.c[i];
  if(k>stock(c.k).length){shake($('row'));beep(160,.08,'square',.05);return}
  const b=[0,0,0,0],price=KINDS[c.k].price;let left=k;G.pile=G.pile.filter(x=>{if(x>>2!==c.k||!left)return true;left--;b[x&3]++;return false});
  // 아줌마는 자기보다 다른 손님이 먼저 받으면 삐져서 간다
- G.c.forEach((x,j)=>{if(x&&x.id===2&&j!==i&&!x.g){G.lost++;bye(j,'sulk')}});
+ G.c.forEach((x,j)=>{if(x&&x.id===2&&j!==i&&!x.g&&x.age>GRACE){G.lost++;bye(j,'sulk')}});
  const no=()=>{G.combo=0;beep(300,.25,'sawtooth',.06,180)};
  if(c.id===7&&b[3]){no();G.lost++;bye(i,'burnt');drawPile();return}
  const any=c.id===6,junk=any?0:b[2]+b[3];c.g+=b[0]+2*b[1]+(any?b[2]+b[3]:0);
@@ -543,7 +543,7 @@ let last=0;
 const speed=m=>{const o=m.t-need(m);return fire&&!(m.s===3&&o>=0&&o<GLOW+SHINE[level()])?FIRE:1};
 const step=dt=>{if(Math.ceil(G.t)!==Math.ceil(G.t-dt))saveMid();G.t-=dt;G.nx-=dt;if(G.nx<=0){arrive();G.nx=every(sv.day)*(.75+Math.random()*.5)}
  G.m.forEach((m,i)=>{if(m.s===5){m.t+=dt;if(m.t>=FIX){m.s=0;m.t=0;beep(520,.1)}drawMold(i)}else if(m.s&&m.s<4){m.t+=dt*speed(m);if(m.s===1?m.t>9*m.r:m.t>need(m)+safe(m)){m.s=4;beep(110,.3,'sawtooth',.08)}drawMold(i)}});
- G.c.forEach((c,i)=>{if(!c)return;const love=calm(c);if(!love)c.t-=dt;const r=c.t/c.max;c.bar.style.transform=`scaleX(${Math.max(0,r)})`;
+ G.c.forEach((c,i)=>{if(!c)return;const love=calm(c);c.age+=dt;if(!love)c.t-=dt*WHO[c.id].p;const r=c.t/c.max;c.bar.style.transform=`scaleX(${Math.max(0,r)})`;
   c.e.classList.toggle('love',love);c.e.classList.toggle('mad',!love&&r<.35);
   if(c.id===1&&(c.whim-=dt)<=0){c.whim=WHIM[0]+Math.random()*(WHIM[1]-WHIM[0]);const was=c.n-c.g,top=Math.max(3,maxOrder(sv.day));let n;do n=rnd(1,top);while(n===was);c.was=was;c.n=c.g+n;showOrder(c);shake(c.od);say(c.e,'아니다, '+n+'개!');beep(700,.08,'square',.05)}
   if(c.t<=0){ // 뚱띵은 더 달라고 한 뒤라면 이미 받은 값은 낸다
@@ -560,9 +560,10 @@ const saveMid=()=>{const{won,t,sale,ok,lost,burn,cost,combo,pile}=G;sv.mid={won,
 const start=()=>{const w=NDSave.syncing();if(w){wake();const b=$('st');b.disabled=true;b.textContent='불러오는 중';const on=()=>{if($('ov').hidden||!b.isConnected)return;b.disabled=false;b.textContent=label()};w.then(on,on);return}
  read();moved=0;sv.from=false;try{localStorage.setItem('bungeo_tab',Date.now())}catch(e){}NDRank.play();wake();setup();if(sv.mid){Object.assign(G,sv.mid);G.t=Math.min(DAY,G.t);drawPile();hud()}saveMid();NDSave.bungeo();go()};
 
-const guideRow=(w,k)=>`<div class="gu">${person(k)}<div><strong>${w.n} <em>${name(debut[k])}부터</em></strong>${w.t}</div></div>`;
-const guide=()=>`<details><summary>손님 안내 (${WHO.length}명)</summary>${WHO.map((w,k)=>[w,k]).sort((a,b)=>debut[a[1]]-debut[b[1]]).map(a=>guideRow(...a)).join('')}</details>`;
-const RULE=['아홉 틀이 모두 같은 속도로 익고, 황금은 1초 동안 빛나요.','가운데 틀은 빨리, 네 귀퉁이는 늦게 익어요. 황금은 0.7초 동안만 빛나요.','황금이 0.5초만 빛나요. 모든 손님이 1단계부터 몰려와요.',...[1,2].map(k=>`손님마다 ${KINDS.slice(0,k+1).map(x=>x.n).join(', ')} 중 한 가지만 주문해요. <b>화력</b> 옆 단추로 속을 고른 뒤 반죽에 넣으세요. 구운 것은 종류별로 쌓이고, 개수만 누르면 주문한 종류가 나가요. 나머지는 헬과 같아요.`)];
+const wait=p=>p>1.6?'아주 짧음':p>=1.2?'짧음':p>=.9?'보통':p>=.7?'긺':'아주 긺';
+const guideRow=(w,k)=>`<div class="gu">${person(k)}<div><strong>${w.n} <em>${name(WHO[k].day)}부터</em></strong>${w.t}<br>참을성 <b>${wait(w.p)}</b></div></div>`;
+const guide=()=>`<details><summary>손님 안내 (${WHO.length}명)</summary>${WHO.map((w,k)=>[w,k]).sort((a,b)=>a[0].day-b[0].day).map(a=>guideRow(...a)).join('')}</details>`;
+const RULE=['아홉 틀이 모두 같은 속도로 익고, 황금은 1초 동안 빛나요.','가운데 틀은 빨리, 네 귀퉁이는 늦게 익어요. 황금은 0.7초 동안만 빛나요.','황금이 0.5초만 빛나요. 손님이 더 빨리 몰려오고, 더 까다로운 손님이 나타나요.',...[1,2].map(k=>`손님마다 ${KINDS.slice(0,k+1).map(x=>x.n).join(', ')} 중 한 가지만 주문해요. <b>화력</b> 옆 단추로 속을 고른 뒤 반죽에 넣으세요. 구운 것은 종류별로 쌓이고, 개수만 누르면 주문한 종류가 나가요. 나머지는 헬과 같아요.`)];
 const label=()=>name()+(sv.mid?' 이어서 하기':' 시작');
 // 깬 단계와 그 바로 다음 단계 가운데 하나를 골라 거기서부터 새로 시작한다
 const playing=()=>!!(sv.mid||sv.total||sv.day>1&&!sv.from);
@@ -599,7 +600,7 @@ const ending=()=>{const{total,combo}=sv;dispatchEvent(new CustomEvent('bungeo:ov
  restart();card(h+picker()+board()+`<button class="go d" id="st">${label()}</button>`);ranking();picks();$('st').onclick=next};
 const launch=k=>`<div class="new"><p>신제품 출시!</p><h1>${KINDS[k].n}붕어빵</h1>${fish('#d98a35')}<p>한 개 ${won(KINDS[k].price)} · 속 재료비 ${won(KINDS[k].cost)}</p></div>`.replace('</svg>',`<ellipse cx="46" cy="37" rx="17" ry="9" fill="${KINDS[k].c}" stroke="#7a4a1c" stroke-width="2"/>${k===2?'<g fill="#e2402c"><circle cx="39" cy="36" r="4"/><circle cx="53" cy="39" r="4"/></g>':''}</svg>`);
 // 단계 사이의 가게. s가 없으면 깬 단계를 골라 새로 시작하는 것이다
-const shop=s=>{const d=sv.day,come=s?WHO.map((w,k)=>debut[k]===d?guideRow(w,k):'').join(''):'';
+const shop=s=>{const d=sv.day,come=s?WHO.map((w,k)=>WHO[k].day===d?guideRow(w,k):'').join(''):'';
  card((opens(d)?launch(mode(d)-2):'')+(s?`<h2>${name(s.d)} 달성!</h2><p>이번 수익 <b>${won(s.sale-s.cost)}</b> = 판 돈 ${won(s.sale)} − 재료비 <b>${won(s.cost)}</b></p><p>${s.t?s.t+'초 남기고 이동 · ':''}손님 ${s.ok}명 · 놓친 손님 ${s.lost}명 · 태운 것 ${s.burn}개</p><p>지금까지 총수익 <b>${won(sv.total)}</b> · 최대 <b>${sv.combo}콤보</b></p>`:`<h2>${name()}</h2>${!sv.from?'':'<p>앞 단계 목표만큼 번 돈을 갖고 시작해요. 총수익은 0원부터 세요.</p>'}`)+
 `${nth()===1||!s?`<p><b>${MODES[mode()]}</b>: ${RULE[mode()]}</p>`:''}${come?`<p style="margin-top:14px"><b>새 손님이 와요!</b></p>${come}`:''}<p class="d" style="font-size:22px">가진 돈 ${won(sv.money)}</p>
 ${UPS.map(([k,n,t,p,mx])=>{const l=sv.up[k],c=p*(l+1),f=l>=mx;return `<div class="up"><div><strong>${n}${mx>1?` ${l}/${mx}`:''}</strong>${t}</div><button data-k="${k}" data-c="${c}" ${f||sv.money<c?'disabled':''}>${f?'완료':won(c)}</button></div>`}).join('')}
