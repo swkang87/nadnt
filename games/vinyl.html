@@ -168,6 +168,8 @@ function man(k,m='smile'){
 const bust=(k,m)=>`<svg viewBox="0 0 180 222" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${man(k,m)}</svg>`;
 const dogG=`<path d="M112 92q26-10 20-32" stroke="#c98a4b" stroke-width="13" fill="none" stroke-linecap="round"/><rect x="36" y="72" width="82" height="50" rx="24" fill="#fff"/><path d="M80 72h16q22 0 22 24v6q-28 4-38-30z" fill="#c98a4b"/><path d="M48 106v34M66 110v30M92 110v30M110 104v36" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cx="46" cy="58" r="31" fill="#fff"/><path d="M22 36Q4 44 10 76q14 4 20-26zM64 32q24 4 20 38-14 6-22-22z" fill="#c98a4b"/><circle cx="36" cy="56" r="4.5" fill="${INK}"/><circle cx="58" cy="56" r="4.5" fill="${INK}"/><ellipse cx="46" cy="66" rx="6" ry="4.5" fill="${INK}"/><path d="M41 74q5 16 11 0z" fill="#f0437a"/><path d="M28 87q18 9 38 0" stroke="#d8322f" stroke-width="6" fill="none"/>`;
 const dogS=`<svg class="dog" viewBox="0 0 146 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${dogG}</svg>`;
+const catG=`<path d="M104 128q36 0 28-34-4-16 6-24" stroke="#e8963c" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M42 140q-8-52 30-60 40 8 34 60z" fill="#e8963c"/><path d="M58 140q-4-34 14-38 18 4 16 38z" fill="#fff"/><path d="M100 104l-14 4M104 118l-15 2" stroke="#b9661c" stroke-width="5" stroke-linecap="round"/><path d="M34 44l-2-36 28 18M110 44l2-36-28 18" fill="#e8963c" stroke="#e8963c" stroke-width="4" stroke-linejoin="round"/><path d="M39 32l-1-14 12 8M105 32l1-14-12 8" fill="#f7b7b0"/><ellipse cx="72" cy="54" rx="42" ry="35" fill="#e8963c"/><path d="M72 21v15M60 23l2 11M84 23l-2 11" stroke="#b9661c" stroke-width="5" stroke-linecap="round"/><ellipse cx="72" cy="70" rx="20" ry="14" fill="#fff"/><circle cx="54" cy="54" r="5.5" fill="${INK}"/><circle cx="90" cy="54" r="5.5" fill="${INK}"/><path d="M67 62h10l-5 6z" fill="#e2336b"/><path d="M62 71q5 6 10 0 5 6 10 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M46 66l-20-3M46 73l-19 4M98 66l20-3M98 73l19 4" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><path d="M52 88q20 9 40 0" stroke="#2f8a63" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="72" cy="95" r="6" fill="#ffc83d"/>`;
+const catS=`<svg class="dog" viewBox="0 0 146 142" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${catG}</svg>`;
 const bagI=k=>{const g=G[k];return`<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M6 4h8v9h12V4h8v36q-14 4-28 0z" fill="${g.c}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 18v16" stroke="${g.l}" stroke-width="3.5" stroke-linecap="round"/>${k=='l'?'<circle cx="20" cy="22" r="2.5" fill="#fff"/><circle cx="27" cy="29" r="2.5" fill="#fff"/><circle cx="20" cy="35" r="2.5" fill="#fff"/>':k=='h'?'<path d="M24 20v12M18 26h12" stroke="#d8322f" stroke-width="4"/>':k=='d'?'<path d="M17 24h14M17 30h10" stroke="#d8322f" stroke-width="3"/>':k=='v'?'<path d="M17 20h14v14H17z" fill="#d8583f"/>':''}</svg>`};
 
 const truckG=`<path d="M0-34q36-14 74-2v24H0z" fill="#2f8a63" stroke="${INK}" stroke-width="2.5"/><path d="M14-37l16 25M60-38L44-12" stroke="#17523d" stroke-width="2.5"/><path d="M76-38h22q6 0 9 7l6 12v9H76z" fill="#2f6fc0" stroke="${INK}" stroke-width="2.5"/><path d="M83-32h13l6 12H83z" fill="#cdeef5" stroke="${INK}" stroke-width="1.5"/><path d="M-3-12h117v6H-3z" fill="#33504a"/>${[18,94].map(x=>`<circle cx="${x}" cy="-3" r="9" fill="${INK}"/><circle cx="${x}" cy="-3" r="4" fill="#dfe8ea"/>`).join('')}`;
@@ -190,7 +192,7 @@ addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||webkitA
 
 /* ═════ 4. 상태 ═════ S: 날이 바뀌어도 남는 것, D: 오늘 하루 */
 let S=null,D=null,hold=null;
-const fresh=()=>({day:1,sales:0,cash:START,hp:6,fat:0,stock:{b:3,c:3,l:2,d:2,v:2,h:2},slave:null,no:0,left:0,inv:null,dog:false,mode:'n',sns:0});
+const fresh=()=>({day:1,sales:0,cash:START,hp:6,fat:0,stock:{b:3,c:3,l:2,d:2,v:2,h:2},slave:null,no:0,left:0,inv:null,dog:false,cat:false,mode:'n',sns:0});
 const speed=()=>(1-.5*S.fat/100)*(S.slave&&!S.sleepy?BOOST:1);
 const mult=()=>(1+(S.mode=='x'?.5:0)+(S.buzz?BUZZX:0))*(1+.1*S.sns);
 const tire=x=>{S.fat=cl(S.fat+x,0,100)};
@@ -223,7 +225,7 @@ function factoryView(){
  <path d="M152 92h70" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M152 92h70" stroke="#dfe8ea" stroke-width="5" stroke-linecap="round"/>
  <path d="M180 134h66v12h-66z" fill="#17523d" stroke="${INK}" stroke-width="2"/><path d="M190 146v10M238 146v10" stroke="${INK}" stroke-width="5"/><path id="fm" d="" stroke="${INK}" stroke-width="2"/>
  <g transform="translate(316 92) scale(.36)">${man('aunt')}</g><path d="M290 116h26v38h-26z" fill="#2f6fc0" stroke="${INK}" stroke-width="2"/><path d="M287 106h32v11h-32z" fill="#cfd8d8" stroke="${INK}" stroke-width="2"/><path id="am" d="" fill="${G.b.c}" stroke="${INK}"/><path d="M256 146h38v7h-38z" fill="#17523d" stroke="${INK}" stroke-width="1.5"/>
- ${S.slave?`<g transform="translate(222 62) scale(.33)">${man('slave','flat')}</g>`:''}${S.dog?`<g transform="translate(52 132) scale(.24)">${dogG}</g>`:''}
+ ${S.slave?`<g transform="translate(222 62) scale(.33)">${man('slave','flat')}</g>`:''}${S.dog?`<g transform="translate(52 132) scale(.24)">${dogG}</g>`:''}${S.cat?`<g transform="translate(140 133) scale(.24)">${catG}</g>`:''}
  ${S.sleepy?`<text x="334" y="88" font-family="Jua" font-size="15" fill="${INK}">Zzz</text>${S.slave?`<text x="262" y="66" font-family="Jua" font-size="15" fill="${INK}">Zzz</text>`:''}`:''}
  <g id="tv" style="display:none"><path d="M36 60l-9 26M44 60l9 26" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M20 40h34v20H20z" fill="#33504a" stroke="${INK}" stroke-width="2.5"/><path d="M54 45l13-5v20l-13-5z" fill="#8c989b" stroke="${INK}" stroke-width="2.5"/><circle cx="27" cy="46" r="3" fill="#ff5d7d"/><g transform="translate(100 12)"><rect width="104" height="25" rx="6" fill="#d8322f"/><text id="tn" x="52" y="18" text-anchor="middle" font-family="Jua" font-size="15" fill="#fff"></text></g></g>
  ${S.slave?`<g id="smk" style="display:none"><path d="M254 100h13" stroke="#fff" stroke-width="4"/><path d="M267 100h4" stroke="#ff6a2b" stroke-width="4"/><path d="M272 95q-6-8 1-14t0-14" fill="none" stroke="#8c989b" stroke-width="3.5" stroke-linecap="round"/><path d="M14 38h112q8 0 8 8v26q0 8-8 8H52l-10 10-2-10H14q-8 0-8-8V46q0-8 8-8z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><g font-family="Jua" font-size="14.5" fill="${INK}" text-anchor="middle"><text x="70" y="55">담배 그만 피고</text><text x="70" y="72">빨리 기계 열 올려!</text></g></g>`:''}
@@ -316,7 +318,7 @@ async function overtime(){const g=goalOf(S.day),need=g-D.earn;if(need<=0){S.otc=
  D.earn=g;S.cash-=pay;S.otc=(S.otc||0)+1;S.nap=1;if(S.slave)S.slave.ot=(S.slave.ot||0)+1;hud();return true}
 async function evening(){ // 정산 뒤에 하나씩 일어나는 일
  await tvEvent();
- if(S.slave&&S.day-S.slave.d>=STAY){const {n,ot=0}=S.slave;S.slave=null;S.left=S.day;await card(runSVG(),`<h2>공장 노예 ${n}호 탈주!</h2><p>“여기서 너무 힘들었어서, 이제 어떤 일이든 다 잘할 수 있을 것 같습니다!”<br>딱 두 달${ot?`, 야근 ${ot}번`:''}. 생산성이 다시 100%로 떨어졌다.</p>`,[{t:'다음'}])}
+ if(S.slave&&S.day-S.slave.d>=STAY){const {n,ot=0}=S.slave;S.slave=null;S.left=S.day;await card(runSVG(),`<h2>공장 노예 ${n}호 탈주!</h2><p>“여기서 너무 힘들었어서, 이제 어떤 일이든 다 잘할 수 있을 것 같습니다!”<br>딱 두 달${ot?`, 야근 ${ot}번`:''}. 생산성이 다시 100%로 떨어졌다.${S.cat?'<br>춘봉이는 공장에 남았다.':''}</p>`,[{t:'다음'}])}
  else if(!S.slave&&S.day>=2&&S.day-S.left>=2&&S.day%2==0){const n=S.no+1;if(await card(bust('slave','flat'),`<h2>공장 노예 ${n}호 지원</h2><p>“시키는 건 다 하겠습니다! 뼈를 묻겠습니다!”</p>`,[{t:'영입한다',s:'영입비 50만, 월급은 최저시급. 생산성 150%',x:S.cash<50},{t:'이번엔 됐다',b:1}])==0){S.no=n;S.cash-=50;S.slave={n,d:S.day}}}
  if(S.inv&&S.day%MONTH==0){const m=++S.inv.m,say=(t,f)=>card(bust('sushi',f)+dogS,`<h2>초밥 대표의 정산</h2><p>${t}</p>`,[{t:'다음'}]);
   if(m<3){S.cash+=300;await say('“약속대로 300 넣었습니다! 제 말이 맞죠? 산책 가실까요?”')}
@@ -336,8 +338,10 @@ async function endDay(){const d=D,g=goalOf(S.day),pay=S.day%MONTH==0;D.stop=1;ho
  await evening();
  const dog=S.dog?8:0,f=x=>Math.round(cl(S.fat+x-dog,0,100)),n=S.day+1;
  const c=await card(bust('boss',S.fat>60?'sad':'smile'),`<h2>내일은 어떻게 출근할까</h2><p>${n}일차 ${isWinter(n)?'❄️겨울 성수기':'평소'}, 목표 ${won(late)}. 지금 피로도 ${Math.round(S.fat)}${S.sns?`, 홍보 효과 +${S.sns*10}%`:''}${S.buzz?`, 방송 효과 ${S.buzz}일 남음`:''}${S.tv?'. 내일은 촬영날':''}${S.nap?'. 직원들은 내일 존다':''}</p>`,[{t:'정상 출근',s:`피로도 ${f(-REST.n)}로 시작`},{t:'1시간 늦게 출근',s:`피로도 ${f(-REST.l)}로 시작, 오전 주문이 절반으로 준다`,b:1},{t:'주말 특근',s:`매출 +50%, 피로도 ${f(-REST.x)}로 시작`,b:1}]);
- tire(-[REST.n,REST.l,REST.x][c]-dog);S.sleepy=S.nap;S.mode='nlx'[c];S.day++;
+ tire(-[REST.n,REST.l,REST.x][c]-dog);S.sleepy=S.nap;S.mode='nlx'[c];S.day++;hud();
  if(S.slave&&S.slave.d==S.day-1)await card(bust('boss')+smokeSVG(),`<h2>${S.slave.n}호의 첫 출근</h2><p>사장님: “담배 그만 피고 빨리 기계 열 올려!”<br>${S.slave.n}호: “넵…”</p>`,[{t:'작업 시작'}]);
+ else if(S.slave&&!S.cat&&S.day>=4){ // 4일차 아침. 그때 노예가 없었으면 다음 노예가 들어온 뒤
+  S.cat=true;await card(bust('slave','smile')+catS,`<h2>${S.slave.n}호가 고양이를 주워 왔다</h2><p>“출근길에 따라왔습니다. 이름은 춘봉이입니다!”<br>춘봉이는 오늘부터 공장에서 산다.</p>`,[{t:'춘봉아, 어서 와'}])}
  startDay()}
 /* 랭킹(rank.js): 누적 매출(만원, b = 며칠째)과 버틴 날. 정산 때마다 조용히 올리고, 공장 문을 닫으면 순위를 보여 준다 */
 const recs=s=>[{stage:0,a:Math.round(s.sales),b:s.day},{stage:1,a:s.day,b:0}].filter(r=>r.a>0);
