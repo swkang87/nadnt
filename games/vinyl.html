@@ -214,7 +214,7 @@ function factoryView(){
  $('#main').innerHTML=`<div id="play"><div id="ord"></div>
  <div id="fac"><svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMax meet" role="img" aria-label="비닐 공장">
  <path d="M-600-900h1560v1022H-600z" fill="var(--wall)"/><path d="M-600 122h1560v400H-600z" fill="var(--floor)"/><path d="M-600 122h1560v5H-600z" fill="#17523d"/>
- <path d="M-600 2h1560v6H-600z" fill="#d9c796"/><g transform="translate(8 14)"><rect width="84" height="23" rx="4" fill="#17523d"/><text x="42" y="17" text-anchor="middle" font-family="Jua" font-size="14" fill="#fffaf0">비닐공장</text></g>
+ <path d="M-600 2h1560v6H-600z" fill="#d9c796"/><g transform="translate(8 14)"><rect width="84" height="23" rx="4" fill="#17523d"/><text x="42" y="17" text-anchor="middle" font-family="Jua" font-size="14" fill="#fffaf0">비닐패밀리</text></g>
  <g fill="#bfe6ef" stroke="#fffaf0" stroke-width="4"><path d="M212 18h36v26h-36zM256 18h36v26h-36zM300 18h36v26h-36z"/></g>
  <g transform="translate(0 78) scale(.42)">${man('boss')}</g>
  <path d="M96 100l-10 52h6l9-44 9 44h6l-10-52z" fill="#2b5fa8"/><g id="rl"><circle r="24" id="rc" stroke="${INK}" stroke-width="2.5"/><path d="M-13-8a15 15 0 0126 0" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><circle r="6" fill="#b98148" stroke="${INK}" stroke-width="2"/></g>
@@ -354,7 +354,9 @@ function begin(s){NDRank.play();S=s;$('#hud').innerHTML='';startDay()}
 async function title(){S=D=null;hud();const sv=store(SAVE),b=store(BEST);
  const o=[...(sv?[{t:`${sv.day}일차부터 이어 하기`}]:[]),{t:sv?'1일차부터 새로 하기':'출근하기',b:!!sv}];
  const c=await card(bust('boss')+bust('aunt'),`<h1>비닐 타이쿤</h1><div class="how"><p>📱 문자로 주문이 온다</p><p>🏭 주문만큼 봉투를 만든다</p><p>🚚 다 만들면 주문을 눌러 출고한다</p></div>${b?`<p>최고 기록: ${b.day}일차, 누적 ${won(b.sales)}</p>`:'<p>하트 3개가 다 사라지면 공장 문을 닫는다.</p>'}`,o);
- begin(sv&&c==0?sv:fresh())}
+ if(sv&&c==0)return begin(sv);
+ await card(bust('boss'),`<h2>비닐패밀리의 새 사장</h2><p>“체대를 졸업했지만, 가업을 이으려고 비닐공장에 왔습니다. 체력 하나는 자신 있습니다!”</p>`,[{t:'공장 문 열기'}]);
+ begin(fresh())}
 
 /* ═════ 14. 조작: 터치, 마우스, 키보드 ═════ */
 function act(a,e){if(a=='mute'){mute=!mute;store('vinyl-day-mute',mute);return hud()}
