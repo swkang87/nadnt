@@ -73,7 +73,7 @@
       show: function (a) { return T('공사비 ' + (a / 100).toFixed(2) + '억', 'Cost ₩' + num(a * 1000000)); }
     },
     'snow-lord': {
-      name: T('광고 보고 온 영주', 'Lord of the Snow'),
+      name: T('화아서', 'Lord of the Snow'),
       stages: T(['용광로 레벨', '최단 시간 엔딩', '기부왕'], ['Furnace level', 'Fastest ending', 'Top donor']),
       show: function (a, b, stage) { return stage === 1 ? clock(a) : stage === 2 ? num(a) + T('점', ' pts') : furnace(a) + ' · ' + hours(b); }
     }

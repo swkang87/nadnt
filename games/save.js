@@ -1,6 +1,6 @@
 /* games/save.js: 로그인하면 진행을 계정에 저장하고 다른 기기에서 이어 한다. rank.js 다음에 넣는다.
    - best: 건설 게임 6개의 단계별 최고 등급. 두 기기의 기록을 합쳐 좋은 쪽을 남긴다.
-   - snow-lord: "광고 보고 온 영주"의 진행. 합칠 수 없으므로 서로 다르면 어느 쪽을 쓸지 묻는다.
+   - snow-lord: "화아서"의 진행. 합칠 수 없으므로 서로 다르면 어느 쪽을 쓸지 묻는다.
    - bungeo: "붕어빵타이쿤"의 진행. 영주 게임과 같은 방식이다.
    로그인하지 않으면 지금까지처럼 이 브라우저에만 저장된다. */
 (function () {
@@ -92,7 +92,7 @@
     function done(changed) { patch({ bestOwner: name }); return { changed: changed }; }
   }
 
-  /* ---------- 광고 보고 온 영주 ---------- */
+  /* ---------- 화아서 ---------- */
   var game = null;        // 게임이 넘겨 준 {flush, block}. 게임 화면에서만 있다.
   var ready = false;      // 계정 진행과 맞춰 본 뒤에만 자동으로 올린다
   var busy = null, level = 0, gift = 0;
