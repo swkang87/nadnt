@@ -15,7 +15,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="games.css?v=6b1f633b">
-<link rel="stylesheet" href="rank.css?v=e9807b6e">
+<link rel="stylesheet" href="rank.css?v=a5691458">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark;--red:#d63a26;--cream:#fff0d2;--ink:#3a1c17;--gold:#ffc94d;--iron:#2b2628}
@@ -193,14 +193,14 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 #cnt .in{gap:5px;padding-block:6px}#pile{height:48px}#num button{height:42px}
 #pan{padding-block:7px}#ms{gap:6px}.m{height:51px}
 #fil .in{padding-block:6px}#fil button{height:48px}}
-.rk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 4px}
-.rk h3{font:400 20px/1.2 "Do Hyeon","Noto Sans KR",sans-serif;margin:0 0 4px;padding-bottom:4px;border-bottom:3px solid var(--red)}
+.rk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.rk h3{font:400 18px/1.2 "Do Hyeon","Noto Sans KR",sans-serif;margin:0 0 4px;padding-bottom:4px;border-bottom:3px solid var(--red)}
 #card .rk ol{margin:0;padding:0;list-style:none}
-.rk li{display:flex;gap:7px;align-items:baseline;padding:3px 5px;border-radius:6px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.rk li{display:flex;gap:7px;align-items:baseline;padding:3px 4px;border-radius:6px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .rk li i{font-style:normal;color:#8a5a3a;width:12px}.rk li span{margin-left:auto;font-weight:400;font-size:13px;color:#7c6547}
 .rk .me{background:var(--gold)}
 .lk{display:block;margin:12px auto 0;min-height:44px;text-decoration:underline;font-size:14px}
-.rk li{flex-wrap:wrap;gap:0 6px!important}.rk li em{font-style:normal;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk li span{flex:1 1 100%;margin-left:18px!important}
+.rk li{flex-wrap:wrap;gap:0 6px!important}.rk li em{font-style:normal;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk li span{flex:1 1 100%;margin-left:0!important;white-space:nowrap;letter-spacing:-.4px}
 .pk>div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#card .pk p{margin:10px 0 4px;font-weight:700}#card #pm{font-size:14px;font-weight:400;color:#a92817}
 .pk button{min-height:44px;border-radius:11px;background:var(--ink);color:var(--cream);font-weight:700;font-size:17px}.pk button:disabled{background:#ead3a6;color:#a58c63;cursor:default}.pk button.on{background:var(--red);box-shadow:0 0 0 3px var(--gold)}
 .fin{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;margin:-22px -20px 14px;padding:16px 16px 0;background:linear-gradient(#3d2452,#a8486b)}.fin .f1,.fin .wa{display:none}.fin .an{display:inline}.fin>svg{width:100%;display:block}
@@ -208,8 +208,8 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 #note{font-size:14px;color:#7c6547;text-align:center}
 </style>
 <div id="ov"><div id="card" role="dialog" aria-modal="true"></div></div>
-<script src="rank.js?v=7047cae0"></script>
-<script src="save.js?v=2aa7cac3"></script>
+<script src="rank.js?v=fa97916e"></script>
+<script src="save.js?v=d9095488"></script>
 <script>{
 // ───── 밸런스: 여기 숫자만 바꿔도 난이도가 달라집니다 ─────
 // 단계는 1~50으로 센다: 1~10 노멀, 11~20 나이트메어, 21~30 헬, 31~40 슈크림 헬, 41~50 피자 헬
@@ -257,18 +257,18 @@ const chip=k=>`<em class="kd" style="background:${KINDS[k].c};color:${KINDS[k].t
 const stock=k=>G.pile.filter(x=>x>>2===k);
 const icon=k=>fish(TC[k]).replace('<svg',k===1?'<svg class="gd"':'<svg');
 
-// ───── 순위: 한 판(시작한 단계부터 게임오버나 엔딩까지)의 수익 합계와 최대 콤보. 홈페이지 랭킹의 위 3명을 보여 준다 ─────
+// ───── 순위: 한 판(시작한 단계부터 게임오버나 엔딩까지)의 수익 합계와 최대 콤보, 그리고 지금까지 깬 가장 높은 단계(save.js 가 올린다). 홈페이지 랭킹의 위 3명을 보여 준다 ─────
 let tops=[];
 // 랭킹의 day: 헬까지 101~130, 신제품 난이도 141~160, 엔딩 161. 131은 헬 10단계가 끝이던 때의 엔딩, 100보다 작으면 날짜로 세던 예전 기록이다(rank.js, save.js 와 같은 규칙)
 const rankDay=d=>(d>30?110:100)+d;
 const record=()=>dispatchEvent(new CustomEvent('bungeo:over',{detail:{sale:sv.total,combo:sv.combo,day:rankDay(sv.day)}}));
 const board=()=>'<div class="rk"></div>';
 // 닉네임은 다른 사람이 정한 글자라 textContent 로만 넣는다
-const drawRanks=()=>{const box=$('card').querySelector('.rk');if(!box)return;box.replaceChildren(...['수익','최대 콤보'].map((t,k)=>{
+const drawRanks=()=>{const box=$('card').querySelector('.rk');if(!box)return;box.replaceChildren(...['수익','최대 콤보','최고 단계'].map((t,k)=>{
  const d=document.createElement('div'),h=document.createElement('h3'),ol=document.createElement('ol'),top=(tops.find(x=>x.stage===k)?.top||[]).slice(0,3);h.textContent=t;
- ol.append(...top.map((r,i)=>{const li=document.createElement('li');li.className=r.me?'me':'';for(const[n,x]of[['i',i+1],['em',r.nickname],['span',k?r.a+'콤보':won(r.a)]])li.append(Object.assign(document.createElement(n),{textContent:x}));return li}));
+ ol.append(...top.map((r,i)=>{const li=document.createElement('li');li.className=r.me?'me':'';for(const[n,x]of[['i',i+1],['em',r.nickname],['span',NDRank.games.bungeo.show(r.a,0,k)]])li.append(Object.assign(document.createElement(n),{textContent:x}));return li}));
  if(!top.length)ol.innerHTML='<li>기록 없음</li>';d.append(h,ol);return d}))};
-const ranking=()=>{drawRanks();NDRank.rpc('game_live',{p_game:'bungeo',p_stages:[0,1],p_token:NDRank.token()}).then(d=>{if(Array.isArray(d)){tops=d;drawRanks()}})};
+const ranking=()=>{drawRanks();NDRank.rpc('game_live',{p_game:'bungeo',p_stages:[0,1,2],p_token:NDRank.token()}).then(d=>{if(Array.isArray(d)){tops=d;drawRanks()}})};
 
 // ───── 소리 ─────
 let ac;

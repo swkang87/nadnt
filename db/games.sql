@@ -275,7 +275,8 @@ insert into game.boards values
 -- 붕어빵타이쿤: 한 판(1일째부터 게임오버까지)의 매출 합계(원)와 최대 콤보. b = 며칠째
 insert into game.boards values
   ('bungeo', 0, true, 1, 10000000000, 100000),
-  ('bungeo', 1, true, 1, 1000000,     100000);
+  ('bungeo', 1, true, 1, 1000000,     100000),
+  ('bungeo', 2, true, 1, 50,          0);   -- 어디서 시작했든 가장 높이 깬 단계(1~50). 동점이면 먼저 깬 사람이 위
 
 -- 비닐 타이쿤: 한 판의 누적 매출(만원, b = 며칠째)과 버틴 날
 insert into game.boards values

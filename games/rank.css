@@ -18,6 +18,14 @@
 .ndr-msg{color:#A92A1D;font-weight:700}
 .ndr-msg:empty{display:none}
 .ndr-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ndr-pick.ndr-one{grid-template-columns:1fr}
+/* 세 랭킹을 나란히. 좁은 화면에서도 한눈에 들어오게 이름 아래에 기록을 적는다 */
+.ndr-all{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ndr-all h3{margin:4px 0;padding-bottom:4px;border-bottom:2px solid #1F5B4C;font-size:15px}
+.ndr-all .ndr-list li{flex-wrap:wrap;gap:0 5px;padding:6px 4px;font-size:14px;line-height:1.35}
+.ndr-all .ndr-list b{color:#1F5B4C}
+.ndr-all .ndr-name{font-weight:700}
+.ndr-all .ndr-rec{flex:1 1 100%;text-align:left;font-size:13px;letter-spacing:-.3px}
 .ndr-list{list-style:none;margin:0;padding:0}
 .ndr-list li{display:flex;align-items:baseline;gap:12px;padding:9px 8px;border-top:1px solid #D3DEDA}
 .ndr-list li:first-child{border-top:0}

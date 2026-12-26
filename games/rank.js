@@ -29,13 +29,17 @@
     return T(['노멀', '나이트메어', '헬', '슈크림 헬', '피자 헬'], ['Normal', 'Nightmare', 'Hell', 'Custard Hell', 'Pizza Hell'])[Math.floor((b - 101) / 10)] + ' ' + ((b - 101) % 10 + 1) + T('단계', '');
   }
 
-  // 글은 T('한국어', 'English') 로 넣는다.
+  // 최고 단계 랭킹의 a: 깬 단계 1~50
+  function bungeoClear(a) { return a >= 50 ? T('재벌 등극', 'Tycoon ending') : bungeo((a > 30 ? 110 : 100) + a); }
+
+  // 글은 T('한국어', 'English') 로 넣는다. all 이 있으면 랭킹 창에서 단계를 고르지 않고 모두 나란히 보여 준다.
   // 게임 추가: 여기에 이름, 단계, 기록 표시 방법을 넣고 db/games.sql 의 game.boards 에도 단계를 넣는다.
   var GAMES = {
     'bungeo': {
       name: T('붕어빵타이쿤', 'Bungeoppang Tycoon'),
-      stages: T(['수익', '최대 콤보'], ['Profit', 'Best combo']),
-      show: function (a, b, stage) { return (stage === 1 ? num(a) + T('콤보', ' combo') : T(num(a) + '원', '₩' + num(a))) + (b ? ' · ' + bungeo(b) : ''); }
+      stages: T(['수익', '최대 콤보', '최고 단계'], ['Profit', 'Best combo', 'Best stage']),
+      all: true,
+      show: function (a, b, stage) { return stage === 2 ? bungeoClear(a) : (stage === 1 ? num(a) + T('콤보', ' combo') : T(num(a) + '원', '₩' + num(a))) + (b ? ' · ' + bungeo(b) : ''); }
     },
     'vinyl': {
       name: T('비닐 타이쿤', 'Plastic Bag Tycoon'),
@@ -232,7 +236,7 @@
   /* 닉네임: 아이디 하나에 5개까지. 기록과 진행은 닉네임마다 따로다. 바꾸면 화면을 다시 연다. */
   function nickInfo(n) {
     var r = n.lord, f = n.bungeo;
-    if (HERE === 'bungeo') return f ? [f[0] && T('수익 ' + num(f[0]) + '원', 'Profit ₩' + num(f[0])), f[1] && T('최대 ' + num(f[1]) + '콤보', 'Best combo ' + num(f[1]))].filter(Boolean).join(' · ') : '';
+    if (HERE === 'bungeo') return f ? [f[0] && T('수익 ' + num(f[0]) + '원', 'Profit ₩' + num(f[0])), f[1] && T('최대 ' + num(f[1]) + '콤보', 'Best combo ' + num(f[1])), f[2] && bungeoClear(f[2])].filter(Boolean).join(' · ') : '';
     if (!r) return '';
     var g = GAMES['snow-lord'];
     return [r[0] && furnace(r[0]), r[1] && T('엔딩 ', 'Ending ') + g.show(r[1], 0, 1), r[2] && T('기부 ', 'Donated ') + g.show(r[2], 0, 2)].filter(Boolean).join(' · ');
@@ -403,6 +407,21 @@
     gs.addEventListener('change', function () { ranking(gs.value, 0); });
     ss.addEventListener('change', function () { ranking(game, +ss.value); });
     var out = el('div', { 'aria-live': 'polite' }, el('p', { class: 'ndr-empty', textContent: T('불러오는 중', 'Loading') }));
+    var foot = function () { return who ? '' : el('div', { class: 'ndr-foot' }, btn(T('내 닉네임으로 올리기', 'Use my nickname'), function () { auth(true); }, 'ndr-main')); };
+    if (GAMES[game].all) {
+      body.append(el('div', { class: 'ndr-pick ndr-one' }, gs), out);
+      Promise.all(GAMES[game].stages.map(function (s, i) { return rpc('game_ranking', { p_game: game, p_stage: i, p_token: who ? who.token : guest() }); })).then(function (all) {
+        if (v !== view) return;
+        if (all.every(function (d) { return d.error; })) return out.replaceChildren(el('p', { class: 'ndr-empty', textContent: ERR.net }));
+        out.replaceChildren(el('div', { class: 'ndr-all' }, ...all.map(function (d, i) {
+          var top = d.top || [], rows = d.me && d.me.rank > top.length ? top.concat({ rank: d.me.rank, nickname: who ? who.nickname : NONAME, a: d.me.a, me: true }) : top;
+          return el('section', {}, el('h3', { textContent: GAMES[game].stages[i] }), rows.length ? el('ol', { class: 'ndr-list' }, ...rows.map(function (r) {
+            return el('li', { class: r.me ? 'ndr-me' : '' }, el('b', { textContent: r.rank }), el('span', { class: 'ndr-name', textContent: r.nickname }), el('span', { class: 'ndr-rec', textContent: GAMES[game].show(r.a, 0, i) }));
+          })) : el('p', { class: 'ndr-note', textContent: d.error ? ERR.net : T('아직 기록 없음', 'No records yet') }));
+        })), foot());
+      });
+      return;
+    }
     body.append(el('div', { class: 'ndr-pick' }, gs, ss), out);
     rpc('game_ranking', { p_game: game, p_stage: stage, p_token: who ? who.token : guest() }).then(function (d) {
       if (v !== view) return;
@@ -413,7 +432,7 @@
       };
       out.replaceChildren(d.top.length ? el('ol', { class: 'ndr-list ndr-rank' }, ...d.top.map(row)) : el('p', { class: 'ndr-empty', textContent: T('아직 기록 없음. 첫 1위 도전', 'No records yet. Be the first') }));
       if (d.me && d.me.rank > d.top.length) out.append(el('ol', { class: 'ndr-list ndr-rank' }, row({ rank: d.me.rank, nickname: who ? who.nickname : NONAME, a: d.me.a, b: d.me.b, me: true })));
-      if (!who) out.append(el('div', { class: 'ndr-foot' }, btn(T('내 닉네임으로 올리기', 'Use my nickname'), function () { auth(true); }, 'ndr-main')));
+      out.append(foot());
     });
   }
 
