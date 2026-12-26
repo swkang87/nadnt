@@ -92,7 +92,7 @@ linear-gradient(90deg,var(--red) 50%,var(--cream) 0) 0 0/80px 22px repeat-x}
 .an,.cu.bye .wa{display:none}.cu.bye .an{display:inline}
 .no{animation:no .25s}@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .or small{display:block;text-align:center;font-size:13px;line-height:1.2;color:#a92817}
-.say{position:fixed;z-index:6;background:#fff;color:var(--ink);font-weight:700;font-size:15px;line-height:1.3;padding:7px 11px;border-radius:12px;pointer-events:none;transform:translateX(-50%);width:max-content;max-width:190px;text-align:center;animation:say 1.9s forwards}
+.say{word-break:keep-all;position:fixed;z-index:6;background:#fff;color:var(--ink);font-weight:700;font-size:15px;line-height:1.3;padding:7px 11px;border-radius:12px;pointer-events:none;transform:translateX(-50%);width:max-content;max-width:190px;text-align:center;animation:say 1.9s forwards}
 .say.bad{background:var(--red);color:#fff}
 @keyframes say{85%{opacity:1}to{opacity:0}}
 .pop{position:absolute;z-index:5;font-size:24px;color:var(--gold);pointer-events:none;animation:pop 1s forwards;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;white-space:nowrap;transform:translateX(-50%)}
@@ -328,10 +328,10 @@ const pickFill=k=>{if(k>=kinds())return;G.fill=k;[...$('kinds').children].forEac
 // ───── 손님 ─────
 // 손님 정보. day 처음 나오는 단계(1~50, 그 뒤로 계속 나온다), p 기다림 게이지가 줄어드는 속도(1이 보통), w 나올 비중, man 미녀 아가씨 앞에서 얌전해지는 손님, base 주문보다 몇 개 더 줘야 만족하는지
 const WHO=[
- {n:'여고생',day:1,p:1,w:2,t:'주문한 만큼 주면 돼요.'},
+ {n:'여고생',day:1,p:1,w:1,t:'주문한 만큼 주면 돼요.'},
  {n:'변덕쟁이 청년',day:14,p:1.05,w:1,man:1,t:'기다리는 동안 주문 개수를 멋대로 바꿔요.'},
  {n:'아줌마',day:6,p:1.2,w:1,t:'다른 손님에게 먼저 주면 삐져서 그냥 가요. 나타난 지 '+GRACE+'초까지는 봐줘요.'},
- {n:'직장인',day:1,p:1.1,w:2,man:1,t:'주문한 만큼 주면 돼요.'},
+ {n:'직장인',day:1,p:1.1,w:1,man:1,t:'주문한 만큼 주면 돼요.'},
  {n:'유치원생',day:4,p:1.3,w:1,base:1,t:'주문보다 하나 더 줘야 해요. 둘 더 주면 덤이에요.'},
  {n:'미녀 아가씨',day:1,p:.9,w:1,t:'있는 동안 다른 남자 손님들이 절대 화내지 않아요.'},
  {n:'뚱띵',day:11,p:.8,w:1,man:1,t:'5~10개를 주문해요. 탄 것도 덜 익은 것도 다 받아 주지만, 가끔 더 달래요.'},
@@ -342,7 +342,10 @@ const WHO=[
  {n:'붕어빵신사',day:17,p:.7,w:1,man:1,t:'o와 O로만 말해요. 큰 O의 개수가 주문 개수예요.'},
  {n:'외계인',day:34,p:.95,w:.7,t:'몇 개를 달라고 하든 무조건 3개를 줘요. 맞히면 덤처럼 콤보가 올라요.'},
  {n:'비닐공장 사장님',tag:'비닐 사장님',day:8,p:1.8,w:1,t:'주문한 만큼 주면 돼요. 손님 중에 제일 성격이 급해요.'},
- {n:'조향사',day:1,p:.75,w:1,t:'주문한 만큼 주면 돼요. 붕어빵 향기에 푹 빠졌어요.'}];
+ {n:'조향사',day:1,p:.75,w:1,t:'주문한 만큼 주면 돼요. 붕어빵 향기에 푹 빠졌어요.'},
+ {n:'초밥 프랜차이즈 사장',tag:'초밥 사장',day:1,p:1,w:1,man:1,t:'주문한 만큼 주면 돼요. 누구에게나 투자를 권해요. 비닐공장 사장님과 마주치면 한 소리 들어요.'},
+ {n:'뷰티회사 대표',tag:'뷰티 대표',day:1,p:1,w:1,t:'주문한 만큼 주면 돼요. 뭐든 한번 빠지면 홀릭이에요.'},
+ {n:'햇반 유통업자',tag:'햇반 유통',day:1,p:1,w:1,man:1,t:'주문한 만큼 주면 돼요. 만나는 사람마다 모임에 초대해요.'}];
 // ───── 손님 그림: 순서는 WHO와 같다 ─────
 // f0은 평소 표정, f1은 기다리다 화난 표정(.mad)
 const INK='#3a1c17';
@@ -458,7 +461,31 @@ const CAST=[
   <circle cx="32" cy="69" r="3.6" fill="#fff"/><circle cx="86" cy="69" r="3.6" fill="#fff"/>`,
   blush(41,77,66,'#f58a9a')+line('M59 59q3 4-1 5',2,'#c98a68')+mood(line('M41 45q6-4 12-1M66 44q6-3 12 1',2.2,'#7c4726')+line('M41 56q6 6 12 0M66 56q6 6 12 0',3)+line('M42 58l-4 3M46 60l-2 4M77 58l4 3M73 60l2 4',2)+`<path d="M52 71q7 3 14 0-2 7-7 7t-7-7z" fill="#c23a5e" stroke="${INK}" stroke-width="1.6"/>`,
    line('M40 44l13 5M79 44l-13 5',2.8,'#7c4726')+eyes(47,72,56,3.8)+line('M41 54l-4-2M78 54l4-2',2)+line('M52 76q7-6 14 0',3.2,'#c23a5e')+vein(78,18)),
-  `<path d="M92 101h18q6 3 6 11v13q0 5-5 5H91q-5 0-5-5v-13q0-8 6-11z" fill="#f3c6e6"/><path d="M87 116h28v9q0 4-4 4H91q-4 0-4-4z" fill="#d97fc0" stroke="none"/><path d="M95 91h12v10H95z" fill="#ffc83d"/><path d="M95 95H84" stroke-width="3"/><circle cx="80" cy="95" r="5" fill="#d97fc0"/><path d="M91 108v9" stroke="#fff" stroke-width="3"/><path d="M82 130c-3-9 2-14 8-13q6 3 3 13z" fill="#fbd9bf"/><g stroke="none" fill="#d9b8f2"><circle cx="113" cy="85" r="3"/><circle cx="106" cy="80" r="2.4"/><circle cx="116" cy="76" r="2"/></g>`)];
+  `<path d="M92 101h18q6 3 6 11v13q0 5-5 5H91q-5 0-5-5v-13q0-8 6-11z" fill="#f3c6e6"/><path d="M87 116h28v9q0 4-4 4H91q-4 0-4-4z" fill="#d97fc0" stroke="none"/><path d="M95 91h12v10H95z" fill="#ffc83d"/><path d="M95 95H84" stroke-width="3"/><circle cx="80" cy="95" r="5" fill="#d97fc0"/><path d="M91 108v9" stroke="#fff" stroke-width="3"/><path d="M82 130c-3-9 2-14 8-13q6 3 3 13z" fill="#fbd9bf"/><g stroke="none" fill="#d9b8f2"><circle cx="113" cy="85" r="3"/><circle cx="106" cy="80" r="2.4"/><circle cx="116" cy="76" r="2"/></g>`),
+ // 초밥 프랜차이즈 사장: 비닐 타이쿤(vinyl.html)의 초밥 대표. 머리 위 연어 초밥, 흰 머리띠, 콧수염, 분홍 넥타이, 초밥 접시
+ art(`<path d="M10 130c0-30 15-44 38-46h24c23 2 38 16 38 46z" fill="#2b2f3d"/><path d="M45 84l15 34 15-34z" fill="#fff"/><path d="M56 96h8l5 26-9 8-9-8z" fill="#f0437a"/><path d="M52 72h16v14l-8 9-8-9z" fill="#d9a077"/>
+  <circle cx="33" cy="60" r="6" fill="#efb98d"/><circle cx="87" cy="60" r="6" fill="#efb98d"/><path d="M35 40h50v22c0 16-11 26-25 26S35 78 35 62z" fill="#efb98d"/><path d="M32 54C28 32 42 24 60 24s32 8 28 30l-5-11H37z" fill="#171a22"/>
+  <path d="M33 38q27-9 54 0v8q-27-8-54 0z" fill="#fff"/><path d="M57 37h6v5h-6z" fill="#2f8a63"/>
+  <rect x="38" y="13" width="44" height="14" rx="7" fill="#fffdf6"/><path d="M34 15q26-19 52 0l-3 6q-23-10-46 0z" fill="#ff8456"/><path d="M47 9l-3 8M60 6l-2 9M73 9l-1 8" stroke="#ffd0b8" stroke-width="2.6"/>`,
+  blush(42,78,68)+line('M60 60q4 4 0 5',2,'#b97f52')+mood(line('M42 50q6-4 11 0M67 50q6-4 11 0',3)+line('M43 58q5-6 10 0M67 58q5-6 10 0',3.2)+`<path d="M46 72h28q-3 13-14 13T46 72z" fill="#fff" stroke="${INK}" stroke-width="2.2"/><path d="M64 73h5v6h-5z" fill="#ffc83d"/>`,
+   line('M41 48l12 5M79 48l-12 5',3.4)+eyes(48,72,59,3.6)+line('M52 80q8-6 16 0',3)+vein(88,24)),
+  `<path d="M48 71q6-6 12-1q6-5 12 1q-6 3-12 1q-6 2-12-1z" fill="#171a22"/><path d="M80 117h38l-5 9H85z" fill="#2f8a63"/><rect x="86" y="108" width="26" height="9" rx="4" fill="#fffdf6"/><path d="M83 109q16-13 32 0l-2 3q-14-5-28 0z" fill="#ff8456"/><path d="M84 130c-3-8 2-12 8-11q5 4 2 11z" fill="#efb98d"/>`),
+ // 뷰티회사 대표: 물결치는 와인색 긴 머리, 머리에 올린 선글라스, 자홍 재킷, 금귀걸이, 립스틱
+ art(`<path d="M24 100C14 84 26 76 22 62 18 28 38 13 60 13s42 15 38 49c-4 14 8 22-2 38-7 5-14 3-18-2H42c-4 5-11 7-18 2z" fill="#8c2140"/><path d="M28 70q6 10 1 22M92 70q-6 10-1 22" stroke="#b9476a" stroke-width="2.6" fill="none"/>
+  <path d="M50 74h20v16H50z" fill="#efc09c"/><path d="M10 130c0-28 14-40 37-43l13 26 13-26c23 3 37 15 37 43z" fill="#e2358a"/><path d="M47 87l13 34 13-34-6-2H53z" fill="#fff2f7"/><path d="M47 87l-9 8 9 5-3 6 16 20 16-20-3-6 9-5-9-8-13 28z" fill="#b81f6c"/>
+  <ellipse cx="60" cy="55" rx="26" ry="28" fill="#fde0c8"/><path d="M33 60C28 32 42 21 62 21s30 13 26 37c-3-9-7-14-12-18-10 3-22 1-28-5-3 10-9 17-15 25z" fill="#8c2140"/>
+  <circle cx="33" cy="72" r="5" fill="none" stroke="#ffc83d" stroke-width="3"/><circle cx="87" cy="72" r="5" fill="none" stroke="#ffc83d" stroke-width="3"/>`,
+  blush(42,78,67,'#ff6f9c')+line('M60 60q3 4-1 5',2,'#c98a68')+mood(line('M42 47q6-5 12-2M66 45q6-3 12 2',2.4,'#6b1a32')+eyes(48,72,57,4.4)+line('M43 53l-5-3M77 53l5-3',2.4)+dots([[53,65]],1.3,INK)+`<path d="M51 71q9 4 18 0-2 9-9 9t-9-9z" fill="#fff" stroke="#d81e5b" stroke-width="3" stroke-linejoin="round"/>`,
+   line('M41 47l13 5M79 47l-13 5',3,'#6b1a32')+eyes(48,72,58,3.8)+dots([[53,66]],1.3,INK)+line('M52 77q8-6 16 0',3.6,'#d81e5b')+vein(84,14)),
+  `<path d="M37 25q11-7 22-3l-2 9q-9 6-18 1zM63 21q12-2 21 7l-3 8q-10 3-17-4z" fill="#2a1c38"/><path d="M58 24l5-1" fill="none"/><path d="M95 106h14v24H95z" fill="#2a1c38"/><path d="M97 97h10v9H97z" fill="#ffc83d"/><path d="M98 97V86l8-6v17z" fill="#e0203f"/><path d="M88 130c-3-10 3-14 9-12q5 5 3 12z" fill="#fde0c8"/>`),
+ // 햇반 유통업자: 굵은 뿔테 안경, 단정한 가르마, 초록 조끼, 김 나는 즉석밥 그릇
+ art(`<path d="M10 130c0-30 15-43 38-45h24c23 2 38 15 38 45z" fill="#dbe7f3"/><path d="M34 88l-6 42h64l-6-42-12-3-14 25-14-25z" fill="#3f7d5a"/><path d="M46 85l14 24 14-24-5-3H51z" fill="#fff"/><path d="M50 73h20v12q-10 9-20 0z" fill="#dba57c"/>
+  <circle cx="31" cy="59" r="6" fill="#f3c49b"/><circle cx="89" cy="59" r="6" fill="#f3c49b"/><path d="M34 36h52v26c0 17-11 26-26 26S34 79 34 62z" fill="#f3c49b"/>
+  <path d="M31 52C25 26 40 13 62 14c22 1 32 15 27 38l-5-2c0-7-2-11-5-14-13 1-27-2-35-9-2 9-6 15-8 23z" fill="#3b2b24"/><path d="M45 26q8-7 19-7" stroke="#76594a" stroke-width="2.6" fill="none"/>`,
+  blush(41,79,73)+line('M60 63q4 4 0 5',2,'#b97f52')+mood(eyes(47,73,57,3.8)+`<path d="M49 76q11 4 22 0-2 8-11 8t-11-8z" fill="#8c2424" stroke="${INK}" stroke-width="2"/>`,
+   eyes(47,73,58,3.4)+line('M52 81q8-6 16 0',3)+vein(84,14)),
+  `<g fill="#fff" fill-opacity=".28" stroke="#5b2f17" stroke-width="5"><rect x="35" y="47" width="22" height="19" rx="6"/><rect x="63" y="47" width="22" height="19" rx="6"/><path d="M57 54h6" fill="none"/></g>
+   <path d="M80 110h36l-5 20H85z" fill="#fff"/><path d="M79 111q3-10 10-8 4-6 10-3 6-3 9 3 8-1 9 8z" fill="#fffdf6"/><path d="M83 117h30" stroke="#e8483a" stroke-width="4"/><path d="M92 93q-4-5 0-9t0-8M104 93q-4-5 0-9t0-8" stroke="#fff" fill="none"/><path d="M80 130c-3-9 2-13 7-12q4 5 3 12z" fill="#f3c49b"/>`)];
 const person=k=>CAST[k];
 const comes=(k,d)=>d>=WHO[k].day;
 const slots=[0,1,2].map(i=>{const d=document.createElement('div');d.style.height='100%';$('line').append(d);return d});
@@ -470,16 +497,20 @@ const orderHTML=c=>{const left=c.n-c.g,what=kinds()>1?chip(c.k):fish(TC[0]),say=
  return (/^(여고생|직장인)$/.test(WHO[c.id].n)?'':`<small>${WHO[c.id].tag||WHO[c.id].n}</small>`)+say};
 const showOrder=c=>{c.od.innerHTML=orderHTML(c);c.e.setAttribute('aria-label',`손님 ${G.c.indexOf(c)+1}: ${c.od.textContent}`)};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const MEET=[13,15], MEET_UP=4, MEET_RE=['시, 시장 조사 중이에요!','먹고 힘내서 투자 받죠!']; // 만나면 말다툼하는 두 손님(WHO 번호), 한 명이 줄에 있을 때 다른 한 명이 올 비중 배수
 const arrive=()=>{const i=[0,1,2].find(k=>!G.c[k]&&!slots[k].firstChild)??G.c.indexOf(null);if(i<0)return;
  // 이 단계에 나올 수 있고 지금 줄에 없는 손님 중에서 고른다
- const can=WHO.map((w,id)=>comes(id,sv.day)&&!G.c.some(c=>c&&c.id===id)?w.w:0);let x=Math.random()*can.reduce((a,b)=>a+b),id=0;while(id<WHO.length-1&&(x-=can[id])>=0)id++;while(!can[id])id--;
+ const can=WHO.map((w,id)=>comes(id,sv.day)&&!G.c.some(c=>c&&c.id===id)?w.w:0);MEET.forEach((a,k)=>{const b=MEET[1-k];if(can[a]&&G.c.some(c=>c&&c.id===b))can[a]*=MEET_UP});let x=Math.random()*can.reduce((a,b)=>a+b),id=0;while(id<WHO.length-1&&(x-=can[id])>=0)id++;while(!can[id])id--;
  if(!G.met){G.met=1;const k=WHO.findIndex(w=>w.day===sv.day);if(k>=0&&sv.day>1)id=k} // 새 손님은 처음 나오는 단계의 첫 손님으로 온다
  const top=maxOrder(sv.day),n=id===6?rnd(5,10):id===12?3:id===11?rnd(2,Math.min(6,top)):id===10?rnd(1,3):rnd(1,top); // 뚱띵은 단계와 상관없이 5~10개
  const max=(patience(sv.day)+n*2)*(1+.2*sv.up.soup),c={g:0,n,id,age:0,k:rnd(0,kinds()-1),junk:0,gold:0,t:max,max,whim:WHIM[0]+Math.random()*(WHIM[1]-WHIM[0])};if(id===12)do c.show=rnd(1,9);while(c.show===3);
  const b=document.createElement('button');b.className='cu';b.innerHTML=`<div class="or"><div></div><div class="bar"><i></i></div></div>${person(id)}`;
  b.onpointerdown=()=>choose(i);b.onclick=v=>{if(v.detail===0)choose(i)};
  c.e=b;c.od=b.querySelector('.or div');c.bar=b.querySelector('.bar i');
- slots[i].replaceChildren(b);G.c[i]=c;showOrder(c);beep(880,.07,'sine',.08)};
+ slots[i].replaceChildren(b);G.c[i]=c;showOrder(c);beep(880,.07,'sine',.08);meet()};
+// 비닐공장 사장님과 초밥 사장이 같이 줄을 서면 비닐공장 사장님이 한 소리 하고, 초밥 사장이 대꾸한다
+const meet=()=>{const[a,b]=MEET.map(id=>G.c.findIndex(c=>c&&c.id===id));if(a<0||b<0)return;const g=G,x=g.c[a],y=g.c[b];
+ say(slots[a],'당신 지금 붕어빵 사 먹을 때야?',true);setTimeout(()=>{if(run&&G===g&&g.c[a]===x&&g.c[b]===y)say(slots[b],MEET_RE[Math.floor(Math.random()*MEET_RE.length)])},1500)};
 // ───── 받고 떠날 때 하는 말(번호는 WHO와 같다) ─────
 // ok 딱 맞게, more 덤, gold 황금이 들어 있음, junk 개수는 맞지만 덜 익거나 탄 것이 섞임, short 모자라게 받음, bad 먹을 것이 없음, late 기다리다 감
 // sulk 덤을 못 받음(유치원생)이나 나중 순서로 밀림(아줌마), burnt 할아버지가 탄 것을 받음, odd 외계인이 3개보다 많이 받음
@@ -499,7 +530,10 @@ const LINES=[
  {ok:['OoO~','oOo.','O! oO~'],more:['OOO!!','oO! OO!!'],gold:['O…! OOO!!'],junk:['oo… O?','O… ooo'],short:['ooo!! O!!'],bad:['oooooo!!'],late:['o… oo… o.'],calm:['O… o… O…'],flee:['oOoOo!!']},
  {ok:['삐릿! 셋! 정답!','지구 맛, 셋, 완벽!','삐리리! 별로 가져간다'],gold:['삐릿! 빛나는 셋!'],junk:['검은 것은 연료로 쓴다','삐? 말랑한 표본이다'],short:['삐이… 셋이 아니다'],bad:['독극물 감지! 삐삐!'],odd:['셋! 셋! 셋이란 말이다!','삐이? 너무 많다. 셋!'],late:['신호 끊김… 복귀한다']},
  {ok:['맛있는데, 여기 투자해볼까?','맛있네! 투자하고 싶은데?','이 맛이면 투자할 만한데?'],more:['덤까지? 투자 결정했어요!','인심 좋네, 투자해볼까?'],gold:['황금이네! 바로 투자할게요!','이건 대박이다, 투자해볼까?'],junk:['불 조절만 되면 투자할 텐데','기계 열부터 다시 봐야겠네'],short:['수량이 안 맞네, 투자 보류!','납품은 개수가 생명인데'],bad:['이건 불량이네, 투자 취소!'],late:['공장 기계 돌리러 가야 돼요']},
- {ok:['붕어빵 향이 참 좋다','붕어빵 향수를 만들어야겠어','팥과 버터, 완벽한 향이야','겨울밤을 병에 담고 싶어'],more:['덤까지? 향수 이름은 사장님으로!','이 향, 온 방에 뿌리고 싶어'],gold:['황금 향이라니, 신제품이다!','이 향은 한정판으로 만들래'],junk:['음, 탄 향이 살짝 섞였네','끝향이 조금 아쉬워요'],short:['향도 개수도 모자라요','배합이 안 맞잖아요'],bad:['이 향은 실패작이에요','코가 놀랐잖아요!'],late:['향이 다 날아가겠어요, 갈게요']}];
+ {ok:['붕어빵 향이 참 좋다','붕어빵 향수를 만들어야겠어','팥과 버터, 완벽한 향이야','겨울밤을 병에 담고 싶어'],more:['덤까지? 향수 이름은 사장님으로!','이 향, 온 방에 뿌리고 싶어'],gold:['황금 향이라니, 신제품이다!','이 향은 한정판으로 만들래'],junk:['음, 탄 향이 살짝 섞였네','끝향이 조금 아쉬워요'],short:['향도 개수도 모자라요','배합이 안 맞잖아요'],bad:['이 향은 실패작이에요','코가 놀랐잖아요!'],late:['향이 다 날아가겠어요, 갈게요']},
+ {ok:['맛있네! 초밥집에 투자 어때요?','사장님, 지금 투자하면 1호점!','붕어빵 말고 초밥에 투자하시죠'],more:['덤까지? 이런 분이 투자하셔야지!','인심 좋네, 우리 동업합시다!'],gold:['황금이네! 투자하면 이렇게 돼요','황금 기회예요, 투자하세요!'],junk:['탄 건 봐줄게요, 투자만 하시면'],short:['모자라네! 투자금도 모자라요?','이러면 투자 자리 안 드려요'],bad:['이런 데는 투자 못 받아요!'],late:['투자 설명회 늦겠네, 갑니다']},
+ {ok:['오늘은 붕어빵 홀릭!','바삭함에 홀릭됐어요','이 온기, 완전 홀릭이야'],more:['덤까지? 이 가게 홀릭 확정!','사장님 인심에 홀릭!'],gold:['이 광채, 골드 홀릭!','신제품 이름은 황금 홀릭이다!'],junk:['탄 것만 빼면 홀릭인데','홀릭하다 말았어요'],short:['홀릭하기엔 모자라요','홀릭 흐름이 끊겼잖아요'],bad:['오늘 홀릭은 취소예요!'],late:['기다림엔 홀릭 못 해요']},
+ {ok:['맛있네요! 우리 모임 들어오세요','우리 모임 들어오세요, 재밌어요','햇반이랑 먹어도 좋겠네요'],more:['덤까지? 우리 모임 회장감이네!','이런 분을 찾았어요, 모임 오세요'],gold:['황금 회원으로 모실게요!','모임에서 자랑해야겠네요'],junk:['이건 덜 데워졌네요, 2분만 더','모임엔 잘 익은 것만 가져갈게요'],short:['모임 인원보다 모자라요','납품이 이러면 곤란해요'],bad:['이건 모임에 못 가져가요!'],late:['모임 시간이라 먼저 갑니다']}];
 let said='';
 const talk=(c,k)=>{const L=LINES[c.id],a=L[k]||(k==='calm'?CALM:k==='flee'?FLEE:k==='bad'?L.short:0)||L.ok,b=a.filter(x=>x!==said);return said=(b.length?b:a)[Math.floor(Math.random()*(b.length||a.length))]};
 const UPSET=/short|bad|burnt|sulk|odd|late|flee/;
