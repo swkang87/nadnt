@@ -288,6 +288,8 @@ insert into game.boards values
 insert into game.boards
   select 'milk', s, true, 1, 100000000, 100000 from generate_series(0, 2) s
   union all select 'milk', s, false, 60, 100000, 0 from generate_series(3, 5) s;
+-- 6~8: 엔딩이 '모든 아이템 5성'으로 바뀐 뒤의 난이도별 엔딩 시간(초). 0~5 는 그전 조건의 기록이라 섞지 않는다
+insert into game.boards select 'milk', s, false, 60, 100000, 0 from generate_series(6, 8) s;
 
 -- 이어하기 저장. slot 은 게임 이름, 'best' 는 단계별 최고 등급 모음.
 -- tag 는 저장할 때마다 브라우저가 새로 만드는 표시로, 다른 기기의 저장을 모르고 덮어쓰는 것을 막는다.

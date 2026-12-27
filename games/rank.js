@@ -46,10 +46,12 @@
       stages: T(['누적 매출', '버틴 날'], ['Total sales', 'Days survived']),
       show: function (a, b, stage) { return stage === 1 ? num(a) + T('일', ' days') : T(num(a) + '만원 · ' + num(b) + '일차', '₩' + num(a * 10000) + ' · day ' + num(b)); }
     },
+    // 0~5 는 우유 공장이 엔딩이던 때(2026-12-27)의 순위라 고를 수 없게 하고, 지금 순위는 6~8
     'milk': {
       name: T('목장 타이쿤', 'Ranch Tycoon'),
-      stages: T(['쉬움 · 번 돈', '보통 · 번 돈', '하드코어 · 번 돈', '쉬움 · 최단 엔딩', '보통 · 최단 엔딩', '하드코어 · 최단 엔딩'], ['Easy · Earnings', 'Normal · Earnings', 'Hardcore · Earnings', 'Easy · Fastest ending', 'Normal · Fastest ending', 'Hardcore · Fastest ending']),
-      show: function (a, b, stage) { return stage > 2 ? time(a * 1000) : T((a >= 10000 ? num(Math.floor(a / 10000)) + '억 ' : '') + (a % 10000 || a < 10000 ? num(a % 10000) + '만' : '') + '원', '₩' + num(a * 10000)) + ' · ' + time(b * 1000); }
+      stages: T(['쉬움 · 번 돈 (예전)', '보통 · 번 돈 (예전)', '하드코어 · 번 돈 (예전)', '쉬움 · 엔딩 (예전)', '보통 · 엔딩 (예전)', '하드코어 · 엔딩 (예전)', '쉬움', '보통', '하드코어'], ['Easy · Earnings (old)', 'Normal · Earnings (old)', 'Hardcore · Earnings (old)', 'Easy · Ending (old)', 'Normal · Ending (old)', 'Hardcore · Ending (old)', 'Easy', 'Normal', 'Hardcore']),
+      from: 6,
+      show: function (a, b, stage) { return stage > 2 ? T('엔딩까지 ', 'Finished in ') + time(a * 1000) : T(num(a) + '만원', '₩' + num(a * 10000)); }
     },
     'drone-survey': {
       name: T('드론 측량 챌린지', 'Drone Survey Challenge'),
@@ -404,10 +406,10 @@
 
   function ranking(game, stage) {
     game = game || HERE || Object.keys(GAMES)[0];
-    stage = stage == null ? (game === HERE ? last : 0) : stage;
+    stage = Math.max(GAMES[game].from || 0, stage == null ? (game === HERE ? last : 0) : stage);   // from 이 있으면 그 앞 단계는 고를 수 없다
     var v = open(T('랭킹', 'Rankings'));
     var gs = el('select', { class: 'ndr-input', 'aria-label': T('게임', 'Game') }, ...Object.keys(GAMES).map(function (g) { return el('option', { value: g, textContent: GAMES[g].name }); }));
-    var ss = el('select', { class: 'ndr-input', 'aria-label': T('단계', 'Stage') }, ...GAMES[game].stages.map(function (s, i) { return el('option', { value: i, textContent: s }); }));
+    var ss = el('select', { class: 'ndr-input', 'aria-label': T('단계', 'Stage') }, ...GAMES[game].stages.map(function (s, i) { return el('option', { value: i, textContent: s }); }).slice(GAMES[game].from || 0));
     gs.value = game; ss.value = stage;
     gs.addEventListener('change', function () { ranking(gs.value, 0); });
     ss.addEventListener('change', function () { ranking(game, +ss.value); });
