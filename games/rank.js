@@ -46,6 +46,11 @@
       stages: T(['누적 매출', '버틴 날'], ['Total sales', 'Days survived']),
       show: function (a, b, stage) { return stage === 1 ? num(a) + T('일', ' days') : T(num(a) + '만원 · ' + num(b) + '일차', '₩' + num(a * 10000) + ' · day ' + num(b)); }
     },
+    'milk': {
+      name: T('목장 타이쿤', 'Ranch Tycoon'),
+      stages: T(['쉬움 · 번 돈', '보통 · 번 돈', '하드코어 · 번 돈', '쉬움 · 최단 엔딩', '보통 · 최단 엔딩', '하드코어 · 최단 엔딩'], ['Easy · Earnings', 'Normal · Earnings', 'Hardcore · Earnings', 'Easy · Fastest ending', 'Normal · Fastest ending', 'Hardcore · Fastest ending']),
+      show: function (a, b, stage) { return stage > 2 ? time(a * 1000) : T((a >= 10000 ? num(Math.floor(a / 10000)) + '억 ' : '') + (a % 10000 || a < 10000 ? num(a % 10000) + '만' : '') + '원', '₩' + num(a * 10000)) + ' · ' + time(b * 1000); }
+    },
     'drone-survey': {
       name: T('드론 측량 챌린지', 'Drone Survey Challenge'),
       stages: [].concat.apply([], T(['노멀', '나이트메어', '헬'], ['Normal', 'Nightmare', 'Hell']).map(function (m) { return [1, 2, 3, 4, 5].map(function (n) { return m + ' ' + n + T('단계', ''); }); })),
