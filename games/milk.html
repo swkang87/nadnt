@@ -2,14 +2,14 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>목장 타이쿤 | 나든기술</title>
-<meta name="description" content="젖소 우유를 짜서 재고로 쌓고 도매업자에게 파는 목장 게임. 아이템을 모두 5성으로 만들고 9칸 목장까지 사면 엔딩입니다. 쉬움, 보통, 하드코어.">
+<meta name="description" content="젖소 우유를 짜서 재고로 쌓고 도매업자에게 파는 목장 게임. 소 9마리와 5성 아이템, 20억원을 갖추면 엔딩입니다. 쉬움, 하드코어. 이어하기 가능.">
 <link rel="canonical" href="https://nadnt.com/games/milk.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="나든기술">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://nadnt.com/games/milk.html">
 <meta property="og:title" content="목장 타이쿤">
-<meta property="og:description" content="젖소 우유를 짜서 재고로 쌓고 도매업자에게 파는 목장 게임. 아이템을 모두 5성으로 만들고 9칸 목장까지 사면 엔딩입니다. 쉬움, 보통, 하드코어.">
+<meta property="og:description" content="젖소 우유를 짜서 재고로 쌓고 도매업자에게 파는 목장 게임. 소 9마리와 5성 아이템, 20억원을 갖추면 엔딩입니다. 쉬움, 하드코어. 이어하기 가능.">
 <meta property="og:image" content="https://nadnt.com/games/og/milk.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -98,6 +98,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes up1{0%{opacity:0;scale:.4}7%{opacity:1;scale:1.06}11%,90%{opacity:1;scale:1}100%{opacity:0;scale:.9}}
 @keyframes med{0%{transform:scale(2.6) rotate(-40deg)}60%{transform:scale(.9) rotate(6deg)}}
 @keyframes conf{0%{opacity:1;transform:translateY(-10px)}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+/* 하드코어: 소마다 등급과 무항생제 딱지, 병 */
+.tg{position:absolute;left:9%;bottom:17px;z-index:5;display:none;gap:2px;pointer-events:auto;white-space:nowrap}.cell.each .tg{display:flex}.tg::after{content:'';position:absolute;inset:-3px -6px -16px}.tg .nm{font-size:12px;line-height:15px;padding:0 5px;border:1.5px solid var(--ink);border-radius:7px;background:#fff}
+.cell.iso::after{content:'';position:absolute;inset:12% 2% 2px;border:4px dashed #fff;border-radius:16px;pointer-events:none}.tg .gr{font-size:11px;line-height:15px;padding:0 4px;border:1.5px solid #fff}
+.cell.sick .al{display:block;background:#4b7d2a}.cell.sick .cow{filter:hue-rotate(70deg) saturate(.75)}.cell.sick .g i{background:#8a9a7a}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#lot #tabs button{display:block;text-align:center;padding:2px;min-height:40px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-weight:900}#lot #tabs .on{background:var(--gold)}
+#chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}#lot #chips button{display:block;padding:1px;border-width:2.5px;border-radius:10px;text-align:center;font-size:12px;line-height:14px;background:#fff}#lot #chips canvas{display:block;width:100%;height:34px;background:none}#lot #chips .on{background:var(--gold)}#lot #chips .sk{background:#c9dfb0}
+#lot .med canvas{background:#d9f0ff}#cv{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center;text-align:left;font-size:14px;font-weight:700;line-height:1.3}#cv b{font-size:18px}#cv .gr{font-size:13px}#cv span:nth-child(even){text-align:right}
+#duo{display:grid;grid-template-columns:1fr 1fr;gap:5px}#lot #duo button{display:block;text-align:center;padding:5px 4px;font-size:15px;min-height:52px;background:#fff4d6}#lot #duo .med{background:#d9f0ff}#lot #duo small{font-size:13px}
 /* 말풍선 */
 .bub{position:absolute;z-index:9;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;padding:6px 11px;font-size:16px;line-height:1.25;font-weight:900;width:max-content;max-width:210px;pointer-events:none;animation:bub 2.8s both}
 .bub.no::after{display:none}
@@ -168,7 +176,7 @@ h1{margin:4px 0 0;font-size:clamp(40px,12.6vw,56px);line-height:1.1;font-weight:
 .how b{color:#b02317}
 .pc{display:none}
 @media (hover:hover) and (pointer:fine){.pc{display:block}}
-#over,#pause,#shop,#win{background:rgba(58,35,20,.82)}
+#over,#pause,#shop,#win,#cont{background:rgba(58,35,20,.82)}
 .card{background:var(--cream);border:3px solid var(--ink);border-radius:22px;padding:16px;display:grid;gap:10px}
 .card h2{margin:0;font-size:24px;line-height:1.1}
 #fs{font-size:clamp(34px,11vw,48px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
@@ -180,7 +188,7 @@ h1{margin:4px 0 0;font-size:clamp(40px,12.6vw,56px);line-height:1.1;font-weight:
 #deal{grid-column:1/4;position:relative;height:46px;display:flex;align-items:center;gap:7px;background:var(--cream);border:2px solid var(--ink);border-radius:13px;padding:0 4px 3px 5px;overflow:hidden}
 #deal #df{width:38px;height:38px;object-fit:contain;flex:none}#dx{flex:1}#d1{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
 #d2{font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;letter-spacing:-.03em}#d2 span{margin-right:7px}
-.gr{display:inline-block;color:#fff;border-radius:6px;padding:0 5px;font-size:13px;line-height:17px;font-weight:900}.g0{background:#a8683d}.g1{background:#2f86c5}.g2{background:#d79200}.g3{background:#8a35cc}.g4{background:#c2255c}.g5{background:#2b2b33;color:#ffd84a}
+.gr{display:inline-block;color:#fff;border-radius:6px;padding:0 5px;font-size:13px;line-height:17px;font-weight:900}.g0{background:#a8683d}.g1{background:#2f86c5}.g2{background:#d79200}.g3{background:#8a35cc}.g4{background:#c2255c}.g5{background:#2b2b33;color:#ffd84a}.fr{background:#16803c}
 #sell{flex:none;display:none;min-width:86px;height:36px;border:2px solid var(--ink);border-radius:10px;background:#e4dcc6;line-height:1.1;font-size:13px;letter-spacing:-.03em}#sell b{display:block;font-size:14px}
 .come #sell{display:block}#sell.ok{background:#54c63c;color:#fff;animation:sel .5s infinite alternate}@keyframes sel{to{background:#2f9d1e}}
 #dt{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--red);transform-origin:0 0;transform:scaleX(0)}
@@ -197,6 +205,8 @@ h1{margin:4px 0 0;font-size:clamp(40px,12.6vw,56px);line-height:1.1;font-weight:
 #scene::before{content:"";position:absolute;inset:0 0 auto;height:80px;background:linear-gradient(#5fbdf0,#cfeefb)}
 #scene canvas{position:absolute;left:50%;bottom:6px}
 [hidden]{display:none!important}
+#lot.ea #tabs button{min-height:36px;padding:0}
+@media (max-height:700px){#lot.items.ea>button canvas{height:42px}#lot.ea .pip{font-size:15px;line-height:1}#lot.ea{gap:4px}#shop .card:has(.ea){gap:5px;padding-block:8px}#shop .card:has(.ea) h2{font-size:21px}}
 @media (max-height:600px){#lot.items canvas{height:46px}#lot.items .pip{font-size:15px;line-height:1}#shop .card{padding-block:8px}#shop .btn{min-height:44px}#lot.items{gap:4px}#keys button{height:58px}#shelf{height:48px}#pail{height:48px}.bug{height:60px}#ctl{padding-bottom:4px}}
 @media (orientation:landscape) and (max-height:520px){
 #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 230px}#hud{grid-column:1/3}#hud .in{max-width:none;padding-block:3px}
@@ -237,13 +247,14 @@ body:not(:has(#menu.show)) .kbg-bar{display:none}body #app{flex:1;width:100%;hei
 <div id="hero"></div>
 <div class="df">
 <button data-d="easy">쉬움<span>젖소 4마리로 시작<br><i data-goal="easy" style="font-style:normal"></i></span><em></em></button>
-<button data-d="normal">보통<span>젖소 4마리로 시작<br><i data-goal="normal" style="font-style:normal"></i></span><em></em></button>
 <button data-d="hard">하드코어<span>젖소 4마리로 시작<br><i data-goal="hard" style="font-style:normal"></i></span><em></em></button></div>
 <div class="how">
 <div><canvas data-s="cow"></canvas><span>젖소를 눌러 짜세요. 꾹 누르면 알맞게 짜고 멈춥니다. 게이지가 <b>초록일 때</b> 짜면 콤보가 쌓여요. 안 짜면 터지고, 우유가 없는데 두 번 더 누르면 말라죽어요.</span></div>
 <div><canvas data-s="pail"></canvas><span>우유통은 가득 차기 직전에 바꾸세요. 바꿔야 <b>재고</b>로 쌓여요.</span></div>
 <div><canvas data-s="boss"></canvas><span>도매업자가 오면 원하는 <b>등급과 양</b>을 맞춰 파세요. 더 높은 등급을 줘도 돼요. 연달아 맞추면 값을 더 쳐줘요.</span></div>
-<div><canvas data-s="hay"></canvas><span>처음에는 4마리까지 키워요. 상점에서 <b>목장</b>을 사면 6칸, 또 사면 9칸이 되고, 젖소는 빈자리를 눌러 따로 사요. <b>아이템을 모두 5성</b>으로 만들고 <b>9칸 목장</b>까지 사면 엔딩입니다.</span></div>
+<div><canvas data-s="hay"></canvas><span>처음에는 4마리까지 키워요. 상점에서 <b>목장</b>을 사면 6칸, 또 사면 9칸이 되고, 젖소는 빈자리를 눌러 따로 사요. <b>9칸 목장에 소 9마리</b>를 채우고, <b>아이템을 모두 5성</b>으로 만들고, <b>20억원</b>을 모으면 엔딩입니다.</span></div>
+<div><canvas data-s="cow"></canvas><span><b>하드코어</b>에서는 업그레이드를 소마다 따로 해요. 이름표를 누르면 이력표가 나와요. 병든 소를 누르면 항생제로 치료하거나 격리할 수 있어요. 그냥 두면 옆 소에게 옮아요. 항생제를 쓰면 <b>무항생제</b> 표시가 2분 동안 없어져요. 무항생제 업자는 1.2배로 사 가요.</span></div>
+<div><canvas data-s="hay2"></canvas><span>하던 목장은 저장돼요. 난이도를 다시 누르면 이어서 할 수 있어요.</span></div>
 <div><canvas data-s="barn"></canvas><span>우유를 많이 쌓을수록 <b>목장등급</b>이 E에서 S까지 올라요.</span></div>
 <div><canvas data-s="gold"></canvas><span><b>황금 젖소</b>는 10초 동안 우유 값이 5배예요.</span></div>
 <div><canvas data-s="ufo"></canvas><span><b>하드코어</b>에서는 UFO가 와요. 젖소를 빨아올리면 그 젖소를 <b>연타</b>해서 되찾으세요. 총은 안 통해요.</span></div>
@@ -257,21 +268,21 @@ body:not(:has(#menu.show)) .kbg-bar{display:none}body #app{flex:1;width:100%;hei
 <button id="kl" class="btn" style="font-size:15px;min-height:44px;margin-top:6px"></button></div>
 </div></section>
 
-<section class="ov" id="pause"><div class="in"><div class="card"><h2>잠깐 쉬는 중</h2><button class="btn go" id="res">계속하기</button><button class="btn" id="quit">그만하고 처음으로</button></div></div></section>
+<section class="ov" id="pause"><div class="in"><div class="card"><h2>잠깐 쉬는 중</h2><button class="btn go" id="res">계속하기</button><button class="btn" id="quit">저장하고 처음으로</button></div></div></section>
+<section class="ov" id="cont"><div class="in"><div class="card"><h2>하던 목장이 있어요</h2><div id="cd"></div><button class="btn go" id="cy">이어하기</button><button class="btn" id="cn">새로 시작</button><button class="btn" id="cb0">돌아가기</button></div></div></section>
 <section class="ov" id="shop"><div class="in"><div class="card"><h2 id="sh">젖소 사기</h2><div id="sm"></div><div id="lot"></div><button class="btn" id="sc">닫기</button></div></div></section>
 <section class="ov" id="win"><div class="in"><div class="card"><div id="scene"></div><h2>5성 목장 완성!</h2><div>더 바랄 것이 없는 목장이 됐어요. 젖소들도 오늘은 쉬는 날이에요.</div><div id="wn">가장 빠른 기록!</div><div id="ws" style="font-size:15px"></div><button class="btn go" id="on">계속 키우기</button><button class="btn" id="wh">여기서 마치기</button></div></div></section>
 <section class="ov" id="over"><div class="in"><div class="card"><h2 id="oh">목장이 텅 비었어요</h2><div id="nb">최고 기록!</div><div id="fs">0</div><div id="bs"></div><div id="st"></div><div id="why"></div>
 <button class="btn go" id="again">다시 시작</button><button class="btn" id="home">난이도 고르기</button></div></div></section>
 </div>
-<script src="rank.js?v=b5e81661"></script>
+<script src="rank.js?v=36d097b4"></script>
 <script>
 'use strict';
 /* ───────── 난이도와 규칙: 숫자는 여기서만 고치면 됩니다 ───────── */
 const DIFF={
-  // land 상점에서 차례로 사는 6칸 목장, 9칸 목장 값(원) / rare 웨이브마다 늑대와 벌레 간격에 곱하는 수, least 처음 간격의 이 비율보다는 잦아지지 않음 / rate 1초에 차는 양(%) / grow 웨이브마다 빨라지는 비율 / wolf, bug 나오는 간격(초) / wolfT, bugT 도착까지(초) / grace 꽉 찬 뒤 터질 때까지(초) / ufo UFO가 나오는지
-  easy:  {name:'쉬움',    land:[4e8,1e9],rare:.985,least:.7,rate:1.8,grow:.03,wolf:64,wolfT:11, bug:52,bugT:10,grace:4},
-  normal:{name:'보통',    land:[4e8,1e9],rare:.985,least:.7,rate:2.3,grow:.03,wolf:52,wolfT:9,  bug:42,bugT:8.5,grace:3},
-  hard:  {name:'하드코어',land:[4e8,1e9],rare:.92,least:0,rate:3.1,grow:.045,wolf:34,wolfT:6.5,bug:28,ufo:true,bugT:6.5,grace:1.5}};
+  // land 상점에서 차례로 사는 6칸 목장, 9칸 목장 값(원) / rare 웨이브마다 늑대와 벌레 간격에 곱하는 수, least 처음 간격의 이 비율보다는 잦아지지 않음 / rate 1초에 차는 양(%) / grow 웨이브마다 빨라지는 비율 / wolf, bug 나오는 간격(초) / wolfT, bugT 도착까지(초) / grace 꽉 찬 뒤 터질 때까지(초) / ufo UFO가 나오는지 / calm 이 시간(초)이 지나면 더 어려워지지 않음 / each 업그레이드를 소마다 따로 하고 병과 항생제가 있는지
+  easy:  {name:'쉬움',    land:[4e8,1e9],rare:.985,least:.7,calm:300,rate:1.8,grow:.03,wolf:64,wolfT:11, bug:52,bugT:10,grace:4},
+  hard:  {name:'하드코어',land:[4e8,1e9],rare:.92,least:.45,calm:300,rate:3.1,grow:.045,wolf:34,wolfT:6.5,bug:28,ufo:true,each:true,bugT:6.5,grace:1.5}};
 const LAND=[{n:4,name:'4칸 목장'},{n:6,name:'6칸 목장',info:'젖소 6마리까지'},{n:9,name:'9칸 목장',info:'젖소 9마리까지'}];
 const RULE={
   start:4,            // 처음 젖소 수
@@ -287,11 +298,13 @@ const BREED=[ // 차는 속도(mul)와 처음 값(price). 몇 번째로 사는�
   {k:'cow0',mul:1,name:'얼룩소',info:'보통 속도로 차요',price:5000000},
   {k:'cow1',mul:.75,name:'누렁소',info:'천천히 차서 돌보기 쉬워요',price:4000000},
   {k:'cow2',mul:1.3,name:'딸기소',info:'빨리 차서 많이 벌어요',price:7000000}];
-// 아이템: 한 판 동안 이어지고 5성까지 산다. 모두 5성이면 엔딩. 첫 값은 v[0], price는 1~5성 값
+// 엔딩: 9칸 목장을 사서 소를 cows마리 채우고, 모든 아이템을 5성으로 만들고(하드코어는 소마다), 돈을 cash만큼 모으면
+const END={cash:2e9,cows:9};
+// 아이템: 한 판 동안 이어지고 5성까지 산다. each는 소 한 마리에 따로 살 때의 값(하드코어). 첫 값은 v[0], price는 1~5성 값
 const ITEM={
-  milk:{name:'착유기',art:'milker',info:['더 많이, 빨리 짜요'],price:[8e6,16e6,32e6,80e6,160e6],squeeze:[14,16,18,21,24,27],liter:[5,6,7,8,9,10],gap:[.16,.14,.125,.11,.1,.09]},
-  feed:{name:'슈퍼사료',art:'sack',info:['사료 효과가 세져요'],price:[6e6,12e6,24e6,60e6,120e6],v:[4,5,6,7.5,9,10.5]},
-  grade:{name:'청정 목초',art:'bottle',info:['우유 등급이 올라가요'],price:[9e6,20e6,40e6,100e6,200e6]},
+  milk:{name:'착유기',art:'milker',info:['더 많이, 빨리 짜요'],each:[2e6,4e6,8e6,20e6,40e6],price:[8e6,16e6,32e6,80e6,160e6],squeeze:[14,16,18,21,24,27],liter:[5,6,7,8,9,10],gap:[.16,.14,.125,.11,.1,.09]},
+  feed:{name:'슈퍼사료',art:'sack',info:['사료 효과가 세져요'],each:[1.5e6,3e6,6e6,15e6,30e6],price:[6e6,12e6,24e6,60e6,120e6],v:[4,5,6,7.5,9,10.5]},
+  grade:{name:'청정 목초',art:'bottle',info:['우유 등급이 올라가요'],each:[2.5e6,5e6,10e6,25e6,50e6],price:[9e6,20e6,40e6,100e6,200e6]},
   pail:{name:'큰 우유통',art:'pail',info:['더 많이 담아요'],price:[5e6,10e6,20e6,50e6,100e6],v:[120,160,210,265,325,390]}};
 // 우유 등급과 1L 값. 짠 우유는 그때 등급으로 재고에 쌓이고 도매업자에게만 판다
 const GRADE=[{n:'2등급',p:20000},{n:'1등급',p:26000},{n:'1+등급',p:35000},{n:'1++등급',p:47000},{n:'특등급',p:61000},{n:'명품등급',p:80000}];
@@ -303,9 +316,15 @@ const RANK=[{n:'E',at:0,c:'#8b8f98'},
   {n:'A',at:3800,c:'#e0561f',say:'젖소들이 사인 연습을 시작했어요'},
   {n:'S',at:6000,c:'#8a35cc',say:'전설의 목장! 관광버스가 몰려와요'}];
 // 도매업자: first 처음 오는 때, gap 떠난 뒤 다시 올 때까지, stay 기다려 주는 시간(초), streak 연속 거래마다 붙는 웃돈
-const DEAL={first:14,gap:9,stay:{easy:34,normal:29,hard:25},min:40,streak:.05,maxStreak:6};
+const DEAL={first:14,gap:9,stay:{easy:34,hard:25},min:40,streak:.05,maxStreak:6};
 // 이벤트: gap 나오는 간격(초), first 처음 나오는 때
+// 하드코어 젖소 이름. 살아 있는 소끼리는 겹치지 않는다
+const NAMES=['순심이','복덩이','점박이','콩떡이','보리','인절미','두부','감자','옥순이','구름이','달래','찰떡이','호두','방울이','밤톨이','만두','단추','꽃님이','춘자','말숙이'];
 const EVENT={
+  // 병(하드코어): time초 동안 우유가 안 차고 못 짠다. spread초마다 옆 칸(위아래, 양옆) 소 한 마리에게 옮는다. 격리하면 안 옮지만 iso초 더 앓는다
+  // 항생제(shot원)는 앓는 소를 바로 낫게 하고 anti초 동안 병을 막는다. 그동안 무항생제 표시가 없고, 다시 안 맞으면 표시가 돌아온다. 남은 시간이 again초 아래면 또 맞힐 수 있다
+  sick:{first:50,gap:45,time:25,shot:5e6,spread:10,iso:15,anti:120,again:60},
+  free:{chance:.3,mul:1.2},                                   // 무항생제 업자가 올 확률과 값
   gold:{first:22,gap:38,time:10,mul:5},                       // 황금 젖소: time초 동안 우유 값 mul배
   ufo:{first:55,gap:55,T:4.6,hits:12,pt:2e6}, // UFO: hits번 연타하면 되찾음
   shades:1,suit:2};                                           // 늑대를 이만큼 쫓아낸 뒤부터 선글라스, 젖소 옷
@@ -352,11 +371,12 @@ function pictures(){
   scene($('scene'),[['barn',0,0,170,-70,36],['cow1',0,2,90,90,62],['cow2',1,3,105,-95,-2],['hay',0,0,80,5,2],['cow0',2,3,120,78,-4,1]])}
 
 /* ───────── 저장 ───────── */
-let sv={v:6,best:{},fast:{},mute:false,pad:null};
+let sv={v:7,best:{},fast:{},run:{},mute:false,pad:null};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.best&&!o.v)for(const k in o.best)o.best[k]*=10; // 점수가 돈(10배)으로 바뀌기 전 기록
   if(o.best&&!(o.v>=3))for(const k in o.best)o.best[k]*=1000; // 돈 단위를 1,000배로 바꾸기 전 기록
-  if(o.v!==6)o.fast={}; // 엔딩 조건에 목장이 들어가기 전 기록
-  Object.assign(sv,o,{v:6})}catch(e){}
+  if(o.v!==7)o.fast={}; // 엔딩이 모든 아이템과 20억원으로 바뀌기 전 기록
+  Object.assign(sv,o,{v:7})}catch(e){}
+if(!sv.run||typeof sv.run!=='object')sv.run={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};
 if(sv.pad===null)sv.pad=matchMedia('(hover:hover) and (pointer:fine)').matches; // PC는 숫자패드(789가 위), 폰은 전화기(123이 위)
 const NUM=()=>sv.pad?[7,8,9,4,5,6,1,2,3]:[1,2,3,4,5,6,7,8,9];
@@ -404,30 +424,32 @@ const cells=[],holds=new Map();
 let feed=null; // 사료 버튼을 누르고 있는 손가락이나 키
 const letGo=()=>{holds.clear();feed=null};
 for(let i=0;i<9;i++){const b=document.createElement('button');b.className='cell';b.tabIndex=-1;
-  b.innerHTML='<div class="bd"><canvas class="cow"></canvas><canvas class="hay"></canvas><b class="n"></b><b class="al"></b><span class="buy"></span><div class="g"><i></i></div></div>';
+  b.innerHTML='<div class="bd"><canvas class="cow"></canvas><canvas class="hay"></canvas><b class="n"></b><b class="al"></b><b class="tg"></b><span class="buy"></span><div class="g"><i></i></div></div>';
   // 줄 맞춘 느낌이 나지 않게 자리와 보는 쪽을 조금씩 다르게
   const [dx,dy,face]=[[-3,4,1],[5,-3,-1],[2,5,1],[4,-2,-1],[-5,4,1],[0,-3,1],[-2,2,1],[4,-2,1],[1,1,-1]][i];b.style.setProperty('--dx',dx+'%');b.style.setProperty('--dy',dy+'%');b.style.setProperty('--f',face);
-  $('grid').append(b);if(face<0)b.querySelector('.hay').classList.add('r');cells.push({face,el:b,cv:b.querySelector('.cow'),bar:b.querySelector('.g i'),al:b.querySelector('.al'),n:b.querySelector('.n'),buy:b.querySelector('.buy'),cls:''})}
+  $('grid').append(b);if(face<0)b.querySelector('.hay').classList.add('r');cells.push({face,el:b,cv:b.querySelector('.cow'),bar:b.querySelector('.g i'),al:b.querySelector('.al'),tg:b.querySelector('.tg'),n:b.querySelector('.n'),buy:b.querySelector('.buy'),cls:''})}
 function labels(){NUM().forEach((n,i)=>{cells[i].n.textContent=n;cells[i].el.setAttribute('aria-label',n+'번 젖소')});
   $('kl').textContent='번호 배치: '+(sv.pad?'숫자패드 (789가 위)':'전화기 (123이 위)')}
 // 돈은 만 원 단위로 읽기 쉽게: 4,500만원, 1억 2,000만원
 const won=n=>{n=Math.round(n/1e4);const e=Math.floor(n/1e4),m=n%1e4;return !n?'0원':(e?e+'억':'')+(e&&m?' ':'')+(m?m.toLocaleString('ko-KR')+'만':'')+'원'};
 const lit=n=>Math.round(n).toLocaleString('ko-KR')+'L';
 const rnd=(a,b)=>a+Math.random()*(b-a),fmt=n=>Math.round(n).toLocaleString('ko-KR');
-const sqz=()=>ITEM.milk.squeeze[G.item.milk],liter=()=>ITEM.milk.liter[G.item.milk],cap=()=>ITEM.pail.v[G.item.pail];
+const lv=(c,k)=>G.D.each&&k!=='pail'?c.up[k]:G.item[k]; // 이 소에 적용되는 아이템 단계
+const sqz=c=>ITEM.milk.squeeze[lv(c,'milk')],liter=c=>ITEM.milk.liter[lv(c,'milk')],cap=()=>ITEM.pail.v[G.item.pail];
 const wave=()=>Math.floor(G.t/RULE.wave),alive=()=>G.cows.filter(c=>c&&c.ok).length;
 
 function newGame(d){
   qa('.wolf,.bug,.pop,.bit,.soul,.bub,.swim,.ufo,.up1').forEach(e=>e.remove());letGo();
   G={d,D:DIFF[d],t:0,wv:0,land:0,cows:Array(9).fill(null),score:0,money:0,bought:0,won:0,milk:0,fill:0,pend:0,combo:0,maxCombo:0,gun:false,swap:0,
-    ng:EVENT.gold.first*rnd(.8,1.2),nu:DIFF[d].ufo?EVENT.ufo.first*rnd(.85,1.15):Infinity,gold:null,ufo:null,wolves:[],eaters:[],bugs:[],item:{milk:0,feed:0,pail:0,grade:0},stock:[0,0,0,0,0,0],made:0,rank:0,prod:0,deal:null,nd:DEAL.first,streak:0,sold:0,note:null,nw:0,nb:0,lost:{burst:0,dry:0,wolf:0,shot:0,ufo:0},shot:0,squash:0,seen:{},alarm:0,munch:0,over:false};
+    ng:EVENT.gold.first*rnd(.8,1.2),nu:DIFF[d].ufo?EVENT.ufo.first*rnd(.85,1.15):Infinity,gold:null,ufo:null,wolves:[],eaters:[],bugs:[],item:{milk:0,feed:0,pail:0,grade:0},stock:zero(),free:zero(),mix:zero(),mixF:zero(),pg:zero(),ns:DIFF[d].each?EVENT.sick.first*rnd(.8,1.2):Infinity,tick:0,made:0,rank:0,prod:0,deal:null,nd:DEAL.first,streak:0,sold:0,note:null,nw:0,nb:0,lost:{burst:0,dry:0,wolf:0,shot:0,ufo:0},shot:0,squash:0,seen:{},alarm:0,munch:0,over:false};
   G.nw=G.D.wolf*.8;G.nb=G.D.bug*.65;
   // 젖소 순서를 섞어 넣는다
   const q=[0,1,3,4].sort(()=>Math.random()-.5);layout();
     const kinds=[0,0,0,0,1,1,1,2,2].sort(()=>Math.random()-.5);
   for(let n=0;n<RULE.start;n++)addCow(q[n],BREED[kinds[n]],rnd(25,52));
   truck(false);setGun(false);$('say').className='';paint()}
-function addCow(i,b,g){G.cows[i]={i,b,g,ok:true,full:0,dry:0,ph:rnd(0,4),mul:b.mul*rnd(.92,1.08)}}
+function nameFor(i){const f=NAMES.filter(n=>!G.cows.some((c,j)=>c&&c.ok&&j!==i&&c.name===n));return f[Math.random()*f.length|0]}
+function addCow(i,b,g){G.cows[i]={i,b,g,up:{milk:0,feed:0,grade:0},anti:0,sick:0,iso:false,sp:0,made:0,born:G.t,name:nameFor(i),ok:true,full:0,dry:0,ph:rnd(0,4),mul:b.mul*rnd(.92,1.08)}}
 // 돈: score는 지금까지 번 돈(기록), money는 쓸 수 있는 돈
 function earn(n){G.score+=n;G.money+=n}
 const price=b=>b.price*RULE.priceUp[Math.min(G.bought,RULE.priceUp.length-1)];
@@ -435,34 +457,39 @@ const price=b=>b.price*RULE.priceUp[Math.min(G.bought,RULE.priceUp.length-1)];
 const isOpen=i=>G.land>1||(i<6&&(G.land>0||i%3<2)),side3=i=>i%3===0?-1:i%3===(G.land?2:1)?1:0;
 function layout(){$('grid').className='l'+Math.min(2,G.land)}
 const landPrice=()=>G.D.land[G.land];
-function buyLand(){const p=landPrice();if(!p||G.over||G.money<p)return false;G.money-=p;G.land++;if(done()){layout();win();return true}
-  if(G.ufo)ufoLeave();qa('.bub').forEach(e=>e.remove());layout();show('');run=true;$('say').className='';SFX.rank();banner(LAND[G.land].n,'#16983f',`목장이 ${LAND[G.land].n}칸으로 넓어졌어요!`,'젖소는 빈자리를 눌러 따로 사요');paint();return true}
+function buyLand(){const p=landPrice();if(!p||G.over||G.money<p)return false;G.money-=p;G.land++;
+  if(G.ufo)ufoLeave();qa('.bub').forEach(e=>e.remove());layout();show('');run=true;$('say').className='';SFX.rank();banner(LAND[G.land].n,'#16983f',`목장이 ${LAND[G.land].n}칸으로 넓어졌어요!`,'젖소는 빈자리를 눌러 따로 사요');paint();keep();return true}
 const empty=i=>{if(!isOpen(i))return false;const c=G.cows[i];return !c||(!c.ok&&G.t-c.at>2.4)};
-function buy(i,b){const p=price(b);if(G.over||!empty(i)||G.money<p)return false;G.money-=p;G.bought++;addCow(i,b,35);SFX.bonus();SFX.moo();pop(cells[i].el,'새 식구!','big');return true}
-function buyItem(k){const p=ITEM[k].price[G.item[k]];if(!p||G.over||G.money<p)return false;G.money-=p;G.item[k]++;SFX.bonus();if(done())win();return true}
-// 모든 아이템의 별을 다 모으고 목장도 끝까지 사면 엔딩
-const STARS=Object.values(ITEM).reduce((a,t)=>a+t.price.length,0),stars=()=>Object.values(G.item).reduce((a,b)=>a+b,0);
-const done=()=>!G.won&&stars()===STARS&&!landPrice();
+function buy(i,b){const p=price(b);if(G.over||!empty(i)||G.money<p)return false;G.money-=p;G.bought++;addCow(i,b,35);SFX.bonus();SFX.moo();pop(cells[i].el,'새 식구!','big');keep();return true}
+function buyItem(k){const p=ITEM[k].price[G.item[k]];if(!p||G.over||G.money<p)return false;G.money-=p;G.item[k]++;SFX.bonus();keep();return true}
+// 별: 소마다 따로일 때는 살아 있는 소의 별과 우유통, 아니면 아이템 네 가지
+const KEYS=['milk','feed','grade'],owned=o=>KEYS.reduce((a,k)=>a+o[k],0);
+const stars=()=>G.item.pail+(G.D.each?G.cows.reduce((a,c)=>a+(c&&c.ok?owned(c.up):0),0):owned(G.item));
+const STARS=()=>5+15*(G.D.each?END.cows:1);
+const done=()=>!G.won&&G.money>=END.cash&&!landPrice()&&alive()>=END.cows&&stars()>=STARS();
+function buyUp(i,k){const c=G.cows[i];if(!c||!c.ok||G.over)return false;const p=ITEM[k].each[c.up[k]];if(!p||G.money<p)return false;G.money-=p;c.up[k]++;SFX.bonus();keep();return true}
 function win(){G.won=G.t;letGo();run=false;setGun(false);
   const o=sv.fast[G.d],nw=!o||G.t<o;if(nw){sv.fast[G.d]=Math.round(G.t);save()}
-  $('wn').hidden=!nw;$('ws').textContent=`${G.D.name} ${clock(G.t)} 만에 5성 아이템과 9칸 목장을 모두 갖췄어요. 목장등급 ${RANK[G.rank].n}. 가장 빠른 기록 ${clock(sv.fast[G.d])}`;
-  SFX.fan();show('win');lock('win');
+  $('wn').hidden=!nw;$('ws').textContent=`${G.D.name} ${clock(G.t)} 만에 소 9마리와 모든 아이템, ${won(END.cash)}을 갖췄어요. 목장등급 ${RANK[G.rank].n}. 가장 빠른 기록 ${clock(sv.fast[G.d])}`;
+  keep();SFX.fan();show('win');lock('win');
   dispatchEvent(new CustomEvent('milk:ending',{detail:{level:G.d,time:Math.round(G.t),score:G.score}}))}
-const speed=()=>G.D.rate*Math.pow(1+G.D.grow,G.t/RULE.wave);
-const gap=b=>Math.max(9,b*G.D.least,b*Math.pow(G.D.rare,wave()))*rnd(.8,1.2);
+const hard=()=>Math.min(G.t,G.D.calm)/RULE.wave,speed=()=>G.D.rate*Math.pow(1+G.D.grow,hard());
+const gap=b=>Math.max(9,b*G.D.least,b*Math.pow(G.D.rare,hard()))*rnd(.8,1.2);
 
 function step(dt){
   if(G.over)return;
-  G.t+=dt;
+  G.t+=dt;if(done())return win();
+  if((G.tick+=dt)>5){G.tick=0;keep()}
   if(!G.seen['l'+G.land]&&G.money>=landPrice()){G.seen['l'+G.land]=1;SFX.bonus();say(`상점에서 ${LAND[G.land+1].name}을 살 수 있어요`,0,3)}
-  if(wave()>G.wv){G.wv=wave();say(`${G.wv+1}웨이브, 더 빨라져요`);if(!G.seen.s&&G.money>=5e6&&G.cows.some((c,i)=>empty(i))){G.seen.s=1;say('젖소 사기 자리를 눌러 보세요',0,3)}}
+  if(wave()>G.wv){G.wv=wave();say(`${G.wv+1}웨이브`+(G.t<=G.D.calm?', 더 빨라져요':''));if(!G.seen.s&&G.money>=5e6&&G.cows.some((c,i)=>empty(i))){G.seen.s=1;say('젖소 사기 자리를 눌러 보세요',0,3)}}
   if(G.swap>0)G.swap-=dt;
-  for(const [k,h] of holds){h.t-=dt;if(h.t<=0){h.t+=ITEM.milk.gap[G.item.milk];const c=G.cows[h.i];if(c&&c.ok&&c.g>=(G.gold&&G.gold.i===h.i?sqz()+RULE.none:RULE.lo))milk(h.i)}}
+  for(const [k,h] of holds){h.t-=dt;if(h.t<=0){const c=G.cows[h.i];h.t+=c?ITEM.milk.gap[lv(c,'milk')]:.2;if(c&&c.ok&&!c.sick&&c.g>=(G.gold&&G.gold.i===h.i?sqz(c)+RULE.none:RULE.lo))milk(h.i)}}
   if(G.over)return;
-  const v=speed()*(feed!==null?ITEM.feed.v[G.item.feed]:1);
+  const v=speed();
   if(feed!==null){G.munch-=dt;if(G.munch<=0){G.munch=.28;SFX.munch()}}
   let danger=false;
-  for(const c of G.cows)if(c&&c.ok&&!(G.ufo&&G.ufo.i===c.i)){c.g=Math.min(G.gold&&G.gold.i===c.i?97:100,c.g+v*c.mul*dt);if(c.g>RULE.low)c.dry=0;if(c.g>=100){c.full=(c.full||0)+dt;danger=true;if(c.full>=G.D.grace)lose(c,'burst')}else{c.full=0;if(c.g>88)danger=true}}
+  if(G.D.each)health(dt);
+  for(const c of G.cows)if(c&&c.ok&&!c.sick)if(c&&c.ok&&!(G.ufo&&G.ufo.i===c.i)){c.g=Math.min(G.gold&&G.gold.i===c.i?97:100,c.g+v*c.mul*(feed!==null?ITEM.feed.v[lv(c,'feed')]:1)*dt);if(c.g>RULE.low)c.dry=0;if(c.g>=100){c.full=(c.full||0)+dt;danger=true;if(c.full>=G.D.grace)lose(c,'burst')}else{c.full=0;if(c.g>88)danger=true}}
   if(G.over)return;
   events(dt);if(G.over)return;
   dealStep(dt);
@@ -471,17 +498,17 @@ function step(dt){
   if(G.nw<=0){const free=G.cows.filter(c=>c&&c.ok&&!G.wolves.some(w=>w.i===c.i)&&!(G.ufo&&G.ufo.i===c.i));
     if(free.length&&G.wolves.length<(wave()>=5?2:1)){const c=free[Math.random()*free.length|0],side=side3(c.i)||(Math.random()<.5?-1:1);
       const e=document.createElement('canvas');e.className='wolf';const q=Math.random(),art=G.shot>=EVENT.suit&&q<.5?'wolf2':G.shot>=EVENT.shades&&q<.8?'wolf1':'wolf';put(e,art);e._i=c.i;cells[c.i].el.append(e);
-      G.wolves.push({i:c.i,t:0,T:Math.max(2.6,G.D.wolfT*Math.pow(.96,wave())),side,e,art});buzz(60);if(art==='wolf')SFX.howl();else{if(art==='wolf2')SFX.moo();else SFX.howl();talk(c.i,line(art))}
+      G.wolves.push({i:c.i,t:0,T:Math.max(2.6,G.D.wolfT*Math.pow(.96,hard())),side,e,art});buzz(60);if(art==='wolf')SFX.howl();else{if(art==='wolf2')SFX.moo();else SFX.howl();talk(c.i,line(art))}
       if(!G.seen.w){G.seen.w=1;say(`늑대다! 샷건을 들고 늑대를 쏘세요`,1,3.2)}}
     G.nw=gap(G.D.wolf)}
   for(const w of [...G.wolves]){w.t+=dt;const c=G.cows[w.i];if(!c||!c.ok)dropWolf(w);else if(w.t>=w.T){wolfEats(w);lose(c,'wolf');if(G.over)return}}
   // 벌레
   G.nb-=dt;
   if(G.nb<=0){if(G.bugs.length<(wave()>=6?2:1)){const e=document.createElement('button');e.className='bug';e.tabIndex=-1;e.setAttribute('aria-label','벌레 잡기');const c=document.createElement('canvas');put(c,'bug');e.append(c);$('shelf').append(e);
-      G.bugs.push({t:0,T:Math.max(2.8,G.D.bugT*Math.pow(.96,wave())),e});SFX.bug();
+      G.bugs.push({t:0,T:Math.max(2.8,G.D.bugT*Math.pow(.96,hard())),e});SFX.bug();
       if(!G.seen.b){G.seen.b=1;say('벌레가 와요! 벌레를 누르세요',1,3)}}
     G.nb=gap(G.D.bug)}
-  for(const b of [...G.bugs]){b.t+=dt;if(b.t>=b.T){dropBug(b);SFX.plop();buzz(120);bugSwims();if(G.fill)say(`벌레 때문에 ${G.fill}L를 버렸어요`,1);G.fill=0;G.pend=0;G.combo=0}}
+  for(const b of [...G.bugs]){b.t+=dt;if(b.t>=b.T){dropBug(b);SFX.plop();buzz(120);bugSwims();if(G.fill)say(`벌레 때문에 ${G.fill}L를 버렸어요`,1);G.fill=0;G.pend=0;G.mix=zero();G.mixF=zero();G.combo=0}}
   if(danger||G.wolves.some(w=>w.t>w.T*.6)){G.alarm-=dt;if(G.alarm<=0){G.alarm=.45;SFX.alarm()}}
 }
 function dropWolf(w){w.e.remove();G.wolves=G.wolves.filter(x=>x!==w)}
@@ -492,24 +519,29 @@ function milk(i){
   if(G.ufo&&G.ufo.i===i)return grab();
   if(G.swap>0)return;
   const el=cells[i].el,before=c.g;bounce(i);
+  if(c.sick)return openCow(i);
   // 우유가 없는데 또 짜면 한 번은 경고, 두 번째에 말라죽음
   if(before<RULE.none){c.g=0;G.combo=0;if(++c.dry>=RULE.dryTaps){lose(c,'dry');return}
     SFX.dry();buzz(60);pop(el,'우유가 없어요','bad');return}
-  c.g=Math.max(0,before-sqz());
+  c.g=Math.max(0,before-sqz(c));
   if(G.fill>=cap()){G.combo=0;SFX.spill();pop(el,'넘쳤다!','bad');say('넘쳐요! 우유통을 바꾸세요',1);return}
   let mul=1;const au=G.gold&&G.gold.i===i?EVENT.gold.mul:1;
-  if(au>1){G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);mul=mulOf();SFX.milk(G.combo);SFX.coin();pop(el,'+'+lit(gain(mul*au)),'big')}
+  if(au>1){G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);mul=mulOf();SFX.milk(G.combo);SFX.coin();pop(el,'+'+lit(gain(c,mul*au)),'big')}
   else if(before<RULE.lo){G.combo=0;mul=.5;SFX.weak();pop(el,'너무 일러요','bad')}
   else if(before>RULE.hi){SFX.milk(G.combo);pop(el,'휴!')}
-  else{G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);mul=mulOf();SFX.milk(G.combo);pop(el,'+'+lit(gain(mul*au)))}
-  G.fill=Math.min(cap(),G.fill+liter());G.milk+=liter();G.pend+=gain(mul*au);G.prod+=gain(mul*au)/25;
+  else{G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);mul=mulOf();SFX.milk(G.combo);pop(el,'+'+lit(gain(c,mul*au)))}
+  G.fill=Math.min(cap(),G.fill+liter(c));G.milk+=liter(c);
+  const L=gain(c,mul*au),q=lv(c,'grade');G.pend+=L;c.made+=L;G.prod+=L/25;G.pg[q]+=L/25;(isFree(c)?G.mixF:G.mix)[q]+=L;
   if(G.fill>=cap()&&!G.seen.f){G.seen.f=1;say('우유통이 가득! 바꿔 주세요',0,2.5)}}
-const gain=mul=>Math.round(liter()*mul); // 콤보와 황금 젖소는 같은 통에서 우유가 더 나온다(L)
+const gain=(c,mul)=>Math.round(liter(c)*mul); // 콤보와 황금 젖소는 같은 통에서 우유가 더 나온다(L)
 const mulOf=()=>Math.min(RULE.maxMul,1+Math.floor(G.combo/5)*.5);
+// 무항생제: 하드코어에서 항생제를 맞은 적이 없는 소의 우유. 통 안에서도 등급과 함께 따로 센다
+const isFree=c=>G.D.each&&!c.anti,zero=()=>[0,0,0,0,0,0];
 function swap(){if(!run||G.over||G.swap>0||!G.fill)return;
-  const full=G.fill>=cap()*.9,b=full?Math.round(G.pend*RULE.fullBonus):0;
-  G.stock[G.item.grade]+=G.pend+b;G.made+=G.pend+b;rankUp();pop($('shelf'),GRADE[G.item.grade].n+' +'+lit(G.pend+b)+(full?' 가득 보너스!':''),'big');SFX.swap();if(full)SFX.bonus();
-  G.fill=0;G.pend=0;G.swap=RULE.swap}
+  const full=G.fill>=cap()*.9,k=full?1+RULE.fullBonus:1;let sum=0,top=0;
+  for(let g=0;g<6;g++)for(const [m,st] of[[G.mix,G.stock],[G.mixF,G.free]]){const L=Math.round(m[g]*k);st[g]+=L;sum+=L;if(L)top=g}
+  G.made+=sum;rankUp();pop($('shelf'),(G.D.each?'재고':GRADE[top].n)+' +'+lit(sum)+(full?' 가득 보너스!':''),'big');SFX.swap();if(full)SFX.bonus();
+  G.fill=0;G.pend=0;G.mix=zero();G.mixF=zero();G.swap=RULE.swap}
 /* ───────── 목장등급 ───────── */
 function rankUp(){const o=G.rank;while(G.rank<RANK.length-1&&G.made>=RANK[G.rank+1].at)G.rank++;if(G.rank===o)return;
   const k=RANK[G.rank];banner(k.n,k.c,`축하합니다! 목장등급 ${k.n}`,k.say);SFX.rank();buzz([60,40,60])}
@@ -520,28 +552,36 @@ function banner(badge,color,title,sub){const e=document.createElement('div');qa(
   for(let i=0;i<26;i++){const c=document.createElement('i');c.style.cssText=`left:${rnd(0,100)}%;background:${['#ffcf3f','#ff5d86','#49b8ff','#6fd13f','#fff'][i%5]};--x:${rnd(-60,60)}px;--y:${rnd(110,260)}px;--r:${rnd(-500,500)}deg;animation-delay:${rnd(0,.4)}s`;e.append(c)}}
 /* ───────── 도매업자 ───────── */
 // 원하는 등급이거나 더 높은 등급이면 된다. 낮은 등급부터 나간다
-const have=g=>G.stock.reduce((a,n,i)=>a+(i>=g?n:0),0);
+const have=(g,free)=>G.free.reduce((a,n,i)=>a+(i>=g?n+(free?0:G.stock[i]):0),0);
 function dealStep(dt){
-  G.prod*=Math.exp(-dt/25);if(G.note&&(G.note.t-=dt)<=0)G.note=null;
+  const fade=Math.exp(-dt/25);G.prod*=fade;for(let g=0;g<6;g++)G.pg[g]*=fade;if(G.note&&(G.note.t-=dt)<=0)G.note=null;
   const d=G.deal;
   if(d){d.left-=dt;if(d.left<=0){G.deal=null;G.streak=0;G.nd=DEAL.gap;G.note={text:line('dealNo'),t:3};SFX.weak();truck(false)}return}
   if((G.nd-=dt)>0)return;
+  if(G.D.each)return eachDeal();
   // 등급: 지금 만드는 등급이 기본, 남은 낮은 등급 재고가 넉넉하면 가끔 그것도 찾는다
   const top=G.item.grade,old=[0,1,2,3,4,5].filter(g=>g<top&&G.stock[g]>=DEAL.min);
   const g=old.length&&(G.stock[top]<DEAL.min||Math.random()<.4)?old[Math.random()*old.length|0]:top,stay=DEAL.stay[G.d];
   // 양: 가진 재고와 요즘 짜는 속도에 맞춰서 정하므로 늘 해 볼 만하다
   const n=g<top?G.stock[g]*rnd(.7,1):(G.stock[g]*.75+G.prod*stay*.55)*rnd(.8,1.1),q=Math.max(DEAL.min,Math.round(n/10)*10);
-  G.deal={g,q,left:stay,stay,pay:Math.round(q*GRADE[g].p*(1+Math.min(G.streak,DEAL.maxStreak)*DEAL.streak)/1e5)*1e5};
-  G.note={text:line('dealIn'),t:1.6};SFX.horn();truck(true)}
+  offer(g,q,stay)}
+// 소마다 등급이 다를 때: 요즘 많이 나오거나 재고가 있는 등급을 찾는다. 무항생제 재고가 있으면 가끔 무항생제 업자가 온다
+function eachDeal(){const stay=DEAL.stay[G.d],free=G.free.some(n=>n>=DEAL.min)&&Math.random()<EVENT.free.chance;
+  const amt=g=>G.free[g]+(free?0:G.stock[g]),est=g=>amt(g)*.75+(free?0:G.pg[g]*stay*.55),all=[0,1,2,3,4,5].filter(g=>free?amt(g)>=DEAL.min:est(g)>=DEAL.min*.5).sort((a,b)=>est(b)*GRADE[b].p-est(a)*GRADE[a].p);
+  const g=!all.length?0:Math.random()<.65?all[0]:all[Math.random()*all.length|0];
+  offer(g,Math.max(DEAL.min,Math.round(est(g)*rnd(.8,1.1)/10)*10),stay,free)}
+function offer(g,q,stay,free=false){
+  G.deal={g,q,left:stay,stay,free,pay:Math.round(q*GRADE[g].p*(free?EVENT.free.mul:1)*(1+Math.min(G.streak,DEAL.maxStreak)*DEAL.streak)/1e5)*1e5};
+  G.note={text:line(free?'dealFree':'dealIn'),t:1.6};SFX.horn();truck(true)}
 function truck(v){$('truck').className=v?'in':''}
 function sell(){if(!run||G.over||!G.deal)return;const d=G.deal;
-  if(have(d.g)<d.q){G.note={text:`${lit(d.q-have(d.g))} 모자라요`,t:1.4};SFX.weak();return}
-  let n=d.q;for(let g=d.g;g<4&&n;g++){const k=Math.min(n,G.stock[g]);G.stock[g]-=k;n-=k}
+  if(have(d.g,d.free)<d.q){G.note={text:`${lit(d.q-have(d.g,d.free))} 모자라요`,t:1.4};SFX.weak();return}
+  let n=d.q;for(let g=d.g;g<6&&n;g++)for(const st of d.free?[G.free]:[G.stock,G.free]){const k=Math.min(n,st[g]);st[g]-=k;n-=k}
   G.deal=null;G.streak++;G.sold+=d.q;G.nd=DEAL.gap;earn(d.pay);G.note={text:line('dealOk'),t:2.6};SFX.cash();truck(false);pop($('deal'),'+'+won(d.pay),'big')}
 function dealPaint(){const d=G.deal,tag=g=>`<b class="gr g${g}">${GRADE[g].n}</b>`;let a,b;
-  if(d){a=`${tag(d.g)} ${lit(d.q)} 주세요`;const h=have(d.g);b=`재고 ${lit(h)}${G.streak?` · 연속 ${G.streak}번 +${Math.round(Math.min(G.streak,DEAL.maxStreak)*DEAL.streak*100)}%`:''}`;
+  if(d){a=`${tag(d.g)}${d.free?'<b class="gr fr">무항생제</b>':''} ${lit(d.q)} 주세요`;const h=have(d.g,d.free);b=`재고 ${lit(h)}${G.streak?` · 연속 ${G.streak}번 +${Math.round(Math.min(G.streak,DEAL.maxStreak)*DEAL.streak*100)}%`:''}`;
     text('sp',won(d.pay));$('sell').className=h>=d.q?'ok':''}
-  else{a=`도매업자 ${Math.max(1,Math.ceil(G.nd))}초 뒤에 와요`;const l=G.stock.map((n,g)=>n?`<span><b class="gr g${g}">${GRADE[g].n.slice(0,-2)}</b> ${lit(n)}</span>`:'').reverse().join('');b=l?'재고 '+l:'재고 없음. 통을 바꾸면 쌓여요'}
+  else{a=`도매업자 ${Math.max(1,Math.ceil(G.nd))}초 뒤에 와요`;const l=G.stock.map((n,g)=>n+G.free[g]).map((n,g)=>n?`<span><b class="gr g${g}">${GRADE[g].n.slice(0,-2)}</b> ${lit(n)}</span>`:'').reverse().join('');b=l?'재고 '+l:'재고 없음. 통을 바꾸면 쌓여요'}
   if(G.note)a='“'+G.note.text+'”';
   for(const [id,t] of[['d1',a],['d2',b]]){const e=$(id);if(e._h!==t)e.innerHTML=e._h=t}
   $('deal').className=d?'come':'';$('dt').style.transform=`scaleX(${d?d.left/d.stay:0})`}
@@ -569,6 +609,7 @@ const LINES={
   ufoLose:['쳇, 옆 은하로 가자','지구인 손 힘이 왜 이래','다음엔 자석을 바꿔 와야지'],
   ufoGun:['지구 총은 간지럽네','그거 물총이야?'],
   dealIn:['우유 좀 보러 왔습니다','신선한 우유 있습니까?','오늘 물건 좋습니까?','트럭 대기 중입니다'],
+  dealFree:['무항생제 우유만 삽니다','항생제 안 쓴 우유 있습니까?','무항생제는 값을 더 드립니다'],
   dealOk:['역시 이 집이야!','거래 성사! 악수 한번 하시죠','다음에도 부탁합니다','이 맛에 도매합니다'],
   dealNo:['옆 목장으로 갑니다','빈 트럭으로 가네...','기름값만 날렸네','다음엔 준비해 두세요'],
   bug:['초코우유는 없어?','딸기우유로 바꿔 줘','우유 목욕이 피부에 좋대','물 온도 딱 좋다','빨대 하나만 줘','시리얼은 어디 있어?','나 우유 먹으면 배 아픈데','여기 수영장 맞지?','저지방으로 주문했는데','등 좀 밀어 줄래?']},bag={};
@@ -579,10 +620,10 @@ function talk(i,text){const f=$('field'),F=f.getBoundingClientRect(),q=cells[i].
   bubble(f,text,`bottom:${Math.min(F.height-54,F.bottom-q.top-q.height*.16)}px;`+(c===-1?`left:${Math.max(4,q.left-F.left)}px;--t:34px`:c===1?`right:${Math.max(4,F.right-q.right)}px;--t:calc(100% - 34px)`:`left:${q.left-F.left+q.width/2}px;translate:-50%`))}
 function wolfEats(w){G.wolves=G.wolves.filter(x=>x!==w);w.e.style.pointerEvents='none';w.eat=performance.now();G.eaters.push(w);talk(w.i,line('wolf'))}
 /* 황금 젖소 */
-function goldStart(){const f=G.cows.filter(c=>c&&c.ok&&!(G.ufo&&G.ufo.i===c.i));if(!f.length)return;const c=f[Math.random()*f.length|0];G.gold={i:c.i,left:EVENT.gold.time};c.g=Math.max(c.g,80);c.full=0;c.dry=0;
+function goldStart(){const f=G.cows.filter(c=>c&&c.ok&&!c.sick&&!(G.ufo&&G.ufo.i===c.i));if(!f.length)return;const c=f[Math.random()*f.length|0];G.gold={i:c.i,left:EVENT.gold.time};c.g=Math.max(c.g,80);c.full=0;c.dry=0;
   SFX.gold();say(`황금 젖소! ${EVENT.gold.time}초 동안 우유 값 ${EVENT.gold.mul}배`,0,2.8);burst(cells[c.i].el,'#ffd23a')}
 /* 외계인 UFO: 빨려 올라가는 젖소를 연타해서 끌어내린다 */
-function ufoStart(){const f=G.cows.filter(c=>c&&c.ok&&!G.wolves.some(w=>w.i===c.i)&&!(G.gold&&G.gold.i===c.i));if(!f.length)return;const lo=f.filter(c=>c.i>2),fs=lo.length?lo:f,c=fs[Math.random()*fs.length|0];
+function ufoStart(){const f=G.cows.filter(c=>c&&c.ok&&!c.sick&&!G.wolves.some(w=>w.i===c.i)&&!(G.gold&&G.gold.i===c.i));if(!f.length)return;const lo=f.filter(c=>c.i>2),fs=lo.length?lo:f,c=fs[Math.random()*fs.length|0];
   for(const [k,h] of holds)if(h.i===c.i)holds.delete(k);
   const F=$('field').getBoundingClientRect(),q=cells[c.i].el.getBoundingClientRect(),e=document.createElement('div'),W=Math.min(q.width*.95,q.height*1.05),y=Math.max(-4,q.top-F.top-W*.42);
   e.className='ufo';e.innerHTML='<i></i><canvas></canvas><b><u></u></b>';put(e.children[1],'ufo');const H=W*.786,bot=q.bottom-F.top;
@@ -594,7 +635,19 @@ function ufoTalk(k){const u=G.ufo,F=$('field'),W=parseFloat(u.e.style.width),x=p
 function ufoLeave(){const e=G.ufo.e;G.ufo=null;e.firstChild.remove();e.lastChild.remove();e.style.transition='transform .9s ease-in,opacity .9s';void e.offsetWidth;e.style.transform='translate(70px,-420px) rotate(-18deg) scale(.4)';setTimeout(()=>e.remove(),950);SFX.ufoGo()}
 function grab(){const u=G.ufo;u.hits++;u.lift=Math.max(0,u.lift-.09);bounce(u.i);SFX.grab(u.hits/u.need);
   if(u.hits>=u.need){const i=u.i;ufoTalk('ufoLose');ufoLeave();earn(EVENT.ufo.pt);pop(cells[i].el,'+'+won(EVENT.ufo.pt),'big');SFX.bonus()}}
+/* 병: 항생제를 맞지 않은 소가 가끔 앓는다 */
+const weak=c=>c&&c.ok&&!c.anti&&!c.sick&&!(G.gold&&G.gold.i===c.i)&&!(G.ufo&&G.ufo.i===c.i),beside=(a,b)=>Math.abs(a%3-b%3)+Math.abs((a/3|0)-(b/3|0))===1;
+function sickStart(from){const f=G.cows.filter(c=>weak(c)&&(!from||beside(c.i,from.i)));if(!f.length)return;const c=f[Math.random()*f.length|0];c.sick=EVENT.sick.time;c.iso=false;c.sp=0;c.full=0;c.g=Math.min(c.g,90);
+  for(const [k,h] of holds)if(h.i===c.i)holds.delete(k);SFX.dry();buzz(60);say(from?`옆으로 옮았어요! ${c.name}도 아파요`:G.seen.k?`${c.name}, 병에 걸렸어요`:'병에 걸렸어요! 아픈 소를 눌러 보세요',1,3);G.seen.k=1}
+function health(dt){const S=EVENT.sick;for(const c of G.cows){if(!c||!c.ok)continue;
+  if(c.anti&&(c.anti=Math.max(0,c.anti-dt))===0)pop(cells[c.i].el,'무항생제 회복!','big');
+  if(!c.sick)continue;
+  if((c.sick=Math.max(0,c.sick-dt))===0){c.iso=false;pop(cells[c.i].el,'다 나았어요!','big');continue}
+  if(!c.iso&&(c.sp+=dt)>=S.spread){c.sp=0;sickStart(c)}}}
+function isolate(i){const c=G.cows[i];if(!c||!c.ok||!c.sick||c.iso)return false;c.iso=true;c.sick+=EVENT.sick.iso;SFX.swap();return true}
+function inject(i){const c=G.cows[i],p=EVENT.sick.shot;if(!c||!c.ok||c.anti>EVENT.sick.again||G.over||G.money<p)return false;G.money-=p;c.anti=EVENT.sick.anti;c.sick=0;c.iso=false;SFX.bonus();return true}
 function events(dt){
+  if((G.ns-=dt)<=0){sickStart();G.ns=EVENT.sick.gap*rnd(.8,1.2)}
   if(G.gold){const c=G.cows[G.gold.i];G.gold.left-=dt;if(!c.ok||G.gold.left<=0){if(c.ok)c.g=Math.min(c.g,70);G.gold=null}}
   else if((G.ng-=dt)<=0){goldStart();G.ng=EVENT.gold.gap*rnd(.8,1.2)}
   const u=G.ufo;
@@ -605,10 +658,10 @@ const WHY={burst:['펑! 젖소가 터졌어요','터짐'],dry:['너무 짜서 �
 function lose(c,why){c.ok=false;c.why=why;c.at=G.t;G.lost[why]++;G.combo=0;G.wolves.filter(w=>w.i===c.i).forEach(dropWolf);
   for(const [k,h] of holds)if(h.i===c.i)holds.delete(k);
   if(why==='dry')SFX.dry();else if(why!=='shot'&&why!=='ufo')SFX.boom();
-  burst(cells[c.i].el,why==='dry'?'#cdbd9a':'#fff');shake();buzz([90,40,90]);say(WHY[why][0],1);
+  burst(cells[c.i].el,why==='dry'?'#cdbd9a':'#fff');shake();buzz([90,40,90]);say(WHY[why][0],1);if(G.D.each)pop(cells[c.i].el,`${c.name}, ${clock(G.t-c.born)} 함께했어요`,'bad');
   if(why!=='ufo')soul(c.i);
   if(!alive())finish()}
-function finish(){G.over=true;letGo();
+function finish(){G.over=true;drop(G.d);letGo();
   const g=G;SFX.over();paint();
   setTimeout(()=>{if(G!==g)return;run=false;setGun(false);
     const old=sv.best[g.d]||0,nw=g.score>old;if(nw){sv.best[g.d]=g.score;save()}
@@ -638,7 +691,9 @@ function paint(){
       u.bar.style.transform=`scaleX(${Math.max(0,Math.min(1,g/100))})`;
       const x=g>RULE.hi&&!calm?Math.sin(G.t*50)*(g-RULE.hi)*.22:0;
       u.sq=(u.sq||0)*.75;const z=.97+.15*g/100;tf=`translateX(${x}px) scale(${(1+u.sq*.12)*z*u.face},${(1-u.sq*.14)*z}) scale(var(--z))`;if(G.ufo&&G.ufo.i===i){const L=G.ufo.lift;tf=`translateY(${-L*G.ufo.rise}px) rotate(${Math.sin(G.t*14)*7}deg) scale(${(1-L*.5)*u.face},${1-L*.5})`};
-      if(g>RULE.hi)u.al.textContent=g>=100?Math.ceil(G.D.grace-c.full)+'초!':'터진다!';}
+      if(G.D.each){const t=c.name+c.up.grade+(c.anti?'':'f');if(u.tt!==t){u.tt=t;u.tg.innerHTML=`<b class="nm">${c.name}</b><b class="gr g${c.up.grade}">${GRADE[c.up.grade].n.slice(0,-2)}</b>${c.anti?'':'<b class="gr fr">무</b>'}`}cls+=' each'}
+      if(c.sick){cls=cls.replace(' hot','')+' sick';y0=6;if(c.iso)cls+=' iso';u.al.textContent=`${c.iso?'격리':'아파요'} ${Math.ceil(c.sick)}초`}
+      else if(g>RULE.hi)u.al.textContent=g>=100?Math.ceil(G.D.grace-c.full)+'초!':'터진다!';}
     else if(c&&!empty(i)){cls+=' ko';if(c.why==='dry'){k=c.b.k;y0=6}else{k='ko';x0=BREED.indexOf(c.b)}}
     else if(empty(i)){cls+=' sale'+(G.money>=low?' can':'');const t='＋ 젖소 사기\n'+won(low)+'~';if(u.bt!==t){u.bt=t;u.buy.innerHTML=t.replace('\n','<br>')}}
     if(G.wolves.some(w=>w.i===i)){cls+=' wolfy';const w=G.wolves.find(w=>w.i===i);u.al.textContent=w.art==='wolf2'&&w.t<w.T*.5?'음메?':'늑대!'}
@@ -655,38 +710,67 @@ function paint(){
   for(const e of qa('.soul'))put(e,'soul',Math.floor(now/110)%4);
   const W=$('tank').offsetLeft+$('tank').offsetWidth+10;
   for(const b of G.bugs){const p=b.t/b.T;put(b.e.firstChild,'bug',Math.floor(b.t*10)%2);b.e.style.transform=`translate(${W-10-(W-60)*p}px,${Math.sin(b.t*16)*3}px)`}
-  text('score',won(G.money));{const n=stars();text('gt',G.won?'5성 목장! 기록 '+won(G.score):`별 ${n}/${STARS} · 목장 ${G.land}/${LAND.length-1}`);$('gi').style.transform=`scaleX(${(n+G.land)/(STARS+LAND.length-1)})`}text('tm',clock(G.t));text('wv',(wave()+1)+'웨이브');text('cb',G.combo>1?`콤보 ${G.combo} ×${mulOf()}`:'');text('lv',alive()+'/'+LAND[G.land].n);
+  text('score',won(G.money));{const n=stars();const N=STARS();text('gt',G.won?'5성 목장! 기록 '+won(G.score):n<N?`별 ${n}/${N} · 소 ${alive()}/${END.cows}`:alive()<END.cows?`엔딩: 소 ${alive()}/${END.cows}마리`:`엔딩까지 ${won(Math.max(0,END.cash-G.money))}`);$('gi').style.transform=`scaleX(${G.won?1:n/N*.5+Math.min(1,G.money/END.cash)*.5})`}text('tm',clock(G.t));text('wv',(wave()+1)+'웨이브');text('cb',G.combo>1?`콤보 ${G.combo} ×${mulOf()}`:'');text('lv',alive()+'/'+LAND[G.land].n);
   $('tk').style.transform=`scaleX(${G.fill/cap()})`;
   text('tl',G.swap>0?'교체 중':G.fill>=cap()?'가득!':`${Math.round(G.fill/cap()*100)}%`);text('tp',G.pend?'우유 '+lit(G.pend):'');dealPaint();
   {const k=RANK[G.rank],n=RANK[G.rank+1];text('rn',k.n);$('rn').style.background=k.c;text('rt',n?`${n.n}까지 ${lit(n.at-G.made)}`:'최고 등급');$('rb').style.transform=`scaleX(${n?Math.min(1,(G.made-k.at)/(n.at-k.at)):1})`}
   $('shelf').className=G.fill>=cap()?'full':'';$('pail').style.opacity=G.swap>0?.25:1;
   $('kp').className=G.fill>=cap()*.9?'call':'';$('kb').className=G.bugs.length?'call':'';
-  $('ks').className=G.money>=landPrice()||Object.keys(ITEM).some(k=>ITEM[k].price[G.item[k]]<=G.money)?'can':'';
+  $('ks').className=G.money>=landPrice()||(G.D.each?ITEM.pail.price[G.item.pail]<=G.money||G.cows.some(c=>c&&c.ok&&KEYS.some(k=>ITEM[k].each[c.up[k]]<=G.money)):Object.keys(ITEM).some(k=>ITEM[k].price[G.item[k]]<=G.money))?'can':'';
   $('kf').className=feed!==null?'on':'';$('app').classList.toggle('feeding',feed!==null);
   $('kg').className=(G.gun?'on':'')+(G.wolves.length&&!G.gun?' call':'')}
 let last=0;
 function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(run){step(dt);paint()}requestAnimationFrame(frame)}
-function show(id){for(const x of['menu','pause','over','shop','win'])$(x).classList.toggle('show',x===id)}
+function show(id){for(const x of['menu','pause','over','shop','win','cont'])$(x).classList.toggle('show',x===id)}
 function menu(){run=false;qa('.df button').forEach(b=>{const v=sv.best[b.dataset.d];b.querySelector('em').innerHTML=v?`${sv.fast[b.dataset.d]?'엔딩 '+clock(sv.fast[b.dataset.d]):'최고'}<br>${won(v)}`:''});show('menu');$('menu').scrollTop=0}
 const lock=(id,ms=600)=>{const b=qa('#'+id+' button').filter(x=>!x.disabled);b.forEach(x=>x.disabled=true);setTimeout(()=>b.forEach(x=>x.disabled=false),ms)};
 let slot=0;
-function openItems(quiet){if(!quiet&&(!run||G.over))return;run=false;letGo();if(!quiet)SFX.arm();$('sh').textContent='상점';$('lot').className='items';$('sm').textContent=`가진 돈 ${won(G.money)}. 모두 사면 엔딩!`;$('lot').innerHTML='';
-  if(landPrice()){const p=landPrice(),t=LAND[G.land+1],e=document.createElement('button'),c=document.createElement('canvas');put(c,'barn');e.className='land';
-    e.innerHTML=`<span>${t.name}<small>${t.info}</small></span><em>${won(p)}</em>`;e.prepend(c);e.disabled=G.money<p;e.onclick=buyLand;$('lot').append(e)}
-  for(const k in ITEM){const t=ITEM[k],n=G.item[k],p=t.price[n],e=document.createElement('button'),c=document.createElement('canvas');put(c,t.art,k==='grade'?Math.min(3,n+1):0);const info=k==='grade'&&p?`${GRADE[n+1].n}, 1L에 ${(GRADE[n+1].p/1e4).toLocaleString('ko-KR')}만원`:t.info[0];
-    e.innerHTML=`<span>${t.name}<span class="pip" role="img" aria-label="${n}성">${t.price.map((_,j)=>`<i${j<n?' class="f"':''}>★</i>`).join('')}</span><small>${info}</small></span><em>${p?won(p):'5성!'}</em>`;e.prepend(c);
-    e.disabled=!p||G.money<p;e.onclick=()=>{if(!buyItem(k))return;if(!$('win').classList.contains('show'))openItems(true)};$('lot').append(e)}
-  show('shop');lock('shop',300)}
+// 소 한 마리의 이력표: 상점의 젖소 칸을 그 소로 연다
+const tag=g=>`<b class="gr g${g}">${GRADE[g].n}</b>`;
+function openCow(i){tab='cow';pick=i;openItems()}
+function openItems(quiet){if(!quiet&&(!run||G.over))return;run=false;letGo();if(!quiet)SFX.arm();$('sh').textContent='상점';$('lot').className='items'+(G.D.each?' ea':'');$('sm').textContent=`가진 돈 ${won(G.money)}`;$('lot').innerHTML='';
+  const land=()=>{if(landPrice()){const p=landPrice(),t=LAND[G.land+1];shopRow('barn',0,`${t.name}<small>${t.info}</small>`,p,buyLand,'land')}};
+  if(!G.D.each){land();for(const k in ITEM)itemRow(k,G.item[k],ITEM[k].price,()=>buyItem(k))}
+  else{const tabs=document.createElement('div');tabs.id='tabs';for(const [t,n] of[['cow','젖소'],['farm','목장']]){const b=document.createElement('button');b.textContent=n;b.className=t===tab?'on':'';b.onclick=()=>{tab=t;openItems(true)};tabs.append(b)}$('lot').append(tabs);
+    if(tab==='farm'){land();itemRow('pail',G.item.pail,ITEM.pail.price,()=>buyItem('pail'))}
+    else{const live=G.cows.filter(c=>c&&c.ok);if(!live.some(c=>c.i===pick))pick=live[0].i;const ch=document.createElement('div');ch.id='chips';
+      for(const c of live){const b=document.createElement('button'),v=document.createElement('canvas');put(v,c.b.k,0,2);b.append(v,'★'+owned(c.up));b.className=c.i===pick?'on':c.sick?'sk':'';b.setAttribute('aria-label',`${c.b.name} 별 ${owned(c.up)}개`);b.onclick=()=>{pick=c.i;openItems(true)};ch.append(b)}
+      $('lot').append(ch);const c=G.cows[pick],S=EVENT.sick,again=()=>{keep();openItems(true)},v=document.createElement('div');v.id='cv';
+      v.innerHTML=`<span><b>${c.name}</b> ${c.b.name}</span><span>${tag(c.up.grade)}${isFree(c)?'<b class="gr fr">무항생제</b>':''}</span><span>짜낸 우유 ${lit(c.made)}</span><span>함께한 시간 ${clock(G.t-c.born)}</span>`;$('lot').append(v);
+      for(const k of KEYS)itemRow(k,c.up[k],ITEM[k].each,()=>buyUp(pick,k));
+      if(c.sick){const d=document.createElement('div');d.id='duo';for(const [t,sub,f,off,cls] of[['치료하기',`항생제 ${won(S.shot)}`,()=>inject(pick),G.money<S.shot,'med'],[c.iso?'격리 중':'격리하기',c.iso?`${Math.ceil(c.sick)}초 뒤 나아요`:`공짜, ${S.iso}초 더 앓아요`,()=>isolate(pick),c.iso,'']]){const b=document.createElement('button');b.className=cls;b.disabled=off;b.innerHTML=`${t}<small>${sub}</small>`;b.onclick=()=>{if(f())again()};d.append(b)}$('lot').append(d)}
+      else shopRow('shot',0,`항생제<small>${c.anti?`${Math.ceil(c.anti)}초 뒤 무항생제 회복`:`${S.anti/60}분 예방, 무항생제 해제`}</small>`,c.anti>S.again?0:S.shot,()=>{if(inject(pick))again()},'med','맞음')}}
+  show('shop');lock('shop',quiet?120:300)}
+let tab='cow',pick=0;
+function shopRow(art,x,html,p,fn,cls,none){const e=document.createElement('button'),c=document.createElement('canvas');if(art!=='shot')put(c,art,x);e.className=cls||'';e.innerHTML=`<span>${html}</span><em>${p?won(p):none}</em>`;if(art==='shot')syringe(c);e.prepend(c);e.disabled=!p||G.money<p;e.onclick=fn;$('lot').append(e)}
+function syringe(c){c.width=c.height=120;const x=c.getContext('2d');x.translate(60,60);x.rotate(-.78);x.lineWidth=5;x.strokeStyle='#3b2413';const b=(a,y,w,h,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,y,w,h,4);x.fill();x.stroke()};b(-54,-3,24,6,'#cfd6dd');b(-30,-15,52,30,'#fff');b(-30,-15,32,30,'#57b7ef');b(22,-20,8,40,'#e9eef3');b(30,-5,18,10,'#cfd6dd');b(48,-15,8,30,'#e9eef3')}
+function itemRow(k,n,price,fn){const t=ITEM[k],p=price[n],info=k==='grade'&&p?`${GRADE[n+1].n}, 1L에 ${(GRADE[n+1].p/1e4).toLocaleString('ko-KR')}만원`:t.info[0];
+  shopRow(t.art,k==='grade'?Math.min(3,n+1):0,`${t.name}<span class="pip" role="img" aria-label="${n}성">${t.price.map((_,j)=>`<i${j<n?' class="f"':''}>★</i>`).join('')}</span><small>${info}</small>`,p,()=>{if(fn())openItems(true)},'','5성!')}
 function openShop(i){run=false;letGo();slot=i;SFX.arm();$('sh').textContent='젖소 사기';$('lot').className='';$('sm').textContent=`가진 돈 ${won(G.money)}. 고르는 동안 시간은 멈춰요.`;$('lot').innerHTML='';
   BREED.forEach((b,n)=>{const e=document.createElement('button'),c=document.createElement('canvas');put(c,b.k,0,3);e.innerHTML=`<span>${b.name}<small>${b.info}</small></span><em>${won(price(b))}</em>`;e.prepend(c);e.disabled=G.money<price(b);e.onclick=()=>{if(buy(slot,b))resume()};$('lot').append(e)});
   show('shop');lock('shop',300)}
-function start(d){NDRank.play();NDRank.stage(BOARD(d));audio();newGame(d);show('');run=true;say('게이지가 초록일 때 짜세요!',0,2.5)}
-function pause(){if(!run||G.over)return;run=false;letGo();show('pause')}
+/* ───────── 이어하기 ───────── */
+const SKIP=['D','wolves','eaters','bugs','ufo','note','gun','over'];
+function keep(){if(!G||G.over)return;const o={};for(const k in G)if(!SKIP.includes(k))o[k]=G[k];
+  o.cows=G.cows.map(c=>c&&{...c,b:BREED.indexOf(c.b)});o.wolf=G.wolves.length;o.bug=G.bugs.length;o.ship=!!G.ufo;sv.run[G.d]=o;save()}
+function drop(d){delete sv.run[d];save()}
+function load(d){const o=sv.run[d];newGame(d);const blank=G;
+  try{const g={...G,...JSON.parse(JSON.stringify(o)),D:DIFF[d]};g.cows=g.cows.map(c=>c&&{...c,b:BREED[c.b]});if(!g.cows.some(c=>c&&c.ok&&c.b)||!(g.t>=0)||!(g.money>=0))throw 0;
+    for(const k of['nu','ns'])if(g[k]===null)g[k]=Infinity;
+    // 오던 늑대와 벌레, UFO는 이어 하면 곧 다시 온다
+    if(o.wolf)g.nw=Math.min(g.nw,2);if(o.bug)g.nb=Math.min(g.nb,2);if(o.ship)g.nu=Math.min(g.nu,3);G=g}
+  catch(e){G=blank;drop(d);return false}
+  layout();truck(!!G.deal);paint();return true}
+function choose(d){if(!sv.run[d])return start(d);const o=sv.run[d];$('cd').textContent=`${DIFF[d].name}, ${clock(o.t)} 동안 했고 ${won(o.money)}을 갖고 있어요. 새로 시작하면 이 목장은 지워져요.`;$('cy').onclick=()=>go(d);$('cn').onclick=()=>start(d);show('cont');lock('cont',250)}
+function go(d){audio();if(!load(d))return start(d);NDRank.play();NDRank.stage(BOARD(d));show('');run=true;say('이어서 시작!',0,2)}
+function start(d){NDRank.play();NDRank.stage(BOARD(d));audio();drop(d);newGame(d);show('');run=true;say('게이지가 초록일 때 짜세요!',0,2.5)}
+function pause(){if(!run||G.over)return;run=false;letGo();keep();show('pause')}
 
 /* ───────── 조작 ───────── */
 function press(i,id){if(!run||G.over)return;if(G.gun)shoot(i);else if(G.cows[i]&&G.cows[i].ok){if(!(G.ufo&&G.ufo.i===i))holds.set(id,{i,t:RULE.holdWait});milk(i)}else if(empty(i))openShop(i)}
 $('grid').addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();audio();
   const w=e.target.closest('.wolf'),c=e.target.closest('.cell');if(w)return press(w._i,e.pointerId);
+  if(e.target.closest('.tg')&&run&&!G.over&&!G.gun&&c){const i=cells.findIndex(u=>u.el===c);if(G.cows[i]&&G.cows[i].ok&&!(G.ufo&&G.ufo.i===i))return openCow(i)}
   if(c)press(cells.findIndex(u=>u.el===c),e.pointerId)});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{holds.delete(e.pointerId);if(feed===e.pointerId)feed=null});
 addEventListener('blur',()=>letGo());
@@ -712,19 +796,20 @@ addEventListener('keydown',e=>{
   if(!f)return;e.preventDefault();if(!e.repeat){audio();f()}});
 addEventListener('keyup',e=>{holds.delete(e.code);if(feed===e.code)feed=null});
 function resume(){audio();show('');run=true}
-qa('.df button').forEach(b=>b.onclick=()=>start(b.dataset.d));
-$('again').onclick=()=>start(G.d);$('home').onclick=menu;$('quit').onclick=menu;$('res').onclick=resume;$('sc').onclick=resume;$('on').onclick=resume;
-$('wh').onclick=()=>{const s=G.score,o=sv.best[G.d]||0;if(s>o){sv.best[G.d]=s;save()}menu()};$('pz').onclick=pause;
+qa('.df button').forEach(b=>b.onclick=()=>choose(b.dataset.d));
+$('again').onclick=()=>start(G.d);$('home').onclick=menu;$('quit').onclick=menu;$('cb0').onclick=menu;$('res').onclick=resume;$('sc').onclick=resume;$('on').onclick=resume;
+$('wh').onclick=()=>{drop(G.d);const s=G.score,o=sv.best[G.d]||0;if(s>o){sv.best[G.d]=s;save()}menu()};$('pz').onclick=pause;
 $('kl').onclick=()=>{sv.pad=!sv.pad;save();labels()};
 function muteUI(){$('wave').style.display=sv.mute?'none':'';$('snd').setAttribute('aria-label',sv.mute?'소리 켜기':'소리 끄기')}
 $('snd').onclick=()=>{sv.mute=!sv.mute;save();audio();if(mg)mg.gain.value=sv.mute?0:.5;muteUI()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-qa('[data-goal]').forEach(e=>e.textContent='5성 아이템과 9칸 목장이면 엔딩');
+addEventListener('pagehide',()=>{if(run)keep()});
+qa('[data-goal]').forEach(e=>e.textContent=DIFF[e.dataset.goal].each?'소마다 따로 업그레이드':'아이템 하나로 모든 소에 적용');
 labels();muteUI();qa('.df button').forEach(b=>b.disabled=true);
-ready.then(()=>{pictures();newGame('normal');menu();qa('.df button').forEach(b=>b.disabled=false);requestAnimationFrame(frame)});
+ready.then(()=>{pictures();newGame('easy');menu();qa('.df button').forEach(b=>b.disabled=false);requestAnimationFrame(frame)});
 /* ───────── 홈페이지 랭킹(rank.js) ─────────
-   난이도별 엔딩까지 걸린 시간(초). 단계 9~11을 쓴다. 0~8은 엔딩 조건이 달랐던 때의 순위라 화면에 나오지 않는다 */
-const LV=['easy','normal','hard'],BOARD=d=>9+LV.indexOf(d);
+   난이도별 엔딩까지 걸린 시간(초). 단계 12(쉬움), 13(하드코어)을 쓴다. 0~11은 엔딩 조건이 달랐던 때의 순위라 화면에 나오지 않는다 */
+const LV=['easy','hard'],BOARD=d=>12+LV.indexOf(d);
 addEventListener('milk:over',({detail:d})=>NDRank.result(document.querySelector('#over .card'),{stage:BOARD(d.level),a:d.ending,b:0},d.ending?'':'엔딩을 보면 걸린 시간이 랭킹에 올라가요'));
 addEventListener('milk:ending',({detail:d})=>NDRank.result(document.querySelector('#win .card'),{stage:BOARD(d.level),a:d.time,b:0}));
 </script></body></html>

@@ -49,8 +49,8 @@
     // 0~5 는 우유 공장, 6~8 은 5성 아이템만으로 엔딩이던 때(2026-12-27)의 순위라 고를 수 없게 하고, 지금 순위는 9~11
     'milk': {
       name: T('목장 타이쿤', 'Ranch Tycoon'),
-      stages: T(['쉬움 · 번 돈 (예전)', '보통 · 번 돈 (예전)', '하드코어 · 번 돈 (예전)', '쉬움 · 엔딩 (예전)', '보통 · 엔딩 (예전)', '하드코어 · 엔딩 (예전)', '쉬움 · 5성 (예전)', '보통 · 5성 (예전)', '하드코어 · 5성 (예전)', '쉬움', '보통', '하드코어'], ['Easy · Earnings (old)', 'Normal · Earnings (old)', 'Hardcore · Earnings (old)', 'Easy · Ending (old)', 'Normal · Ending (old)', 'Hardcore · Ending (old)', 'Easy · 5 stars (old)', 'Normal · 5 stars (old)', 'Hardcore · 5 stars (old)', 'Easy', 'Normal', 'Hardcore']),
-      from: 9,
+      stages: T(['쉬움 · 번 돈 (예전)', '보통 · 번 돈 (예전)', '하드코어 · 번 돈 (예전)', '쉬움 · 엔딩 (예전)', '보통 · 엔딩 (예전)', '하드코어 · 엔딩 (예전)', '쉬움 · 5성 (예전)', '보통 · 5성 (예전)', '하드코어 · 5성 (예전)', '쉬움 · 9칸 (예전)', '보통 · 9칸 (예전)', '하드코어 · 9칸 (예전)', '쉬움', '하드코어'], ['Easy · Earnings (old)', 'Normal · Earnings (old)', 'Hardcore · Earnings (old)', 'Easy · Ending (old)', 'Normal · Ending (old)', 'Hardcore · Ending (old)', 'Easy · 5 stars (old)', 'Normal · 5 stars (old)', 'Hardcore · 5 stars (old)', 'Easy · 9-cow farm (old)', 'Normal · 9-cow farm (old)', 'Hardcore · 9-cow farm (old)', 'Easy', 'Hardcore']),
+      from: 12,
       show: function (a, b, stage) { return stage > 2 ? T('엔딩까지 ', 'Finished in ') + time(a * 1000) : T(num(a) + '만원', '₩' + num(a * 10000)); }
     },
     'drone-survey': {

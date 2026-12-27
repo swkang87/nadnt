@@ -292,6 +292,8 @@ insert into game.boards
 insert into game.boards select 'milk', s, false, 60, 100000, 0 from generate_series(6, 8) s;
 -- 9~11: 엔딩에 9칸 목장이 들어간 뒤의 난이도별 엔딩 시간(초). 6~8 은 5성 아이템만으로 엔딩이던 때의 기록
 insert into game.boards select 'milk', s, false, 60, 100000, 0 from generate_series(9, 11) s;
+-- 12~13: 보통을 빼고 엔딩이 소 9마리, 모든 아이템, 20억 원으로 바뀐 뒤의 쉬움, 하드코어 엔딩 시간(초)
+insert into game.boards select 'milk', s, false, 60, 100000, 0 from generate_series(12, 13) s;
 
 -- 이어하기 저장. slot 은 게임 이름, 'best' 는 단계별 최고 등급 모음.
 -- tag 는 저장할 때마다 브라우저가 새로 만드는 표시로, 다른 기기의 저장을 모르고 덮어쓰는 것을 막는다.
