@@ -2,14 +2,14 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>목장 타이쿤 | 나든기술</title>
-<meta name="description" content="젖소 우유를 짜서 재고로 쌓고 도매업자에게 파는 목장 게임. 모든 아이템을 5성으로 만들면 엔딩입니다. 쉬움, 보통, 하드코어.">
+<meta name="description" content="젖소 우유를 짜서 재고로 쌓고 도매업자에게 파는 목장 게임. 아이템을 모두 5성으로 만들고 9칸 목장까지 사면 엔딩입니다. 쉬움, 보통, 하드코어.">
 <link rel="canonical" href="https://nadnt.com/games/milk.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="나든기술">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://nadnt.com/games/milk.html">
 <meta property="og:title" content="목장 타이쿤">
-<meta property="og:description" content="젖소 우유를 짜서 재고로 쌓고 도매업자에게 파는 목장 게임. 모든 아이템을 5성으로 만들면 엔딩입니다. 쉬움, 보통, 하드코어.">
+<meta property="og:description" content="젖소 우유를 짜서 재고로 쌓고 도매업자에게 파는 목장 게임. 아이템을 모두 5성으로 만들고 9칸 목장까지 사면 엔딩입니다. 쉬움, 보통, 하드코어.">
 <meta property="og:image" content="https://nadnt.com/games/og/milk.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -243,7 +243,7 @@ body:not(:has(#menu.show)) .kbg-bar{display:none}body #app{flex:1;width:100%;hei
 <div><canvas data-s="cow"></canvas><span>젖소를 눌러 짜세요. 꾹 누르면 알맞게 짜고 멈춥니다. 게이지가 <b>초록일 때</b> 짜면 콤보가 쌓여요. 안 짜면 터지고, 우유가 없는데 두 번 더 누르면 말라죽어요.</span></div>
 <div><canvas data-s="pail"></canvas><span>우유통은 가득 차기 직전에 바꾸세요. 바꿔야 <b>재고</b>로 쌓여요.</span></div>
 <div><canvas data-s="boss"></canvas><span>도매업자가 오면 원하는 <b>등급과 양</b>을 맞춰 파세요. 더 높은 등급을 줘도 돼요. 연달아 맞추면 값을 더 쳐줘요.</span></div>
-<div><canvas data-s="hay"></canvas><span>처음에는 4마리까지 키워요. 상점에서 <b>목장</b>을 사면 6칸, 또 사면 9칸이 되고, 젖소는 빈자리를 눌러 따로 사요. 상점의 <b>아이템을 모두 5성</b>으로 만들면 엔딩입니다.</span></div>
+<div><canvas data-s="hay"></canvas><span>처음에는 4마리까지 키워요. 상점에서 <b>목장</b>을 사면 6칸, 또 사면 9칸이 되고, 젖소는 빈자리를 눌러 따로 사요. <b>아이템을 모두 5성</b>으로 만들고 <b>9칸 목장</b>까지 사면 엔딩입니다.</span></div>
 <div><canvas data-s="barn"></canvas><span>우유를 많이 쌓을수록 <b>목장등급</b>이 E에서 S까지 올라요.</span></div>
 <div><canvas data-s="gold"></canvas><span><b>황금 젖소</b>는 10초 동안 우유 값이 5배예요.</span></div>
 <div><canvas data-s="ufo"></canvas><span><b>하드코어</b>에서는 UFO가 와요. 젖소를 빨아올리면 그 젖소를 <b>연타</b>해서 되찾으세요. 총은 안 통해요.</span></div>
@@ -259,19 +259,19 @@ body:not(:has(#menu.show)) .kbg-bar{display:none}body #app{flex:1;width:100%;hei
 
 <section class="ov" id="pause"><div class="in"><div class="card"><h2>잠깐 쉬는 중</h2><button class="btn go" id="res">계속하기</button><button class="btn" id="quit">그만하고 처음으로</button></div></div></section>
 <section class="ov" id="shop"><div class="in"><div class="card"><h2 id="sh">젖소 사기</h2><div id="sm"></div><div id="lot"></div><button class="btn" id="sc">닫기</button></div></div></section>
-<section class="ov" id="win"><div class="in"><div class="card"><div id="scene"></div><h2>모든 아이템 5성!</h2><div>더 바랄 것이 없는 목장이 됐어요. 젖소들도 오늘은 쉬는 날이에요.</div><div id="wn">가장 빠른 기록!</div><div id="ws" style="font-size:15px"></div><button class="btn go" id="on">계속 키우기</button><button class="btn" id="wh">여기서 마치기</button></div></div></section>
+<section class="ov" id="win"><div class="in"><div class="card"><div id="scene"></div><h2>5성 목장 완성!</h2><div>더 바랄 것이 없는 목장이 됐어요. 젖소들도 오늘은 쉬는 날이에요.</div><div id="wn">가장 빠른 기록!</div><div id="ws" style="font-size:15px"></div><button class="btn go" id="on">계속 키우기</button><button class="btn" id="wh">여기서 마치기</button></div></div></section>
 <section class="ov" id="over"><div class="in"><div class="card"><h2 id="oh">목장이 텅 비었어요</h2><div id="nb">최고 기록!</div><div id="fs">0</div><div id="bs"></div><div id="st"></div><div id="why"></div>
 <button class="btn go" id="again">다시 시작</button><button class="btn" id="home">난이도 고르기</button></div></div></section>
 </div>
-<script src="rank.js?v=4e9031ee"></script>
+<script src="rank.js?v=b5e81661"></script>
 <script>
 'use strict';
 /* ───────── 난이도와 규칙: 숫자는 여기서만 고치면 됩니다 ───────── */
 const DIFF={
   // land 상점에서 차례로 사는 6칸 목장, 9칸 목장 값(원) / rare 웨이브마다 늑대와 벌레 간격에 곱하는 수, least 처음 간격의 이 비율보다는 잦아지지 않음 / rate 1초에 차는 양(%) / grow 웨이브마다 빨라지는 비율 / wolf, bug 나오는 간격(초) / wolfT, bugT 도착까지(초) / grace 꽉 찬 뒤 터질 때까지(초) / ufo UFO가 나오는지
-  easy:  {name:'쉬움',    land:[60e6,125e6],rare:.985,least:.7,rate:1.8,grow:.08,wolf:64,wolfT:11, bug:52,bugT:10,grace:4},
-  normal:{name:'보통',    land:[75e6,150e6],rare:.985,least:.7,rate:2.3,grow:.09,wolf:52,wolfT:9,  bug:42,bugT:8.5,grace:3},
-  hard:  {name:'하드코어',land:[75e6,150e6],rare:.92,least:0,rate:3.1,grow:.10,wolf:34,wolfT:6.5,bug:28,ufo:true,bugT:6.5,grace:1.5}};
+  easy:  {name:'쉬움',    land:[4e8,1e9],rare:.985,least:.7,rate:1.8,grow:.03,wolf:64,wolfT:11, bug:52,bugT:10,grace:4},
+  normal:{name:'보통',    land:[4e8,1e9],rare:.985,least:.7,rate:2.3,grow:.03,wolf:52,wolfT:9,  bug:42,bugT:8.5,grace:3},
+  hard:  {name:'하드코어',land:[4e8,1e9],rare:.92,least:0,rate:3.1,grow:.045,wolf:34,wolfT:6.5,bug:28,ufo:true,bugT:6.5,grace:1.5}};
 const LAND=[{n:4,name:'4칸 목장'},{n:6,name:'6칸 목장',info:'젖소 6마리까지'},{n:9,name:'9칸 목장',info:'젖소 9마리까지'}];
 const RULE={
   start:4,            // 처음 젖소 수
@@ -282,19 +282,19 @@ const RULE={
   none:3,dryTaps:2,   // 우유가 없는 상태(%), 그때 이만큼 더 누르면 말라죽음
   maxMul:5,           // 콤보 최대 배수
   fullBonus:.2,       // 90% 넘게 채워 바꾸면 붙는 보너스
-  wolfPt:1e6,bugPt:5e5,priceUp:1.12,swap:.45,holdWait:.28};
-const BREED=[ // 차는 속도(mul)와 처음 값(price). 살 때마다 priceUp배로 오른다
+  wolfPt:1e6,bugPt:5e5,priceUp:[1,1.5,3],swap:.45,holdWait:.28};
+const BREED=[ // 차는 속도(mul)와 처음 값(price). 몇 번째로 사는지에 따라 priceUp배(세 번째부터는 3배)
   {k:'cow0',mul:1,name:'얼룩소',info:'보통 속도로 차요',price:5000000},
   {k:'cow1',mul:.75,name:'누렁소',info:'천천히 차서 돌보기 쉬워요',price:4000000},
   {k:'cow2',mul:1.3,name:'딸기소',info:'빨리 차서 많이 벌어요',price:7000000}];
 // 아이템: 한 판 동안 이어지고 5성까지 산다. 모두 5성이면 엔딩. 첫 값은 v[0], price는 1~5성 값
 const ITEM={
-  milk:{name:'착유기',art:'milker',info:['더 많이, 빨리 짜요'],price:[8e6,16e6,32e6,80e6,160e6],squeeze:[14,17,20,25,29,33],liter:[5,6,7,9,11,13],gap:[.16,.13,.11,.09,.08,.07]},
-  feed:{name:'슈퍼사료',art:'sack',info:['사료 효과가 세져요'],price:[6e6,12e6,24e6,60e6,120e6],v:[4,5.5,7,9,11,13]},
+  milk:{name:'착유기',art:'milker',info:['더 많이, 빨리 짜요'],price:[8e6,16e6,32e6,80e6,160e6],squeeze:[14,16,18,21,24,27],liter:[5,6,7,8,9,10],gap:[.16,.14,.125,.11,.1,.09]},
+  feed:{name:'슈퍼사료',art:'sack',info:['사료 효과가 세져요'],price:[6e6,12e6,24e6,60e6,120e6],v:[4,5,6,7.5,9,10.5]},
   grade:{name:'청정 목초',art:'bottle',info:['우유 등급이 올라가요'],price:[9e6,20e6,40e6,100e6,200e6]},
-  pail:{name:'큰 우유통',art:'pail',info:['더 많이 담아요'],price:[5e6,10e6,20e6,50e6,100e6],v:[120,170,230,300,380,470]}};
+  pail:{name:'큰 우유통',art:'pail',info:['더 많이 담아요'],price:[5e6,10e6,20e6,50e6,100e6],v:[120,160,210,265,325,390]}};
 // 우유 등급과 1L 값. 짠 우유는 그때 등급으로 재고에 쌓이고 도매업자에게만 판다
-const GRADE=[{n:'2등급',p:20000},{n:'1등급',p:28000},{n:'1+등급',p:40000},{n:'1++등급',p:56000},{n:'특등급',p:75000},{n:'명품등급',p:100000}];
+const GRADE=[{n:'2등급',p:20000},{n:'1등급',p:26000},{n:'1+등급',p:35000},{n:'1++등급',p:47000},{n:'특등급',p:61000},{n:'명품등급',p:80000}];
 // 목장등급: 이번 판에 재고로 쌓은 우유의 합(L)이 at을 넘으면 오른다. 우유 등급과는 별개
 const RANK=[{n:'E',at:0,c:'#8b8f98'},
   {n:'D',at:300,c:'#a8683d',say:'이장님이 우유 맛을 보고 가셨어요'},
@@ -352,11 +352,11 @@ function pictures(){
   scene($('scene'),[['barn',0,0,170,-70,36],['cow1',0,2,90,90,62],['cow2',1,3,105,-95,-2],['hay',0,0,80,5,2],['cow0',2,3,120,78,-4,1]])}
 
 /* ───────── 저장 ───────── */
-let sv={v:5,best:{},fast:{},mute:false,pad:null};
+let sv={v:6,best:{},fast:{},mute:false,pad:null};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.best&&!o.v)for(const k in o.best)o.best[k]*=10; // 점수가 돈(10배)으로 바뀌기 전 기록
   if(o.best&&!(o.v>=3))for(const k in o.best)o.best[k]*=1000; // 돈 단위를 1,000배로 바꾸기 전 기록
-  if(o.v!==5)o.fast={}; // 엔딩 조건이 모든 아이템 5성으로 바뀌기 전 기록
-  Object.assign(sv,o,{v:5})}catch(e){}
+  if(o.v!==6)o.fast={}; // 엔딩 조건에 목장이 들어가기 전 기록
+  Object.assign(sv,o,{v:6})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};
 if(sv.pad===null)sv.pad=matchMedia('(hover:hover) and (pointer:fine)').matches; // PC는 숫자패드(789가 위), 폰은 전화기(123이 위)
 const NUM=()=>sv.pad?[7,8,9,4,5,6,1,2,3]:[1,2,3,4,5,6,7,8,9];
@@ -430,21 +430,22 @@ function newGame(d){
 function addCow(i,b,g){G.cows[i]={i,b,g,ok:true,full:0,dry:0,ph:rnd(0,4),mul:b.mul*rnd(.92,1.08)}}
 // 돈: score는 지금까지 번 돈(기록), money는 쓸 수 있는 돈
 function earn(n){G.score+=n;G.money+=n}
-const price=b=>Math.round(b.price*Math.pow(RULE.priceUp,G.bought)/5e5)*5e5;
+const price=b=>b.price*RULE.priceUp[Math.min(G.bought,RULE.priceUp.length-1)];
 // 4칸은 왼쪽 위 2x2, 6칸은 위 두 줄. 넓혀도 젖소의 자리 번호는 그대로다
 const isOpen=i=>G.land>1||(i<6&&(G.land>0||i%3<2)),side3=i=>i%3===0?-1:i%3===(G.land?2:1)?1:0;
 function layout(){$('grid').className='l'+Math.min(2,G.land)}
 const landPrice=()=>G.D.land[G.land];
-function buyLand(){const p=landPrice();if(!p||G.over||G.money<p)return false;G.money-=p;G.land++;
+function buyLand(){const p=landPrice();if(!p||G.over||G.money<p)return false;G.money-=p;G.land++;if(done()){layout();win();return true}
   if(G.ufo)ufoLeave();qa('.bub').forEach(e=>e.remove());layout();show('');run=true;$('say').className='';SFX.rank();banner(LAND[G.land].n,'#16983f',`목장이 ${LAND[G.land].n}칸으로 넓어졌어요!`,'젖소는 빈자리를 눌러 따로 사요');paint();return true}
 const empty=i=>{if(!isOpen(i))return false;const c=G.cows[i];return !c||(!c.ok&&G.t-c.at>2.4)};
 function buy(i,b){const p=price(b);if(G.over||!empty(i)||G.money<p)return false;G.money-=p;G.bought++;addCow(i,b,35);SFX.bonus();SFX.moo();pop(cells[i].el,'새 식구!','big');return true}
-function buyItem(k){const p=ITEM[k].price[G.item[k]];if(!p||G.over||G.money<p)return false;G.money-=p;G.item[k]++;SFX.bonus();if(!G.won&&stars()===STARS)win();return true}
-// 모든 아이템의 별. 다 모으면 엔딩
+function buyItem(k){const p=ITEM[k].price[G.item[k]];if(!p||G.over||G.money<p)return false;G.money-=p;G.item[k]++;SFX.bonus();if(done())win();return true}
+// 모든 아이템의 별을 다 모으고 목장도 끝까지 사면 엔딩
 const STARS=Object.values(ITEM).reduce((a,t)=>a+t.price.length,0),stars=()=>Object.values(G.item).reduce((a,b)=>a+b,0);
+const done=()=>!G.won&&stars()===STARS&&!landPrice();
 function win(){G.won=G.t;letGo();run=false;setGun(false);
   const o=sv.fast[G.d],nw=!o||G.t<o;if(nw){sv.fast[G.d]=Math.round(G.t);save()}
-  $('wn').hidden=!nw;$('ws').textContent=`${G.D.name} ${clock(G.t)} 만에 모든 아이템을 5성으로 만들었어요. 목장등급 ${RANK[G.rank].n}. 가장 빠른 기록 ${clock(sv.fast[G.d])}`;
+  $('wn').hidden=!nw;$('ws').textContent=`${G.D.name} ${clock(G.t)} 만에 5성 아이템과 9칸 목장을 모두 갖췄어요. 목장등급 ${RANK[G.rank].n}. 가장 빠른 기록 ${clock(sv.fast[G.d])}`;
   SFX.fan();show('win');lock('win');
   dispatchEvent(new CustomEvent('milk:ending',{detail:{level:G.d,time:Math.round(G.t),score:G.score}}))}
 const speed=()=>G.D.rate*Math.pow(1+G.D.grow,G.t/RULE.wave);
@@ -654,7 +655,7 @@ function paint(){
   for(const e of qa('.soul'))put(e,'soul',Math.floor(now/110)%4);
   const W=$('tank').offsetLeft+$('tank').offsetWidth+10;
   for(const b of G.bugs){const p=b.t/b.T;put(b.e.firstChild,'bug',Math.floor(b.t*10)%2);b.e.style.transform=`translate(${W-10-(W-60)*p}px,${Math.sin(b.t*16)*3}px)`}
-  text('score',won(G.money));{const n=stars();text('gt',G.won?'5성 목장! 기록 '+won(G.score):`엔딩까지 별 ${n}/${STARS}`);$('gi').style.transform=`scaleX(${n/STARS})`}text('tm',clock(G.t));text('wv',(wave()+1)+'웨이브');text('cb',G.combo>1?`콤보 ${G.combo} ×${mulOf()}`:'');text('lv',alive()+'/'+LAND[G.land].n);
+  text('score',won(G.money));{const n=stars();text('gt',G.won?'5성 목장! 기록 '+won(G.score):`별 ${n}/${STARS} · 목장 ${G.land}/${LAND.length-1}`);$('gi').style.transform=`scaleX(${(n+G.land)/(STARS+LAND.length-1)})`}text('tm',clock(G.t));text('wv',(wave()+1)+'웨이브');text('cb',G.combo>1?`콤보 ${G.combo} ×${mulOf()}`:'');text('lv',alive()+'/'+LAND[G.land].n);
   $('tk').style.transform=`scaleX(${G.fill/cap()})`;
   text('tl',G.swap>0?'교체 중':G.fill>=cap()?'가득!':`${Math.round(G.fill/cap()*100)}%`);text('tp',G.pend?'우유 '+lit(G.pend):'');dealPaint();
   {const k=RANK[G.rank],n=RANK[G.rank+1];text('rn',k.n);$('rn').style.background=k.c;text('rt',n?`${n.n}까지 ${lit(n.at-G.made)}`:'최고 등급');$('rb').style.transform=`scaleX(${n?Math.min(1,(G.made-k.at)/(n.at-k.at)):1})`}
@@ -669,7 +670,7 @@ function show(id){for(const x of['menu','pause','over','shop','win'])$(x).classL
 function menu(){run=false;qa('.df button').forEach(b=>{const v=sv.best[b.dataset.d];b.querySelector('em').innerHTML=v?`${sv.fast[b.dataset.d]?'엔딩 '+clock(sv.fast[b.dataset.d]):'최고'}<br>${won(v)}`:''});show('menu');$('menu').scrollTop=0}
 const lock=(id,ms=600)=>{const b=qa('#'+id+' button').filter(x=>!x.disabled);b.forEach(x=>x.disabled=true);setTimeout(()=>b.forEach(x=>x.disabled=false),ms)};
 let slot=0;
-function openItems(quiet){if(!quiet&&(!run||G.over))return;run=false;letGo();if(!quiet)SFX.arm();$('sh').textContent='상점';$('lot').className='items';$('sm').textContent=`가진 돈 ${won(G.money)}. 모두 5성이면 엔딩!`;$('lot').innerHTML='';
+function openItems(quiet){if(!quiet&&(!run||G.over))return;run=false;letGo();if(!quiet)SFX.arm();$('sh').textContent='상점';$('lot').className='items';$('sm').textContent=`가진 돈 ${won(G.money)}. 모두 사면 엔딩!`;$('lot').innerHTML='';
   if(landPrice()){const p=landPrice(),t=LAND[G.land+1],e=document.createElement('button'),c=document.createElement('canvas');put(c,'barn');e.className='land';
     e.innerHTML=`<span>${t.name}<small>${t.info}</small></span><em>${won(p)}</em>`;e.prepend(c);e.disabled=G.money<p;e.onclick=buyLand;$('lot').append(e)}
   for(const k in ITEM){const t=ITEM[k],n=G.item[k],p=t.price[n],e=document.createElement('button'),c=document.createElement('canvas');put(c,t.art,k==='grade'?Math.min(3,n+1):0);const info=k==='grade'&&p?`${GRADE[n+1].n}, 1L에 ${(GRADE[n+1].p/1e4).toLocaleString('ko-KR')}만원`:t.info[0];
@@ -718,12 +719,12 @@ $('kl').onclick=()=>{sv.pad=!sv.pad;save();labels()};
 function muteUI(){$('wave').style.display=sv.mute?'none':'';$('snd').setAttribute('aria-label',sv.mute?'소리 켜기':'소리 끄기')}
 $('snd').onclick=()=>{sv.mute=!sv.mute;save();audio();if(mg)mg.gain.value=sv.mute?0:.5;muteUI()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-qa('[data-goal]').forEach(e=>e.textContent='모든 아이템 5성이면 엔딩');
+qa('[data-goal]').forEach(e=>e.textContent='5성 아이템과 9칸 목장이면 엔딩');
 labels();muteUI();qa('.df button').forEach(b=>b.disabled=true);
 ready.then(()=>{pictures();newGame('normal');menu();qa('.df button').forEach(b=>b.disabled=false);requestAnimationFrame(frame)});
 /* ───────── 홈페이지 랭킹(rank.js) ─────────
-   난이도별 엔딩까지 걸린 시간(초). 단계 6~8을 쓴다. 0~5는 우유 공장이 엔딩이던 때의 순위라 화면에 나오지 않는다 */
-const LV=['easy','normal','hard'],BOARD=d=>6+LV.indexOf(d);
+   난이도별 엔딩까지 걸린 시간(초). 단계 9~11을 쓴다. 0~8은 엔딩 조건이 달랐던 때의 순위라 화면에 나오지 않는다 */
+const LV=['easy','normal','hard'],BOARD=d=>9+LV.indexOf(d);
 addEventListener('milk:over',({detail:d})=>NDRank.result(document.querySelector('#over .card'),{stage:BOARD(d.level),a:d.ending,b:0},d.ending?'':'엔딩을 보면 걸린 시간이 랭킹에 올라가요'));
 addEventListener('milk:ending',({detail:d})=>NDRank.result(document.querySelector('#win .card'),{stage:BOARD(d.level),a:d.time,b:0}));
 </script></body></html>
