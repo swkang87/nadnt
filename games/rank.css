@@ -19,8 +19,10 @@
 .ndr-msg:empty{display:none}
 .ndr-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .ndr-pick.ndr-one{grid-template-columns:1fr}
-/* 세 랭킹을 나란히. 좁은 화면에서도 한눈에 들어오게 이름 아래에 기록을 적는다 */
-.ndr-all{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* 네 랭킹을 나란히. 휴대폰에서는 두 줄. 좁은 화면에서도 한눈에 들어오게 이름 아래에 기록을 적는다 */
+.ndr-all{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:460px){.ndr-all{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}}
+.ndr-all .ndr-list{max-height:236px;overflow:auto}
 .ndr-all h3{margin:4px 0;padding-bottom:4px;border-bottom:2px solid #1F5B4C;font-size:15px}
 .ndr-all .ndr-list li{flex-wrap:wrap;gap:0 5px;padding:6px 4px;font-size:14px;line-height:1.35}
 .ndr-all .ndr-list b{color:#1F5B4C}
