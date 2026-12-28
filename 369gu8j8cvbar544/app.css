@@ -1,0 +1,29 @@
+.app-head{padding:clamp(12px,3vh,40px) var(--edge) clamp(36px,6vh,64px);display:flex;align-items:center;gap:clamp(20px,4vw,48px)}
+.app-head img{width:clamp(80px,14vw,168px);height:auto}
+.app-head .lead{margin-top:8px}
+.dl{display:inline-block;margin:22px 0 10px;font-weight:700;font-size:1.05rem;color:var(--ink);background:var(--folder);border-radius:6px;padding:13px 28px;text-decoration:none}
+.dl:hover{background:#FFD869}
+.dl:focus-visible{outline-color:var(--cabinet)}
+.app-head+.about{background:var(--cabinet);color:#fff;padding-block:clamp(36px,6vh,64px)}
+.app-head+.about dt{color:#BFD6CD}
+.app-head+.about dl>div{border-color:#4B7F71}
+.mu{font-size:.92rem;color:#3F5F56}
+.notes{max-width:920px;padding:clamp(36px,7vh,72px) var(--edge) 24px}
+.notes h2{font-size:1.4rem;margin:36px 0 12px}
+.notes h2:first-child{margin-top:0}
+.notes ol{padding-left:1.4em}
+.notes li{margin:6px 0}
+.notes a{color:var(--cabinet)}
+.card{background:var(--paper);border-radius:6px;padding:20px 22px;margin-top:20px}
+.card+.mu,.notes>.mu{margin-top:20px}
+.vers{width:100%;border-collapse:collapse;font-size:.92rem}
+.vers th,.vers td{padding:8px 12px 8px 0;text-align:left;vertical-align:top;border-top:1px solid #C9D7D1}
+.vers thead th{border-top:0}
+.num{white-space:nowrap}
+code{font-family:Consolas,monospace}
+.sha{font-size:.8rem;word-break:break-all}
+@media(max-width:720px){
+  .vers thead{display:none}
+  .vers tr{display:block;padding:8px 0}
+  .vers td{display:block;border:0;padding:2px 0}
+}
