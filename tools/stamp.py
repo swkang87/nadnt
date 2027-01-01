@@ -7,7 +7,7 @@ import hashlib, pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TAG = re.compile(r'(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^":?#]+\.(?:js|css))(?:\?v=\w+)?(")')
 
-for page in sorted([*ROOT.glob('*.html'), *ROOT.glob('games/*.html')]):
+for page in sorted([*ROOT.glob('*.html'), *ROOT.glob('games/*.html'), *ROOT.glob('utility/*.html')]):
     def stamp(m):
         path = m[2]
         f = ROOT / path.lstrip('/') if path.startswith('/') else page.parent / path

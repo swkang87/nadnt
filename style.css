@@ -78,6 +78,7 @@ footer{padding:24px var(--edge) 40px;font-size:.95rem;color:#3F5F56}
 
 @media(max-width:860px){.hero{grid-template-columns:1fr}.hero-mark{width:185px;order:-1}}
 @media(max-width:480px){.top{gap:12px}.brand{gap:10px;font-size:1.15rem;white-space:nowrap}}
+@media(max-width:420px){html[lang=en] .top{flex-wrap:wrap;gap:4px 12px}}  /* 영문 메뉴는 길어서 좁은 휴대폰에서 다음 줄로 */
 @media(max-width:720px){
   .groups{grid-template-columns:1fr;gap:4px}
   .about{grid-template-columns:1fr}
